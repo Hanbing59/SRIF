@@ -1,0 +1,1838 @@
+% !LW recipe = latexmk
+\documentclass[./book_EN.tex]{subfiles}
+\begin{document}
+
+\newcommand{\rb}[1]{\left.\vphantom{\rule{0pt}{2.4ex}}\right\} #1}
+
+\section{Introduction}
+
+The accuracy analyses presented in Sections VIII.2 and VIII.3 are
+conceptually simple and the form of the equations suggests an effortless
+computer mechanization. Useful and efficient covariance analysis programs have
+been developed at JPL and elsewhere that are based on these ideas. Success of
+the SRIF in terms of numerical accuracy, stability, and its various
+capabilities (cf.\ Chapters V and VII) motivates an investigation into
+\textit{its} use for accuracy analysis. Nishimura [1] has married the two
+methods and developed a square root mechanization of the consider covariance
+analysis of Section VIII.3. The computer mechanization of Nishimura's
+algorithms has been the source of numerous JPL navigation analyses.
+
+Instead of algebraically transforming the covariance evaluation algorithms
+into more accurate and stable square root forms we choose to effectuate the
+error analysis within the framework of the SRIF. By using the data equation
+representation for the information array it will be shown that the SRIF error
+analysis parallels the covariance development of the last chapter. The
+importance of our independent SRIF accuracy analysis development is that the
+analyst can better interpret his results and can derive algorithm
+modifications and/or approximations within the data equation framework. For
+example, one could analyze the effects of using a ``suboptimal'' orthogonal
+transformation in the SRIF in a fashion that is analogous to the way
+suboptimal gains are evaluated in Kalman filter analyses. A more important
+reason for the SRIF data equation development is that this method leads
+directly to efficient, simple algorithms.
+
+The algorithms to be developed here are equivalent to those developed by
+Nishimura [1], who based his analyses on the generalized Kalman covariance
+equations (cf.\ Eqs.\ (VIII.2.8) and (VIII.2.9)). Although the results are
+equivalent, Nishimura's computer mechanization involves considerably more
+storage and computation. At least a part of the computer requirements
+differential is due to our succinct filter implementation (cf.\ Appendix
+VII.B). It is hypothesized that a more fundamental reason for the increased
+efficiency is that our analyses, which are the subject of this chapter, are
+carried out within the SRIF data equation framework. This approach to error
+analysis makes efficient use of the Householder orthogonal transformation,
+gives new insights, and enhances understanding of square root estimation.
+
+\textit{Remark:} It is believed that some, if not all, of the improvements
+discovered via the SRIF analysis can be incorporated into Nishimura's computer
+implementation.
+
+Use of the names ``error analysis'' and ``accuracy analysis,'' in an
+estimation context, is not standard, and these terms, though often used
+interchangeably, have varied meanings. So that there will be no confusion
+about our use of these terms we make the following distinctions.
+\textit{Error analysis} will refer to the process of analyzing the effects of
+random and systematic errors on the system model and the estimate. Important
+examples include analyzing errors arising from the use of incorrect
+\textit{a priori} statistics in the estimation algorithm and the omission of
+various parameters from the estimation model. The analysis generally involves
+dealing with a realization of a stochastic process. \textit{Accuracy analysis}
+will refer to the statistical analysis of estimate errors. Note that error
+analysis is used to obtain the difference between a realization of a system
+model and our estimate of the realization; accuracy analysis is used to
+ascertain the statistical significance of the realization difference. Loosely
+speaking, error analysis is used to derive algorithms that are used for
+accuracy analyses.
+
+In this chapter we seek to convey to the reader our opinion that the data
+equation representation of the SRIF is a source of elegant and efficient
+accuracy analysis algorithms. The essence of the technique is demonstrated in
+Section IX.2 where only the effects of incorrect \textit{a priori} statistics
+are analyzed; included are accuracy analyses of the errors caused by using
+incorrect \textit{a priori} initial condition, process noise, and measurement
+noise covariances. In Section IX.3 the analysis is extended to include the
+effects of unmodeled bias parameters. It is shown that the sensitivity and
+consider analysis notions, which were introduced in Chapter V and discussed in
+Chapter VII, are quite useful in this more general setting. The effects of
+unestimated colored noise parameters are treated in a perfunctory manner
+because, while the analysis is in principle similar to that described in
+Sections IX.2 and IX.3, the details would make this chapter too lengthy.
+Further, we believe (cf.\ Section VIII.4) that with few exceptions problems
+with colored noise can be adequately handled by considering them as problems
+with incorrect \textit{a priori} statistics. The algorithmic results of the
+chapter are presented in Appendix IX.B. The algorithm includes, primarily for
+pedagogical reasons, the effects of unestimated colored noise.
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section{Evaluating the Effects of Incorrect Filter \textit{a Priori}
+Statistics}
+\markright{IX.2 The Effects of Incorrect Filter \textit{a Priori} Statistics}
+\endgroup
+
+Suppose that the model and measurement process have the form
+\begin{equation}
+  X_{j+1} = \Phi_X X_j + G_X w_j
+\end{equation}
+\begin{equation}
+  z_j = A_X X_j + v_j
+\end{equation}
+where the dependence of $\Phi_X$, $G_X$, and $A_X$ on $j$ has been omitted.
+Statistics relevant to our analysis are defined as follows.
+
+\begin{description}[leftmargin=4.5em,labelwidth=4em,itemsep=0.25em,parsep=0pt]
+  \item[{$[R_X\ z_X]$}] Filter information array. The estimate and filter
+    covariance are obtained from the information array via
+    $X_{\mathrm{est}} = R_X^{-1}z_X$ and $R_X^{-1}R_X^{-\mathrm T}$,
+    respectively. The filter information array is in general independent of
+    any unestimated (consider) parameters. There are exceptions. For example,
+    the Schmidt consider filter of Chapter VIII involved statistics of the
+    consider parameters.
+  \item[{$[R_X^a\ z_X^a]$}] ``Actual''\footnote{A superscript ``a'' will refer
+    to the \textit{actual} or \textit{true} value of a quantity. We do not use
+    a superscript ``t'' for true because of the possible confusion with the
+    matrix transpose symbol.} information array, based on the true statistics
+    of the problem. Note that
+  \item[] \hspace*{-3.4em}
+    \[
+      X_{\mathrm{est}} = (R_X^a)^{-1}z_X^a
+      \quad\text{and}\quad
+      P_X^a = E\left[(X-X_{\mathrm{est}})
+        (X-X_{\mathrm{est}})^{\mathrm T}\right]
+        = (R_X^a)^{-1}(R_X^a)^{-\mathrm T}
+    \]
+  \item[$R_w, R_w^a$] Assumed\footnote{The reader is cautioned not to
+    associate the ``a'' superscript with the filter assumed values.} and
+    actual process noise square root information matrices where $w$ is the
+    process noise driving the stochastic parameters of $X$.
+  \item[$R_v, R_v^a$] Assumed and actual measurement noise square root
+    information matrices.
+\end{description}
+
+\textit{Remark:} For simplicity of presentation it is assumed that the process
+noise and measurement noise have zero means, i.e., $E(w)=0$, $E(v)=0$.
+
+Our error analysis algorithm derivation consists of perusing the steps of the
+filter algorithm and keeping track of the statistics of the error term in the
+data equation. The method is the same, in principle, as that used to derive
+the Kalman filter accuracy analysis algorithms.
+
+\textit{Remark:} In essence \textit{our data equation error analysis
+technique consists of keeping track of the statistics of the error term in the
+data equation.}
+
+\medskip
+\noindent\textbf{Initialization}
+
+Let the data equation corresponding to the initial estimate be
+\begin{equation}
+  \tilde z_X^a = \tilde R_X^a X + \tilde v_X^a
+\end{equation}
+where $\tilde v_X^a \in N(0,I)$,\footnote{Recall (cf.\ page 114) that $N(0,I)$
+denotes zero mean and unity covariance.} and
+$X_{\mathrm{est}} = (\tilde R_X^a)^{-1}\tilde z_X^a$. The data equation
+corresponding to the filter assumed statistics is
+\begin{equation}
+  \tilde z_X = \tilde R_X X + \tilde v_X
+\end{equation}
+where in the filter model it is assumed that $\tilde v_X \in N(0,I)$. To see
+how $\tilde v_X$ and $\tilde v_X^a$ are related, we premultiply Eq.\ (2.3) by
+\begin{equation}
+  \widetilde{\mathrm{SR}}_X = \tilde R_X(\tilde R_X^a)^{-1}
+\end{equation}
+and find that $\tilde z_X = \widetilde{\mathrm{SR}}_X\tilde z_X^a
+= \tilde R_X X + \widetilde{\mathrm{SR}}_X\tilde v_X^a$, i.e.,
+$\tilde v_X = \widetilde{\mathrm{SR}}_X\tilde v_X^a$. Thus the incorrect filter
+assumed estimate covariance is reflected in an incorrect data equation error
+covariance, and instead of an identity error covariance we have
+\begin{equation}
+  \tilde P_{v_X} = E(\tilde v_X\tilde v_X^{\mathrm T})
+  = \widetilde{\mathrm{SR}}_X
+    (\widetilde{\mathrm{SR}}_X)^{\mathrm T}
+\end{equation}
+Introduction of $\widetilde{\mathrm{SR}}_X$ via (2.5) is not mysterious; it is
+an obvious way to transform (2.4) to the form of (2.3). Statistical knowledge
+of $\tilde v_X$ is maintained through $\widetilde{\mathrm{SR}}_X$;
+$\widetilde{\mathrm{SR}}_X$ is a square root of the covariance of
+$\tilde v_X$. When the actual estimate covariance $\tilde P_X^a$ is desired
+it is obtainable from the filter square root information matrix and
+$\widetilde{\mathrm{SR}}_X$. Using (2.5) we have
+\begin{equation}
+  \tilde P_X^a = \left[\tilde R_X^{-1}\widetilde{\mathrm{SR}}_X\right]
+  \left[\tilde R_X^{-1}\widetilde{\mathrm{SR}}_X\right]^{\mathrm T}
+\end{equation}
+Results (2.5)--(2.7) hold also for the measurement- and time-updated data
+equations. Updating the data equation error statistics via
+$\widetilde{\mathrm{SR}}_X$ is the key to our error analysis
+approach.\footnote{We write, as in Chapter VIII, an overbar to represent
+either $\sim$ or \textasciicircum.}
+
+\medskip
+\noindent\textbf{Data Processing}
+
+Let the actual observation be
+\[
+  z^a = A_X^a X + v^a
+\]
+where $\operatorname{cov}(v^a) = E[v^a(v^a)^{\mathrm T}]
+= (R_v^a)^{-1}(R_v^a)^{-\mathrm T}$. The filter model assumes that
+$v = v^a$, and $\operatorname{cov}(v)
+= R_v^{-1}R_v^{-\mathrm T}$. Based on this assumption the observation is
+scaled by $R_v$, i.e.,
+\[
+  (R_v z^a) = (R_v A_X^a)X + (R_v v^a)
+\]
+This is Eq.\ (2.2) with $v = R_v v^a$. The filter model assumes that $v$ has
+unit covariance, but this is evidently not the case, i.e.,
+\begin{equation}
+  \operatorname{cov}(v) = \left[R_v(R_v^a)^{-1}\right]
+  \left[R_v(R_v^a)^{-1}\right]^{\mathrm T}
+  \triangleq (\mathrm{SR}_v)(\mathrm{SR}_v)^{\mathrm T}
+\end{equation}
+Having ascertained the covariance of the measurement error, we turn our
+attention to the algorithm for combining the measurement (2.2) and the
+\textit{a priori} data equation (2.4):
+\begin{equation}
+  \begin{gathered}
+    \tilde T_v
+    \begin{bmatrix}\tilde z_X\\ z\end{bmatrix}
+    = \tilde T_v \begin{bmatrix}\tilde R_X\\ A_X\end{bmatrix}X
+      + \tilde T_v \begin{bmatrix}\tilde v_X\\ v\end{bmatrix}\\
+    \begin{bmatrix}\hat z_X\\ *\end{bmatrix}
+    = \begin{bmatrix}\hat R_X\\ 0\end{bmatrix}X
+      + \begin{bmatrix}\hat v_X\\ *\end{bmatrix}
+  \end{gathered}
+\end{equation}
+where $\tilde T_v$, orthogonal, is a product of elementary Householder
+transformations designed to triangularize
+\[
+  \begin{bmatrix}\tilde R_X\\ A_X\end{bmatrix}
+\]
+and the $*$ terms indicate, as is our custom, terms that are of no import to
+us here.
+
+If $\tilde T_v$ is partitioned, we can compute
+$\operatorname{cov}(\hat v_X)$\footnote{Recall (see p.\ 178) that
+$\operatorname{cov}(\hat v_X)
+= E[(v_X-\hat v_X)(v_X-\hat v_X)^{\mathrm T}]$.} from Eq.\ (2.9), i.e.,
+\[
+  \operatorname{cov}(\hat v_X)
+  = \tilde T_{11}(\widetilde{\mathrm{SR}}_X)
+    (\widetilde{\mathrm{SR}}_X)^{\mathrm T}\tilde T_{11}^{\mathrm T}
+  + \tilde T_{12}(\mathrm{SR}_v)\mathrm{SR}_v^{\mathrm T}
+    \tilde T_{12}^{\mathrm T}
+\]
+There are several reasons for not using this formula to compute
+$\operatorname{cov}(\hat v_X)$. It is computationally more accurate and stable
+to compute the square root $\widehat{\mathrm{SR}}_X$ directly from
+$\widetilde{\mathrm{SR}}_X$ and $\mathrm{SR}_v$, without first computing the
+sum of squares. Further, $\tilde T_v$ is an implicit quantity (cf.\ Chapter
+IV) and is therefore not readily available for partitioning. There is no need
+to explicitly compute $\tilde T_v$ for partitioning, since
+$\operatorname{cov}(\hat v_X)$ can be obtained from
+\begin{equation}
+  \tilde T_v
+  \begin{bmatrix}
+    \widetilde{\mathrm{SR}}_X & 0\\
+    0 & \mathrm{SR}_v
+  \end{bmatrix}
+  = \begin{bmatrix}
+    \hat L_X & \hat L_v\\
+    * & *
+  \end{bmatrix}
+\end{equation}
+\[
+  \operatorname{cov}(\hat v_X) = \hat L_X\hat L_X^{\mathrm T}
+  + \hat L_v\hat L_v^{\mathrm T}
+  = \widehat{\mathrm{SR}}_X\widehat{\mathrm{SR}}_X^{\mathrm T}
+\]
+Further, from this ``sum of squares'' expression it is easy to conclude that
+one method of computing $\widehat{\mathrm{SR}}_X$ is to choose an orthogonal
+transformation $\hat T_L$ such that
+\begin{equation}
+  [0\quad \widehat{\mathrm{SR}}_X]
+  = [\hat L_X\quad \hat L_v]\hat T_L
+\end{equation}
+where $\widehat{\mathrm{SR}}_X$ is upper triangular.
+
+\textit{Remark:} Computation of (2.11) can be realized using algorithms that
+are simple modifications of those described in Chapter IV.
+
+\textit{An Aside:} It is easy to extend this analysis to include the effect of
+coefficient mismodeling. To illustrate the ideas that are involved we consider
+the effect of replacing
+\begin{equation}
+  z = Ax + v,\qquad\text{where}\quad v\in N(0,I)
+\end{equation}
+by
+\begin{equation}
+  z = \tilde A x + \tilde v
+\end{equation}
+where $\tilde A$ is an approximation or simplification of $A$, and for filter
+computation purposes it is assumed that $\tilde v \in N(0,I)$. We assume
+$A(m,n)$ with $m>n$. If $\tilde R$, $\Delta R$, $\tilde z$, and $v_A$ are
+defined by
+\begin{equation}
+  \tilde T\begin{bmatrix}\tilde A & \Delta A & z & v\end{bmatrix}
+  = \begin{bmatrix}
+    \tilde R & \Delta R & \tilde z & v_A\\
+    0 & * & * & *
+  \end{bmatrix}
+\end{equation}
+where $\tilde T$, orthogonal, is chosen to triangularize $\tilde A$ and
+$\Delta A = A-\tilde A$, then
+\begin{equation*}
+  \tilde x = \tilde R^{-1}\tilde z
+  \qquad\text{(computed estimate)}
+  \tag*{(2.15a)}
+\end{equation*}
+\begin{equation*}
+  \tilde P_c = \tilde R^{-1}\tilde R^{-\mathrm T}
+  \qquad\text{(computed covariance)}
+  \tag*{(2.15b)}
+\end{equation*}
+\begin{equation*}
+  x-\tilde x = \tilde R^{-1}\Delta Rx - \tilde R^{-1}v_A
+  \qquad\text{(estimate error)}
+  \tag*{(2.15c)}
+\end{equation*}
+\addtocounter{equation}{1}
+Assuming that $x$ and $v$ are statistically independent, we obtain the actual
+covariance from (2.15c)
+\begin{equation}
+  \operatorname{cov}(\tilde x) = \tilde P_c
+  + \tilde S_A E(xx^{\mathrm T})\tilde S_A^{\mathrm T}
+\end{equation}
+where
+\[
+  \tilde S_A = -\tilde R^{-1}\Delta R
+  \qquad\text{(coefficient mismodeling sensitivity)}
+\]
+and $E(xx^{\mathrm T})$ is the \textit{a priori} covariance of an initial zero
+estimate of $x$. We note that (2.15c) and (2.16) generalize the sensitivity
+results of Section VII.2 (cf.\ Eqs.\ (VII.2.15) and (VII.2.18)). Result (2.16)
+can also be used to represent the effect of using incorrect estimate
+\textit{a priori} statistics in the filter. To see this, note that the
+\textit{a priori} statistics, represented in data equation form, are included
+in Eqs.\ (2.12) and (2.13). \hfill$\blacksquare$
+
+\medskip
+\noindent\textbf{Propagation in Time}
+
+The SRIF propagation algorithm of Chapter VI is
+\begin{equation}
+  \begin{gathered}
+    \tilde T_w
+    \begin{bmatrix}z_w\\ \hat z_X\end{bmatrix}
+    = \tilde T_w
+      \begin{bmatrix}
+        R_w & 0\\
+        -R_X^d G_X & R_X^d
+      \end{bmatrix}
+      \begin{bmatrix}w_j\\ X_{j+1}\end{bmatrix}
+      + \tilde T_w
+      \begin{bmatrix}v_w\\ \hat v_X\end{bmatrix}\\
+    \begin{bmatrix} *\\ \tilde z_X\end{bmatrix}
+    = \begin{bmatrix}
+        * & *\\
+        0 & \tilde R_X
+      \end{bmatrix}
+      \begin{bmatrix}w_j\\ X_{j+1}\end{bmatrix}
+      + \begin{bmatrix} *\\ \tilde v_X\end{bmatrix}
+  \end{gathered}
+\end{equation}
+where $R_X^d = \hat R_X\Phi_X^{-1}$, and $\tilde T_w$ is a product of
+elementary Householder transformations chosen to partially triangularize the
+augmented state square root information matrix.
+
+The covariance of $\tilde v_X$ is calculated in the same way as before (cf.\
+Eqs.\ (2.10) and (2.11)), i.e.,
+\begin{equation}
+  \tilde T_w
+  \begin{bmatrix}
+    \mathrm{SR}_w & 0\\
+    0 & \widehat{\mathrm{SR}}_X
+  \end{bmatrix}
+  = \begin{bmatrix}
+    * & *\\
+    \tilde L_w & \tilde L_X
+  \end{bmatrix}
+\end{equation}
+\begin{equation}
+  [0\quad \widetilde{\mathrm{SR}}_X]
+  = [\tilde L_w\quad \tilde L_X]\tilde T_L
+\end{equation}
+where
+\begin{equation}
+  \mathrm{SR}_w = R_w(R_w^a)^{-1}
+\end{equation}
+is the square root covariance of $v_w$.
+
+The significance of representations (2.10) and (2.18) is that we can mechanize
+the $\widetilde{\mathrm{SR}}_X$ computations by merely appending additional
+matrix columns to the SRIF tableau. The combined algorithm is succinctly
+expressed as follows.
+
+\medskip
+\noindent\textbf{Data Inclusion}
+
+\begin{equation}
+  \begin{gathered}
+    \begin{array}{cccc}
+      \overbrace{\phantom{\tilde R_X}}^{N_X} &
+      \overbrace{\phantom{\tilde z_X}}^{1} &
+      \overbrace{\phantom{\widetilde{\mathrm{SR}}_X}}^{N_X} &
+      \overbrace{\phantom{0}}^{m}
+    \end{array}\\[-1.2ex]
+    \tilde T_v
+    \left[
+      \begin{array}{cccc}
+        \tilde R_X & \tilde z_X & \widetilde{\mathrm{SR}}_X & 0\\
+        A_X & z & 0 & \mathrm{SR}_v
+      \end{array}
+    \right]
+    \begin{array}{c}
+      \rb{N_X}\\
+      \rb{m}
+    \end{array}\\
+    =
+    \left[
+      \begin{array}{cccc}
+        \hat R_X & \hat z_X & \hat L_X & \hat L_v\\
+        0 & e & * & *
+      \end{array}
+    \right]
+    \begin{array}{c}
+      \rb{N_X}\\
+      \rb{m}
+    \end{array}
+  \end{gathered}
+\end{equation}
+\begin{equation*}
+  [0\quad \widehat{\mathrm{SR}}_X]
+  = [\hat L_X\quad \hat L_v]\hat T_L
+  \tag*{(2.11)}
+\end{equation*}
+
+\medskip
+\noindent\textbf{Propagation}
+
+\begin{equation}
+  \begin{gathered}
+    \begin{array}{ccccc}
+      \overbrace{\phantom{R_w}}^{N_w} &
+      \overbrace{\phantom{0}}^{N_X} &
+      \overbrace{\phantom{z_w}}^{1} &
+      \overbrace{\phantom{\mathrm{SR}_w}}^{N_w} &
+      \overbrace{\phantom{0}}^{N_X}
+    \end{array}\\[-1.2ex]
+    \tilde T_w
+    \left[
+      \begin{array}{ccccc}
+        R_w & 0 & z_w & \mathrm{SR}_w & 0\\
+        -R_X^d G_X & R_X^d & \hat z_X & 0 &
+          \widehat{\mathrm{SR}}_X
+      \end{array}
+    \right]
+    \begin{array}{c}
+      \rb{N_w}\\
+      \rb{N_X}
+    \end{array}\\
+    =
+    \left[
+      \begin{array}{ccccc}
+        * & * & * & * & *\\
+        0 & \tilde R_X & \tilde z_X & \tilde L_w & \tilde L_X
+      \end{array}
+    \right]
+    \begin{array}{c}
+      \rb{N_w}\\
+      \rb{N_X}
+    \end{array}
+  \end{gathered}
+\end{equation}
+\begin{equation*}
+  [0\quad \widetilde{\mathrm{SR}}_X]
+  = [\tilde L_w\quad \tilde L_X]\tilde T_L
+  \tag*{(2.19)}
+\end{equation*}
+
+\textit{Remarks:} (1)\quad When $\mathrm{SR}_w$ is diagonal (as is usually the
+case in practice), one can arrange computer implementation so that (2.22) can
+be cycled through $N_w$ times, with each cycle corresponding to a problem with
+$N_w=1$. Such an implementation reduces computer storage requirements.
+Computations too are reduced, but the reduction is only modest. Arranging the
+measurement update (2.21) in an analogous one-component-at-a-time fashion
+reduces storage; however, computational requirements in this case are
+significantly increased. Thus one must trade off storage savings against
+increased computation. Experience suggests avoiding excessive storage
+requirements and therefore limiting the size of the measurement vectors.
+
+(2)\quad Note that one could, with additional column augmentation (cf.\ the
+aside on page 188), include the effects of transition matrix model errors.
+
+(3)\quad Observe that with few exceptions, dependence on the index $j$ has
+been omitted. Our practice is to derive equations for \textasciicircum{}
+quantities in terms of $\sim$ quantities, and conversely. It is understood
+that time is advancing.
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section{Considering the Effects of Unmodeled Biases}
+\markright{IX.3 Considering the Effects of Unmodeled Biases}
+\endgroup
+
+In this section we propose a variation of the $P_x^a$ performance calculation
+that is chosen to highlight the similarities of the estimated and consider
+bias parameters. Our goal is to delay deciding which parameters are to be
+estimated until after the data has been processed. A less important but
+pragmatic motive is that partitioning $R_X$ eliminates a block of zeros,
+$R_{yp}$ and $R_{yx}$, and at the same time puts the results in a form that is
+compatible with the filter mechanization of Chapter VII. The main result of
+this section is the conclusion that consider bias analysis can be decided
+\textit{a posteriori} and implemented by partitioning the $y$ bias parameter
+vector into estimated and consider segments. Such a decomposition is already
+used (cf.\ Chapters V and VII) for SRIF analyses that do not involve incorrect
+\textit{a priori} statistics. The significance of the present result is that
+it shows that bias parameter sensitivity can be computed the same way, whether
+or not incorrect covariance \textit{a priori} are used for the estimated
+parameters, process noise, and measurement noise.
+
+The model used to construct our filter estimate is the one described in
+Chapter VII, Eqs.\ (VII.1.1) and (VII.1.2), and we let
+\[
+  X = \left\{
+  \begin{array}{ll}
+    p & \text{Exponentially correlated process noise, $N_p$ in number}\\[0.5ex]
+    x & \text{States that are time varying, but do not explicitly depend}\\
+      & \text{on white process noise, $N_x$ in number}\\[0.5ex]
+    y & \text{Bias parameters, $N_y$ in number}
+  \end{array}
+  \right.
+\]
+\textit{Remarks:} (1)\quad The $X$ model is adequate for a rather wide range of
+applications, especially since the assumption of a diagonal process noise
+dynamics matrix $M$ in Eq.\ (VII.1.2) is not an essential requirement. Note
+that the presence of process noise terms in the $x$ model equation (cf.\ Eq.\
+(VII.1.1)) is not ruled out because one can use $p$'s that are white noise,
+with corresponding $m$'s that are zero.
+
+(2)\quad The SRIF accuracy analysis algorithm developments in this section
+involve formidable arrays with lengthy matrix arguments. Our purpose is mainly
+to demonstrate the role played by the filter orthogonal transformations, and
+the utility of using augmented filter arrays.
+
+Our derivation is rather pedestrian, and consists in the main of substituting
+the notation of Chapter VII into the results of Section IX.2. To begin, we
+use the notation of Section VII.3 and write data equations for $p$, $x$, and
+$y$:
+\begin{equation}
+  N_p+N_x\left\{
+  \begin{bmatrix}
+    \overbrace{S_p^a}^{N_p} &
+    \overbrace{S_x^a}^{N_x} &
+    \overbrace{S_y^a}^{N_y}
+  \end{bmatrix}
+  \begin{bmatrix}p\\ x\\ y\end{bmatrix}
+  = S_z^a - S_v^a,\qquad R_y^a y = z_y^a - v_y^a
+  \right\}
+\end{equation}
+where $S_v^a$ and $v_y^a$ are zero mean and have unit covariances. The filter
+is similarly initialized, except without the superscript ``a.'' Recall from
+Chapter VII, pages 143--144, that the $S$ notation is related to the $R$'s,
+$z$'s, and $v$'s, i.e.,
+\begin{equation}
+  S_p = \begin{bmatrix}R_p\\ R_{xp}\end{bmatrix},\quad
+  S_x = \begin{bmatrix}R_{px}\\ R_x\end{bmatrix},\quad
+  S_y = \begin{bmatrix}R_{py}\\ R_{xy}\end{bmatrix},\quad
+  S_z = \begin{bmatrix}z_p\\ z_x\end{bmatrix}
+\end{equation}
+and
+\[
+  S = [S_p\quad S_x\quad S_y\quad S_z]
+\]
+The $z$'s and $v$'s, with and without subscripts, are related to each other via
+$\mathrm{SR}_X$ (cf.\ Eq.\ (2.5), et seq.):
+\begin{equation}
+  S_z = \mathrm{SR}_X S_z^a
+\end{equation}
+\begin{equation}
+  S_v = \mathrm{SR}_X S_v^a
+\end{equation}
+As noted earlier, (3.4) is the key to relating the actual and assumed square
+root information matrices
+\begin{equation}
+  \mathrm{SR}_X \triangleq
+  \begin{bmatrix}
+    \mathrm{sr}_p & \mathrm{sr}_{px} & \mathrm{sr}_{py}\\
+    \mathrm{sr}_{xp} & \mathrm{sr}_x & \mathrm{sr}_{xy}\\
+    0 & 0 & \mathrm{sr}_y
+  \end{bmatrix}
+  = R_X(R_X^a)^{-1}
+\end{equation}
+This equation is used to initialize $\mathrm{SR}_X$ and is used later to
+construct
+\[
+  P_X^a\ \left(= (R_X^a)^{-1}(R_X^a)^{-\mathrm T}\right)
+  \qquad\text{(cf.\ Eq.\ (2.7))}
+\]
+\textit{Remarks:} (1)\quad Lower case sr's are used to avoid notational
+confusions (cf.\ Eqs.\ (3.6) and (3.7) that follow). There we have
+\[
+  \mathrm{SR}_p =
+  \begin{bmatrix}\mathrm{sr}_p\\ \mathrm{sr}_{xp}\end{bmatrix},\quad
+  \mathrm{SR}_x =
+  \begin{bmatrix}\mathrm{sr}_{px}\\ \mathrm{sr}_x\end{bmatrix},\quad
+  \mathrm{SR}_y,\quad\text{and}\quad \mathrm{sr}_y
+\]
+These variables all relate to matrix square roots.
+
+(2)\quad If there is no initial $y$ correlation, then one need not include $y$
+covariance \textit{a priori} information. In this case $\mathrm{sr}_y$ is
+initially zero. There is no concern about the singularity of $\mathrm{SR}_X$
+since it does not have to be inverted.
+
+(3)\quad Equation (3.3) comes about because $S_z^a$ must correspond to the same
+estimate as $S_z$.
+
+Since we intend to partition the results (2.21), (2.11), (2.22), and (2.19) we
+introduce the two matrix tableaux
+\begin{equation}
+  \begin{aligned}
+    &\begin{bmatrix}
+      R_p & R_{px} & R_{py} & z_p &
+        \mathrm{sr}_p & \mathrm{sr}_{px} & \mathrm{sr}_{py}\\
+      R_{xp} & R_x & R_{xy} & z_x &
+        \mathrm{sr}_{xp} & \mathrm{sr}_x & \mathrm{sr}_{xy}
+    \end{bmatrix}\\
+    &\qquad=
+    \begin{bmatrix}
+      S_p & S_x & S_y & S_z &
+      \mathrm{SR}_p & \mathrm{SR}_x & \mathrm{SR}_y
+    \end{bmatrix}
+  \end{aligned}
+\end{equation}
+\begin{equation}
+  [R_y\quad z_y\quad \mathrm{sr}_y]
+\end{equation}
+They correspond to the $p$--$x$ and $y$ filter information arrays, augmented
+with appropriate square root data equation error terms.
+
+The data inclusion algorithm corresponding to (2.21) and (2.11) is derived by
+modifying data equation (2.9). We combine the measurement (VII.2.3) with the
+filter data equations, as in Eqs.\ (VII.2.6) and (VII.2.7), and
+obtain\footnote{Note that
+\[
+  S_v = \begin{bmatrix}v_p\\ v_x\end{bmatrix}
+\]}
+\begin{equation}
+  \begin{gathered}
+    \tilde T_{px}
+    \begin{bmatrix}
+      \tilde S_p & \tilde S_x & \tilde S_y\\
+      A_p & A_x & A_y
+    \end{bmatrix}
+    \begin{bmatrix}p\\ x\\ y\end{bmatrix}
+    = \tilde T_{px}\begin{bmatrix}\tilde S_z\\ z\end{bmatrix}
+      - \tilde T_{px}\begin{bmatrix}\tilde S_v\\ v\end{bmatrix}\\
+    \begin{bmatrix}
+      \hat S_p & \hat S_x & \hat S_y\\
+      0 & 0 & \hat A_y
+    \end{bmatrix}
+    \begin{bmatrix}p\\ x\\ y\end{bmatrix}
+    = \begin{bmatrix}\hat S_z\\ \hat z\end{bmatrix}
+      - \begin{bmatrix}\hat S_v\\ \hat v\end{bmatrix}
+  \end{gathered}
+\end{equation}
+where $\tilde T_{px}$, which is independent of $y$, is chosen so that
+\[
+  \tilde T_{px}
+  \begin{bmatrix}
+    \tilde S_p & \tilde S_x\\
+    A_p & A_x
+  \end{bmatrix}
+  = \begin{bmatrix}
+    \hat S_p & \hat S_x\\
+    0 & 0
+  \end{bmatrix}
+\]
+and $[\hat S_p\quad \hat S_x]$ is an upper triangular matrix. The reduced
+measurement $\hat A_y y = \hat z - \hat v$ from Eq.\ (3.8) is now combined with
+the $y$ \textit{a priori}, yielding
+\begin{equation}
+  \begin{gathered}
+    \tilde T_y
+    \begin{bmatrix}\tilde R_y\\ \hat A_y\end{bmatrix}y
+    = \tilde T_y\begin{bmatrix}\tilde z_y\\ \hat z\end{bmatrix}
+      - \tilde T_y\begin{bmatrix}\tilde v_y\\ \hat v\end{bmatrix}\\
+    \begin{bmatrix}\hat R_y\\ 0\end{bmatrix}y
+    = \begin{bmatrix}\hat z_y\\ e\end{bmatrix}
+      - \begin{bmatrix}\hat v_y\\ *\end{bmatrix}
+  \end{gathered}
+\end{equation}
+To see how $\widetilde{\mathrm{SR}}_X$ is transformed by the orthogonal
+transformations we partition the $\tilde T$ matrices and write the
+\textasciicircum{} error terms
+\begin{equation}
+  \begin{gathered}
+    \hat S_v = \tilde T_{px}(1,1)\tilde S_v
+      + \tilde T_{px}(1,2)v\\
+    \hat v = \tilde T_{px}(2,1)\tilde S_v
+      + \tilde T_{px}(2,2)v\\
+    \hat v_y = \tilde T_y(1,1)\tilde v_y
+      + \tilde T_y(1,2)\hat v
+  \end{gathered}
+\end{equation}
+We will form an updated $\mathrm{SR}_X$ based on these expressions. The
+technique is the same as that used to obtain (2.21) and (2.11), and the results
+to be derived via Eqs.\ (3.13)--(3.16) are the data inclusion algorithms
+\begin{equation}
+  \begin{gathered}
+    \tilde T_{px}
+    \left[
+      \begin{array}{cccccccc}
+        \tilde S_p & \tilde S_x & \tilde S_y & \tilde S_z &
+          \widetilde{\mathrm{SR}}_p &
+          \widetilde{\mathrm{SR}}_x &
+          \widetilde{\mathrm{SR}}_y & 0\\
+        A_p & A_x & A_y & z & 0 & 0 & 0 & \mathrm{SR}_v
+      \end{array}
+    \right]\\
+    =
+    \left[
+      \begin{array}{cccccccc}
+        \hat S_p & \hat S_x & \hat S_y & \hat S_z &
+          \hat L_p & \hat L_x & \hat L_y & \hat L_v\\
+        0 & 0 & \hat A_y & \hat z &
+          \hat M_p & \hat M_x & \hat M_y & \hat M_v
+      \end{array}
+    \right]
+  \end{gathered}
+\end{equation}
+and
+\begin{equation}
+  \begin{gathered}
+    \tilde T_y
+    \left[
+      \begin{array}{cccccc}
+        \tilde R_y & \tilde z_y & 0 & 0 &
+          \widetilde{\mathrm{sr}}_y & 0\\
+        \hat A_y & \hat z & \hat M_p & \hat M_x &
+          \hat M_y & \hat M_v
+      \end{array}
+    \right]\\
+    =
+    \left[
+      \begin{array}{cccccc}
+        \hat R_y & \hat z_y & H_p & H_x & H_y & H_v\\
+        0 & e & * & * & * & *
+      \end{array}
+    \right]
+  \end{gathered}
+\end{equation}
+To see how the $\hat L$'s and $H$'s are used to construct
+$\widehat{\mathrm{SR}}_X$, note that the key formulae (3.10) can be written as
+\begin{equation}
+  \begin{bmatrix}\hat S_v\\ \hat v_y\end{bmatrix}
+  = \begin{bmatrix}
+    \tilde T_{px}(1,1) & 0\\
+    \tilde T_y(1,2)\tilde T_{px}(2,1) & \tilde T_y(1,1)
+  \end{bmatrix}
+  \begin{bmatrix}\tilde S_v\\ \tilde v_y\end{bmatrix}
+  + \begin{bmatrix}
+    \tilde T_{px}(1,2)\\
+    \tilde T_y(1,2)\tilde T_{px}(2,2)
+  \end{bmatrix}v
+\end{equation}
+From this equation, however, one can see by
+inspection\footnote{If $\gamma = A\alpha+B\beta$, with $\alpha$ and $\beta$
+independent random vectors having associated covariance matrices $P_\alpha$
+and $P_\beta$, respectively; then $[AP_\alpha^{1/2}\quad BP_\beta^{1/2}]$ is a
+rectangular square root of $P_\gamma$. To verify that this is true, compute
+$P_\gamma^{1/2}P_\gamma^{\mathrm T/2}$.} that the following array (3.14a) is a
+rectangular square root of $\operatorname{cov}[(\tilde S_v^{\mathrm T}\quad
+\hat v_y^{\mathrm T})^{\mathrm T}]$:
+\begin{equation*}
+  \left[
+    \left[
+      \begin{array}{cc}
+        \tilde T_{px}(1,1) & 0\\
+        \tilde T_y(1,2)\tilde T_{px}(2,1) &
+          \tilde T_y(1,1)
+      \end{array}
+    \right]
+    \left[
+      \begin{array}{ccc}
+        \widetilde{\mathrm{SR}}_p &
+        \widetilde{\mathrm{SR}}_x &
+        \widetilde{\mathrm{SR}}_y\\
+        0 & 0 & \widetilde{\mathrm{sr}}_y
+      \end{array}
+    \right]
+    \;\Big|\;
+    \begin{array}{c}
+      \tilde T_{px}(1,2)\mathrm{SR}_v\\
+      \tilde T_y(1,2)\tilde T_{px}(2,2)\mathrm{SR}_v
+    \end{array}
+  \right]
+  \tag*{(3.14a)}
+\end{equation*}
+\begin{equation*}
+  \begin{aligned}
+    = &\left[
+      \begin{array}{ccc|c}
+        \hat L_p & \hat L_x & \hat L_y & \hat L_v\\
+        \tilde T_y(1,2)\hat M_p &
+        \tilde T_y(1,2)\hat M_x &
+        \tilde T_y(1,2)\hat M_y
+          + \tilde T_y(1,1)\widetilde{\mathrm{sr}}_y &
+        \tilde T_y(1,2)\hat M_v
+      \end{array}
+    \right]
+  \end{aligned}
+  \tag*{(3.14b)}
+\end{equation*}
+\begin{equation*}
+  = \begin{bmatrix}
+    \hat L_p & \hat L_x & \hat L_y & \hat L_v\\
+    H_p & H_x & H_y & H_v
+  \end{bmatrix}
+  \tag*{(3.14c)}
+\end{equation*}
+\addtocounter{equation}{1}
+Equations (3.14b) and (3.14c) are obtained by algebraically expanding (3.14a)
+and comparing the results with Eqs.\ (3.11) and (3.12). To convert the
+rectangular square root (3.14c) to a true\footnote{Recall that our matrix
+square root definition (cf.\ page 37) involved square matrices.} square root
+we apply an orthogonal transformation $\tilde T_v$ to zero out the excess
+columns. The resultant measurement-updated square root error terms are given
+by
+\begin{equation}
+  \left[
+    \begin{array}{c|ccc}
+      \overbrace{0}^{m} &
+        \widehat{\mathrm{SR}}_p &
+        \widehat{\mathrm{SR}}_x &
+        \widehat{\mathrm{SR}}_y\\
+      & 0 & 0 & \widehat{\mathrm{sr}}_y
+    \end{array}
+  \right]
+  = \begin{bmatrix}
+    \hat L_p & \hat L_x & \hat L_y & \hat L_v\\
+    H_p & H_x & H_y & H_v
+  \end{bmatrix}\tilde T_v
+\end{equation}
+
+\textit{Remark:} Note that the SR related matrices can require a considerable
+investment of temporary computer memory when the number of measurements $m$ is
+even moderately large. The memory requirement problem can be alleviated by
+processing the measurements in smaller batches. Of course smaller data batches
+increases the computational cost and a compromise between computer storage and
+computational cost may be necessary. For example, if
+$N_p+N_x+N_y>50$, then it would be wise to restrict $m$ to, say, $m\le 10$.
+
+Having completed the derivation of the data inclusion algorithm we turn now to
+the problem of propagating the square root error covariance matrix when the
+model (VII.1.1) is used. The explicitness of the model makes it feasible to
+replace the general SRIF propagation algorithm (2.17) by the colored noise
+propagation (VII.3.4). Writing the filter propagation algorithm in data
+equation terms will lead straightaway to expressions for
+$\widetilde{\mathrm{SR}}_X$:
+\begin{equation}
+  \begin{gathered}
+    \tilde T_p
+    \left[
+      \begin{array}{cccc}
+        -R_w M & R_w & 0 & 0\\
+        \hat S_p - S_x^d V_p & 0 & S_x^d &
+          \hat S_y - S_x^d V_y
+      \end{array}
+    \right]
+    \begin{bmatrix}
+      p_j\\ p_{j+1}\\ x_{j+1}\\ y
+    \end{bmatrix}\\
+    = \tilde T_p\begin{bmatrix}z_w\\ \hat S_z\end{bmatrix}
+      - \tilde T_p\begin{bmatrix}v_w\\ \hat S_v\end{bmatrix}\\
+    \left[
+      \begin{array}{cccc}
+        * & * & * & *\\
+        0 & \tilde S_p & \tilde S_x & \tilde S_y
+      \end{array}
+    \right]
+    \begin{bmatrix}
+      p_j\\ p_{j+1}\\ x_{j+1}\\ y
+    \end{bmatrix}
+    = \begin{bmatrix} *\\ \tilde S_z\end{bmatrix}
+      - \begin{bmatrix} *\\ \tilde S_v\end{bmatrix}
+  \end{gathered}
+\end{equation}
+where $S_x^d \triangleq \hat S_x U^{-1}$, and the $*$ terms indicate that they
+play no role in what follows. The $\sim$ terms are the result of the
+propagation (cf.\ Eq.\ (VI.3.6)). Carrying through steps analogous to (2.18)
+we write
+\begin{equation}
+  \tilde T_p
+  \begin{bmatrix}
+    \mathrm{SR}_w & 0 & 0 & 0\\
+    0 & \widehat{\mathrm{SR}}_p &
+      \widehat{\mathrm{SR}}_x & \widehat{\mathrm{SR}}_y
+  \end{bmatrix}
+  = \begin{bmatrix}
+    * & * & * & *\\
+    \tilde L_w & \tilde L_p & \tilde L_x & \tilde L_y
+  \end{bmatrix}
+\end{equation}
+and note that
+\begin{equation}
+  \operatorname{cov}(\tilde S_v)
+  = \tilde L_w\tilde L_w^{\mathrm T}
+  + \tilde L_p\tilde L_p^{\mathrm T}
+  + \tilde L_x\tilde L_x^{\mathrm T}
+  + \tilde L_y\tilde L_y^{\mathrm T}
+\end{equation}
+Recall that our plan is to update the covariance of the data equation error
+$\begin{bmatrix}S_v^{\mathrm T} & v_y^{\mathrm T}\end{bmatrix}^{\mathrm T}$.
+The effect of $\tilde T_p$ on $S_v$ is given in (3.16) and its updated
+covariance is given by (3.18). Note that the $y$ data equation error $v_y$ is
+time independent and therefore $\mathrm{sr}_y$ is unchanged. The change in
+$S_v$ does, however, affect the correlation between $S_v$ and $v_y$. This
+correlation is related to our square root factorization by expanding
+$P=SS^{\mathrm T}$, with $S$ upper triangular, i.e.,
+\begin{equation}
+  P_{S_v v_y} =
+  \begin{bmatrix}P_{v_p v_y}\\ P_{v_x v_y}\end{bmatrix}
+  = \mathrm{SR}_y\mathrm{sr}_y^{\mathrm T}
+\end{equation}
+Using this expression and the rightmost columns of Eq.\ (3.17), we conclude
+that
+\begin{equation}
+  \widetilde{\mathrm{SR}}_y = \tilde L_y
+\end{equation}
+and a further comparison of the expansion of
+$\operatorname{cov}[(\tilde S_v^{\mathrm T}\quad v_y^{\mathrm T})^{\mathrm T}]$
+leads to
+\begin{equation}
+  [0\quad \widetilde{\mathrm{SR}}_p\quad \widetilde{\mathrm{SR}}_x]
+  = [\tilde L_w\quad \tilde L_p\quad \tilde L_x]\tilde T_{sr}
+\end{equation}
+where the orthogonal transformation $\tilde T_{sr}$ is chosen so that
+$\widetilde{\mathrm{SR}}_p$ is an upper triangular matrix.
+
+The reason for arranging the $\tilde L$ algorithm in the form (3.17) is that
+we plan to operate on an augmented array with the filter transformation
+$\tilde T_p$, which is written as a product of elementary Householder
+transformations $\tilde T_p = \tilde T(N_p)\cdots\tilde T(1)$, where
+$\tilde T(k)$ only alters the elements in row $k$ and the bottom $N_p+N_x$
+rows. In Appendix IX.A it is shown that the $\tilde L$ array can be generated
+via
+\begin{equation*}
+  \begin{gathered}
+    1\left\{
+      \left[\begin{array}{c} *\!-\!*\\ L_k\end{array}\right]
+    \right.
+    = \tilde T_k
+    \left[
+      \begin{array}{cc}
+        \overbrace{\mathrm{SR}_w(k)}^{1} & 0\\
+        0 & L_{k-1}
+      \end{array}
+    \right]\left.\vphantom{\begin{array}{c}1\end{array}}\right\}1\\
+    k = 1,\ldots,N_p
+  \end{gathered}
+  \tag*{(3.22)\footnotemark}
+\end{equation*}
+\footnotetext{For our purposes it suffices to assume that $\mathrm{SR}_w$ is
+diagonal. The more general case of an upper triangular $\mathrm{SR}_w$ matrix
+would result in a different, but essentially similar, algorithm.}
+\addtocounter{equation}{1}
+with
+\[
+  L_0 = [\widehat{\mathrm{SR}}_p\quad
+  \widehat{\mathrm{SR}}_x\quad
+  \widehat{\mathrm{SR}}_y],
+  \qquad\text{and}\qquad
+  L_{N_p} = [\tilde L_w\quad \tilde L_p\quad
+  \tilde L_x\quad \tilde L_y]
+\]
+and where $\tilde T_k$ is that part of $\tilde T(k)$ that corresponds to the
+filter mechanization. For reference purposes we include the augmented array
+algorithm. The algorithm includes the efficient mechanization of the filter
+propagation algorithm that is implemented in Appendix VII.B. We avoid
+introducing new notation by using the FORTRAN technique of writing over old
+variables. A perhaps more pragmatic reason for using such notation is that it
+facilitates computer implementation. The algorithm follows:
+
+First set
+\[
+  \tilde S_x = \hat S_x U^{-1},\qquad
+  \tilde S_y = \hat S_y - \tilde S_x V_y
+\]
+\[
+  \tilde L_0 = [\widehat{\mathrm{SR}}_p\quad
+  \widehat{\mathrm{SR}}_x\quad
+  \widehat{\mathrm{SR}}_y],\qquad
+  [\tilde S_p\quad \tilde S_z]
+  = [\hat S_p\quad \hat S_z]
+\]
+Then for $k=1,\ldots,N_p$ recursively evaluate Eqs.\ (3.23)--(3.24)
+\begin{equation}
+  \tilde S_p(1) := \tilde S_p(1) - \tilde S_x V_p(k)
+\end{equation}
+\begin{equation}
+  \begin{gathered}
+    \begin{array}{cccccccc}
+      \overbrace{\phantom{-R_w(k)m(k)}}^{1} &
+      \overbrace{\phantom{0}}^{N_p-1} &
+      \overbrace{\phantom{R_w(k)}}^{1} &
+      \overbrace{\phantom{\tilde S_x}}^{N_x} &
+      \overbrace{\phantom{\tilde S_y}}^{N_y} &
+      \overbrace{\phantom{z_w(k)}}^{1} &
+      \overbrace{\phantom{\mathrm{SR}_w(k)}}^{1} &
+      \overbrace{\phantom{\widetilde{L}_{k-1}}}^{N_p+N_x+k}
+    \end{array}\\[-1.2ex]
+    \tilde T_k
+    \left[
+      \begin{array}{cc|cccccc}
+        -R_w(k)m(k) & 0 & R_w(k) & 0 & 0 & z_w(k) &
+          \mathrm{SR}_w(k) & 0\\
+        \tilde S_p & & 0 & \tilde S_x & \tilde S_y &
+          \tilde S_z & 0 & \tilde L_{k-1}
+      \end{array}
+    \right]
+    \begin{array}{c}
+      \rb{1}\\
+      \rb{N_p+N_x}
+    \end{array}\\
+    :=
+    \left[
+      \begin{array}{c|ccccc}
+        \overbrace{*}^{1} &
+          \multicolumn{5}{c}{*\!-\!-\!-\!-\!-\!-\!-\!-\!-\!-\!-*}\\
+        0 & \tilde S_p & \tilde S_x & \tilde S_y &
+          \tilde S_z & \tilde L_k
+      \end{array}
+    \right]
+  \end{gathered}
+\end{equation}
+$\tilde T_k$ is an elementary Householder transformation chosen to zero the
+first column (except, of course, for the first element), and $S_p(1)$ and
+$V_p(k)$ are the first and $k$th columns of their respective matrices. The
+$*$ terms of (3.24) are not relevant to our current investigation, although
+they are of use in smoothing and in smoothing error analyses.
+
+\textit{Remark:} Note that algorithm (3.23)--(3.24) reduces computer storage
+requirements considerably over what they might be if Eq.\ (VII.3.6) and
+(3.17) had been implemented. Indeed, computer storage is reduced from
+$2(N_p+N_x)[2(2N_p+2N_x+N_y)+1]$ (using Eqs.\ (VII.3.6) and (IX.3.17)) to
+$(N_p+N_x+1)[3N_p+2N_x+N_y+1]$ (using Eq.\ (3.24)). Even this last count is
+conservative, since many of the zero terms can be omitted. A set of typical
+dimensions (for spacecraft trajectory analyses) for these parameters might be
+$N_p=10$, $N_x=6$, $N_y=15$. Using the first storage arrangement would require
+an array with 3040 single precision elements while the array used by (3.24)
+requires only 782 single precision elements.
+
+Now that the augmented information array recursions have been defined we turn
+to the problem of constructing consider covariances. The data equation for the
+$p$ and $x$ variables is
+\begin{equation}
+  [S_p\quad S_x]\begin{bmatrix}p\\ x\end{bmatrix}
+  + S_y y = S_z - S_v
+\end{equation}
+Let us define
+\begin{equation}
+  \begin{bmatrix}p\\ x\end{bmatrix}_{bf}
+  = [S_p\quad S_x]^{-1}S_z
+\end{equation}
+where the subscript ``bf'' represents bias free, i.e., independent of $y$.
+Further, $y$ is partitioned as
+\begin{equation}
+  y = \begin{bmatrix}y_1\\ y_2\end{bmatrix}
+\end{equation}
+where the $y_1$ variables are estimated and the $y_2$ variables are considered
+(i.e., they are omitted from the filter). Consistent with this parameter
+partition we set
+\begin{equation}
+  \operatorname{Sen} \approx
+  \begin{bmatrix}\operatorname{Sen}_1 & \operatorname{Sen}_2\end{bmatrix}
+  = -[S_p\quad S_x]^{-1}
+    [S_{y_1}\quad S_{y_2}]
+\end{equation}
+In terms of the notation just introduced one can write
+\begin{equation}
+  \begin{bmatrix}p\\ x\end{bmatrix}
+  = \begin{bmatrix}p\\ x\end{bmatrix}_{bf}
+  + \operatorname{Sen}_1 y_1
+  + \operatorname{Sen}_2 y_2
+  - [S_p\quad S_x]^{-1}S_v
+\end{equation}
+\textit{Remark:} In Chapter VII the term
+$\begin{bmatrix}p\\ x\end{bmatrix}_{bf}$ was called the ``computed estimate.''
+More generally, when we speak of computed estimate, we mean
+\begin{equation}
+  \begin{bmatrix}p^c\\ x^c\end{bmatrix}
+  = \begin{bmatrix}p\\ x\end{bmatrix}_{bf}
+  + \operatorname{Sen}_1 y_1^c
+\end{equation}
+where $y_1^c$ is the filter estimate of the model that omits $y_2$. The
+notation in Chapter VII thus applied only to the the case where there were no
+estimated $y$ parameters and to the case where $y_1$ was regarded as part of
+$x$.
+
+The columns of Sen are doubly useful. Perusal of these columns often suggests
+which biases can most affect the estimate. The second utilitarian function of
+the sensitivity matrix is that one can use it to determine incremental
+covariance errors due to considering individual biases. Thus the vector
+$\operatorname{Sen}(\cdot,j)\sigma_y(j)$\footnote{$\operatorname{Sen}(\cdot,j)$
+is the $j$th column of the Sen matrix.} can be thought of as a $1\sigma$
+perturbation of the estimate due to uncertainty in the parameter $y(j)$; and
+the variance in the $i$th component of the estimate due to all of these $y$
+uncertainties is
+$\sum_j[\operatorname{Sen}(i,j)\sigma_y(j)]^2$. This last statement is only
+of qualitative value when the components of $y$ are correlated.
+
+To obtain the consider or true covariance of the filter estimate the data
+equations for $p$, $x$, and $y_1$ are written as
+\begin{equation}
+  \begin{bmatrix}
+    S_p & S_x & S_{y_1}\\
+    0 & 0 & R_{y_1}
+  \end{bmatrix}
+  \begin{bmatrix}p\\ x\\ y_1\end{bmatrix}
+  = \begin{bmatrix}S_z\\ z_{y_1}\end{bmatrix}
+    - \begin{bmatrix}S_{y_2}\\ R_{y_1y_2}\end{bmatrix}y_2
+    - \begin{bmatrix}S_v\\ v_{y_1}\end{bmatrix}
+\end{equation}
+where the $y_1$ and $y_2$ terms correspond to the $y$ partitioning
+\[
+  R_y = \begin{bmatrix}
+    R_{y_1} & R_{y_1y_2}\\
+    0 & R_{y_2}
+  \end{bmatrix};\quad
+  z_y = \begin{bmatrix}z_{y_1}\\ z_{y_2}\end{bmatrix};\quad
+  v_y = \begin{bmatrix}v_{y_1}\\ v_{y_2}\end{bmatrix}
+\]
+and
+\[
+  \mathrm{sr}_y = \begin{bmatrix}
+    \mathrm{sr}_{y_1} & \mathrm{sr}_{y_1y_2}\\
+    0 & \mathrm{sr}_{y_2}
+  \end{bmatrix}
+\]
+Recall that the filter estimate of $p$, $x$, and $y_1$ satisfies
+\begin{equation}
+  \begin{bmatrix}
+    S_p & S_x & S_{y_1}\\
+    0 & 0 & R_{y_1}
+  \end{bmatrix}
+  \begin{bmatrix}\hat p\\ \hat x\\ \hat y_1\end{bmatrix}
+  = \begin{bmatrix}S_z\\ z_{y_1}\end{bmatrix}
+\end{equation}
+i.e., (3.31) is used, but with $\hat y_2=0$ and $\hat v=0$. Note that
+$\hat p$, $\hat x$, and $\hat y_1$ are given by
+\begin{equation}
+  \hat y_1 = R_{y_1}^{-1}z_{y_1},\qquad
+  \begin{bmatrix}\hat p\\ \hat x\end{bmatrix}
+  = \begin{bmatrix}p\\ x\end{bmatrix}_{bf}
+  + \operatorname{Sen}_1\hat y_1
+\end{equation}
+Subtracting (3.31) from (3.32) we obtain the vector error equation for $p$,
+$x$, and $y_1$:
+\[
+  \begin{bmatrix}
+    S_p & S_x & S_{y_1}\\
+    0 & 0 & R_{y_1}
+  \end{bmatrix}
+  \begin{bmatrix}
+    p-\hat p\\ x-\hat x\\ y_1-\hat y_1
+  \end{bmatrix}
+  = \eta = \begin{bmatrix}\eta_{px}\\ \eta_{y_1}\end{bmatrix}
+\]
+where
+\[
+  \eta = -\begin{bmatrix}S_{y_2}\\ R_{y_1y_2}\end{bmatrix}y_2
+  - \begin{bmatrix}S_v\\ v_{y_1}\end{bmatrix}
+\]
+Note that the filter model assumes that $\eta$ has unit covariance, and that a
+filter covariance square root is
+\begin{equation}
+  \begin{bmatrix}
+    P_{(px)} & P_{(px)y_1}\\
+    P_{y_1(px)} & P_{y_1}
+  \end{bmatrix}_{\mathrm{filter}}^{1/2}
+  = \begin{bmatrix}
+    (S_p S_x)^{-1} & \operatorname{Sen}_1 R_{y_1}^{-1}\\
+    0 & R_{y_1}^{-1}
+  \end{bmatrix}
+\end{equation}
+where
+\[
+  P_{(px)} = \begin{bmatrix}
+    P_p & P_{px}\\
+    P_{xp} & P_x
+  \end{bmatrix}
+  \qquad\text{and}\qquad
+  P_{(px)y_1} = \begin{bmatrix}P_{py_1}\\ P_{xy_1}\end{bmatrix}
+\]
+To compute the true covariance, we need the covariance of $\eta$,
+$\operatorname{cov}(\eta)$, and this is readily expressed in terms of the
+previously defined augmented array quantities:
+\begin{equation}
+  \begin{aligned}
+    \operatorname{cov}(\eta)
+    &= \begin{bmatrix}S_{y_2}\\ R_{y_1y_2}\end{bmatrix}
+      P_{y_2}(0)
+      \begin{bmatrix}S_{y_2}\\ R_{y_1y_2}\end{bmatrix}^{\mathrm T}\\
+    &\quad+
+      \begin{bmatrix}
+        \mathrm{SR}_p & \mathrm{SR}_x &
+          \mathrm{SR}_{y_1} & \mathrm{SR}_{y_2}\\
+        0 & 0 & \mathrm{sr}_{y_1} & \mathrm{sr}_{y_1y_2}
+      \end{bmatrix}\\
+    &\quad\qquad\times
+      \begin{bmatrix}
+        \mathrm{SR}_p & \mathrm{SR}_x &
+          \mathrm{SR}_{y_1} & \mathrm{SR}_{y_2}\\
+        0 & 0 & \mathrm{sr}_{y_1} & \mathrm{sr}_{y_1y_2}
+      \end{bmatrix}^{\mathrm T}
+  \end{aligned}
+\end{equation}
+The actual covariance of the filter estimate is (cf.\ Eq.\ (3.5))
+\begin{equation}
+  P_{\mathrm{act}} = P_{\mathrm{filt}}^{1/2}
+  \operatorname{cov}(\eta)P_{\mathrm{filt}}^{\mathrm T/2}
+\end{equation}
+It is of interest to note that the form of this result is similar to, but not
+identical with, the consider formulae (VIII.2.12), (VIII.2.15), (VIII.2.17),
+and (VIII.2.19).
+
+The important results of this section are the data inclusion and propagation
+algorithms. They show that the effects of incorrect statistics can be analyzed
+by simply adjoining additional matrix columns to the square root information
+array. The form of the algorithm allows one to evaluate bias parameter effects
+in a unified manner, i.e., the same formulae apply whether or not incorrect
+\textit{a priori} statistics are involved. It should be noted that in the case
+that correct \textit{a priori} statistics are used by the filter,
+$\operatorname{cov}(\eta)$ simplifies to
+\begin{equation}
+  \operatorname{cov}(\eta) = I
+  + \begin{bmatrix}S_{y_2}\\ R_{y_1y_2}\end{bmatrix}
+    P_{y_2}(0)
+    \begin{bmatrix}S_{y_2}\\ R_{y_1y_2}\end{bmatrix}^{\mathrm T}
+\end{equation}
+and (3.36) reduces to
+\begin{equation}
+  P_x^a = P_{\mathrm{filt}}
+  + \left\{P_{\mathrm{filt}}^{1/2}
+    \begin{bmatrix}S_{y_2}\\ R_{y_1y_2}\end{bmatrix}\right\}
+    P_{y_2}(0)
+    \left\{P_{\mathrm{filt}}^{1/2}
+    \begin{bmatrix}S_{y_2}\\ R_{y_1y_2}\end{bmatrix}\right\}^{\mathrm T}
+\end{equation}
+and this result corresponds to that of Eq.\ (VII.2.18).
+
+Another special case corresponding to (3.36) is the case of only
+\textit{a priori} errors in the $p$, $x$, and $y$ covariances; there are no
+$y_2$ parameters. In this case,
+\begin{equation}
+  [P_{\mathrm{act}}^{\mathrm{ap}}]^{1/2}
+  = P_{\mathrm{filt}}^{1/2}
+  \begin{bmatrix}
+    \mathrm{SR}_p & \mathrm{SR}_x & \mathrm{SR}_{y_1}\\
+    0 & 0 & \mathrm{sr}_{y_1}
+  \end{bmatrix}
+\end{equation}
+where the superscript ``ap'' betokens covariance due to \textit{a priori}
+errors.
+
+Analyzing the effects of unestimated colored noise is similar to the treatment
+of unestimated biases. There are, however, some significant differences, i.e.,
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em,itemsep=0.15em,parsep=0pt]
+  \item Unlike the bias errors, the colored noise covariance perturbations do
+    not have rank one. Thus the effects of a colored noise parameter cannot be
+    analyzed using a sensitivity vector.
+  \item The list of colored noise terms (estimated and considered) must be
+    selected at the outset of a simulation. One cannot decide \textit{a
+    posteriori} which colored noise variables will be estimated and which will
+    be considered.
+  \item Unestimated colored noise parameters are correlated with the data
+    equation error $v_X$. Equations for this correlation must be included.
+\end{enumerate}
+It turns out that the effects of unestimated colored noise can be analyzed by
+appending additional matrix columns to the information tableau, and with the
+exceptions noted above, the derivation is analogous to the bias treatment
+already given. An equation mechanization is presented in Appendix IX.B, which
+includes the effects of incorrect covariance \textit{a priori} and unestimated
+bias parameters that were discussed in Sections IX.2 and IX.3, respectively, as
+well as the addenda needed to consider the effects of unmodeled colored noise
+terms.
+
+\markright{IX.3 Considering the Effects of Unmodeled Biases}
+
+\begingroup
+\appendixsection{Appendix IX.A\quad Augmented Information Array Processing}{IX.A}{Processing of the Augmented Information Array Columns}
+
+Our goal is to exploit the form of $\tilde T_w$ so that the evaluation of
+(3.17) can be obtained as an addendum to the filter information array. To
+accomplish this we exploit the product structure of $\tilde T_p$, the diagonal
+property of $\mathrm{SR}_w$, and the zeros occurring in Eq.\ (3.17). We begin
+with
+\begin{equation*}
+  \tilde T_p
+  \begin{bmatrix}
+    \mathrm{SR}_w & 0\\
+    0 & L_0
+  \end{bmatrix}
+  = \begin{bmatrix}
+    * & * & *\\
+    \hline
+    \multicolumn{3}{c}{F}
+  \end{bmatrix}\rb{N}
+  \tag*{(3.17a)}
+\end{equation*}
+\setcounter{equation}{0}
+\renewcommand{\theequation}{A.\arabic{equation}}
+with
+\begin{equation}
+  \begin{gathered}
+    L_0 = [\widehat{\mathrm{SR}}_p\quad
+    \widehat{\mathrm{SR}}_x\quad
+    \widehat{\mathrm{SR}}_y];\qquad
+    F = [\tilde L_w\quad \tilde L_p\quad
+    \tilde L_x\quad \tilde L_y]\\
+    \mathrm{SR}_w =
+      \operatorname{Diag}(\sigma_w(1),\ldots,\sigma_w(N_p)),\qquad
+    \tilde T_p = \tilde T_p(N_p)\cdots\tilde T_p(1)
+  \end{gathered}
+\end{equation}
+and where $\tilde T_p(i)$ is an elementary Householder transformation (cf.\
+Chapter IV)
+\[
+  \tilde T_p(i) = I - \beta_i u_i u_i^{\mathrm T}
+\]
+The $\beta_i$ are scalars and the $u_i$ have the form
+\begin{equation}
+  u_i =
+  \begin{bmatrix}
+    0\\
+    \lambda(i)\\
+    0\\
+    v_i
+  \end{bmatrix}
+  \begin{array}{l}
+    \rb{N_p-i}\\
+    \rb{1}\\
+    \rb{i-1}\\
+    \rb{N}
+  \end{array}
+\end{equation}
+Because of (A.1) and (3.17a) we can write
+\[
+  A_i = \tilde T_p(i)A_{i-1};\qquad
+  A_0 = \begin{bmatrix}
+    \mathrm{SR}_w & 0\\
+    0 & L_0
+  \end{bmatrix}
+\]
+and the array $A_{N_p}$ will contain the desired result. The special structure
+of $u_i$ indicates that at step $i$ only $N+1$ rows of $A_{i-1}$ are altered.
+They are the $(N+i)$th row (from the bottom), and the bottom $N$ rows.
+Further, it is observed that the only rows that participate in the $i$th step
+of the computation are the rows that are to be altered. These comments suggest
+that only $N+1$ rows are needed for our calculations. The computation is
+consequently arranged in the following abbreviated form:
+\begin{equation}
+  u_i = \begin{bmatrix}\lambda(i)\\ v_i\end{bmatrix}
+  \begin{array}{l}
+    \rb{1}\\
+    \rb{N}
+  \end{array}
+\end{equation}
+\begin{equation}
+  \tilde T_i = I_{N+1} - \beta_i\bar u_i\bar u_i^{\mathrm T}
+\end{equation}
+where $\tilde T_i$ is the form of the transformation that is used in the filter
+array computation of Chapter VI, i.e.,
+\begin{equation}
+  \begin{array}{@{}c@{}}
+    1\{\\[0.4ex]
+    N\{
+  \end{array}
+  \overbrace{
+    \left[\begin{array}{c} *\!-\!*\\ L_i\end{array}\right]
+  }^{N+N_y+i}
+  = \tilde T_i
+  \left[
+    \begin{array}{cc}
+      \overbrace{\lambda}^{1} &
+        \overbrace{\mathmakebox[\widthof{$L_{i-1}$}][c]{0}}^{N+N_y+i-1}\\
+      0 & L_{i-1}
+    \end{array}
+  \right],
+  \qquad i=1,\ldots,N_p
+\end{equation}
+where $N=N_p+N_x$ and $L_{N_p}=F$. Note that a byproduct of result (A.5) is
+that storage requirements have been reduced.
+
+\endgroup
+
+\begingroup
+\setcounter{equation}{0}
+\renewcommand{\theequation}{B.\arabic{equation}}
+\appendixsection{Appendix IX.B\quad Augmented Array SRIF Error Analysis Algorithm}{IX.B}{The Augmented Array SRIF Error Analysis Algorithm}
+
+In this appendix we describe the computer mechanization of the SRIF augmented
+matrix tableau error analysis. The algorithm to be presented includes the
+effects of (a) incorrect \textit{a priori} covariances of the initial estimate,
+measurement errors, and process noise errors, (b) unestimated bias parameters,
+and (c) unestimated colored noise variables. Consider colored noise terms are
+distinguished from the estimated colored noise terms in that the former
+variables carry a subscript ``c,'' i.e.,
+\[
+  p_c = \begin{bmatrix}
+    p_c(1)\\
+    \vdots\\
+    p_c(N_{p_c})
+  \end{bmatrix}
+  \qquad\text{(unestimated colored noise variables)}
+\]
+\[
+  M_c = \operatorname{Diag}(m_c(j))
+  = \operatorname{Diag}(\exp(-DT/\tau_c(j)))
+\]
+etc. Our computations involve
+\[
+  P_{S_p p_c} = E(S_p p_c^{\mathrm T})
+  = E\left(
+    \begin{bmatrix}v_p\\ v_x\end{bmatrix}
+    p_c^{\mathrm T}\right)
+  \qquad\text{and}\qquad
+  P_{v_y p_c} = E(v_y p_c^{\mathrm T})
+\]
+Our algorithm implementation utilizes the FORTRAN method of ``writing over''
+old variables. This keeps the notation uncluttered and facilitates computer
+implementation.
+
+\medskip
+\noindent\textbf{Augmented Information Array}
+
+\begin{equation}
+  \begin{gathered}
+    \begin{array}{ccccccccc}
+      \overbrace{\phantom{S_p}}^{N_p} &
+      \overbrace{\phantom{S_x}}^{N_x} &
+      \overbrace{\phantom{S_y}}^{N_y} &
+      \overbrace{\phantom{S_z}}^{1} &
+      \overbrace{\phantom{S_{p_c}}}^{N_{p_c}} &
+      \overbrace{\phantom{\mathrm{SR}_p}}^{N_p} &
+      \overbrace{\phantom{\mathrm{SR}_x}}^{N_x} &
+      \overbrace{\phantom{\mathrm{SR}_y}}^{N_y} &
+      \overbrace{\phantom{P_{S_p p_c}}}^{N_{p_c}}
+    \end{array}\\[-1.2ex]
+    [S_p\quad S_x\quad S_y\quad S_z\quad S_{p_c}\quad
+      \mathrm{SR}_p\quad \mathrm{SR}_x\quad \mathrm{SR}_y\quad
+      P_{S_p p_c}]\rb{N_p+N_x}
+  \end{gathered}
+\end{equation}
+\begin{equation}
+  \begin{gathered}
+    \begin{array}{ccccc}
+      \overbrace{\phantom{R_y}}^{N_y} &
+      \overbrace{\phantom{z_y}}^{1} &
+      \overbrace{\phantom{R_{yp_c}}}^{N_{p_c}} &
+      \overbrace{\phantom{\mathrm{sr}_y}}^{N_y} &
+      \overbrace{\phantom{P_{v_y p_c}}}^{N_{p_c}}
+    \end{array}\\[-1.2ex]
+    [R_y\quad z_y\quad R_{yp_c}\quad \mathrm{sr}_y\quad
+      P_{v_y p_c}]\rb{N_y}
+  \end{gathered}
+\end{equation}
+The significance of the tableau elements in (B.1) and (B.2) is
+\[
+  \begin{bmatrix}
+    S_p & S_x & S_y & S_{p_c}\\
+    0 & 0 & R_y & R_{yp_c}
+  \end{bmatrix}
+  \begin{bmatrix}p\\ x\\ y\\ p_c\end{bmatrix}
+  = \begin{bmatrix}S_z\\ z_y\end{bmatrix}
+    - \begin{bmatrix}S_v\\ v_y\end{bmatrix}
+\]
+and
+\[
+  \left[\operatorname{cov}
+    \begin{pmatrix}S_v\\ v_y\end{pmatrix}\right]^{1/2}
+  = \begin{bmatrix}
+    \mathrm{SR}_p & \mathrm{SR}_x & \mathrm{SR}_y\\
+    0 & 0 & \mathrm{sr}_y
+  \end{bmatrix}
+\]
+\begin{equation}
+  [S_p\quad S_x\quad S_y\quad S_z]
+  = \begin{bmatrix}
+    R_p & R_{px} & R_{py} & z_p\\
+    R_{xp} & R_x & R_{xy} & z_x
+  \end{bmatrix}
+\end{equation}
+
+\medskip
+\noindent\textbf{Initialization}
+
+\begin{equation}
+  [S_p\quad S_x\quad S_y],\quad R_y
+  \qquad\text{filter initial values}
+\end{equation}
+\begin{equation}
+  \begin{gathered}
+    \begin{bmatrix}
+      \mathrm{SR}_p & \mathrm{SR}_x & \mathrm{SR}_y\\
+      0 & 0 & \mathrm{sr}_y
+    \end{bmatrix}\\
+    =
+    \left[
+      \begin{array}{cc|c}
+        S_p & S_x & S_y\\ \hline
+        \multicolumn{2}{c|}{0} & R_y
+      \end{array}
+    \right]
+    \left[
+      \begin{array}{c|c}
+        (S_p^a S_x^a)^{-1} &
+          -(S_p^a S_x^a)^{-1}S_y^a(R_y^a)^{-1}\\ \hline
+        0 & (R_y^a)^{-1}
+      \end{array}
+    \right]
+  \end{gathered}
+\end{equation}
+\begin{equation}
+  [S_{p_c}\quad S_z]
+  = [\mathrm{SR}_p\quad \mathrm{SR}_x]
+    [S_{p_c}^a\quad S_z^a],\qquad
+  [R_{yp_c}\quad z_y]
+  = \mathrm{sr}_y[R_{yp_c}^a\quad z_y^a]
+\end{equation}
+\begin{equation}
+  P_{S_p p_c} = -[S_p\quad S_x\quad S_y]
+  \begin{bmatrix}
+    P_{p p_c}^a\\
+    P_{x p_c}^a\\
+    P_{y p_c}^a
+  \end{bmatrix}
+  - S_{p_c}P_c,\qquad
+  P_{v_y p_c} = -R_y P_{y p_c}^a - R_{yp_c}P_c
+\end{equation}
+Square root covariance of the process noise data equation error:
+\begin{equation}
+  \mathrm{SR}_w = \operatorname{Diag}\left[
+    R_w(1)(R_w^a(1))^{-1},\ldots,
+    R_w(N_p)(R_w^a(N_p))^{-1}
+  \right]
+\end{equation}
+Square root covariance of the measurement equation error:
+\begin{equation}
+  \mathrm{SR}_v = R_v(R_v^a)^{-1}
+\end{equation}
+
+\medskip
+\noindent\textbf{Propagation}
+
+\begin{equation}
+  \begin{gathered}
+    x_{j+1} = V_x x_j + V_{p_c}p_{c|j} + V_p p_j + V_y y\\
+    p_{j+1} = Mp_j + w_j,\qquad
+    p_{c|j+1} = M_c p_{c|j} + w_{c|j}
+  \end{gathered}
+\end{equation}
+The mapping (B.10) gives rise to the following information array
+modifications:
+\begin{equation}
+  \begin{gathered}
+    S_x := S_x V_x^{-1},\qquad
+    S_y := S_y - S_x V_y\\
+    L_0 = [\mathrm{SR}_p\quad \mathrm{SR}_x\quad \mathrm{SR}_y\quad
+      P_{S_p p_c}]
+  \end{gathered}
+\end{equation}
+For $k=1,\ldots,N_p$, evaluate Eqs.\ (B.12a) and (B.12b):
+\begin{equation*}
+  S_p(1) = S_p(1) - S_x V_p(k)
+  \tag*{(B.12a)}
+\end{equation*}
+\begin{equation*}
+  \begin{gathered}
+    \begin{array}{ccccccccc}
+      \overbrace{\phantom{-R_w(k)m(k)}}^{1} &
+      \overbrace{\phantom{0}}^{N_p-1} &
+      \phantom{R_w(k)} &
+      \phantom{S_x} &
+      \phantom{S_y} &
+      \phantom{z_w(k)} &
+      \phantom{S_{p_c}} &
+      \multicolumn{2}{c}{%
+        \overbrace{\phantom{\mathrm{SR}_w(k)}\hspace{2\tabcolsep}%
+          \phantom{L_{k-1}}}^{N+N_{p_c}+k-1}}
+    \end{array}\\[-1.2ex]
+    \tilde T_p(k)
+    \left[
+      \begin{array}{cc|ccccc|cc}
+        -R_w(k)m(k) & 0 & R_w(k) & 0 & 0 & z_w(k) & 0 &
+          \mathrm{SR}_w(k) & 0\\
+        S_p & & 0 & S_x & S_y & S_z & S_{p_c} & 0 & L_{k-1}
+      \end{array}
+    \right]\\
+    :=
+    \left[
+      \begin{array}{cc|cccc|c}
+        * & * & * & * & * & * &
+          \multicolumn{1}{c}{\overbrace{*\!-\!*}^{N+N_{p_c}+k}}\\
+        0 & S_p & S_x & S_y & S_z & S_{p_c} & L_k
+      \end{array}
+    \right]
+  \end{gathered}
+  \tag*{(B.12b)}
+\end{equation*}
+\addtocounter{equation}{1}
+where $N=N_p+N_x+N_y$ and $\tilde T_p(k)$ is an elementary Householder
+transformation.
+\begin{equation}
+  L_{N_p} = [L_w\quad L_p\quad L_x\quad \mathrm{SR}_y\quad P_{S_p p_c}]
+\end{equation}
+\begin{equation}
+  S_{p_c} := (S_{p_c}-S_x V_{p_c})M_c^{-1},\qquad
+  R_{yp_c} := R_{yp_c}M_c^{-1}
+\end{equation}
+($M_c$ is, in most cases, diagonal)
+\begin{equation}
+  \begin{bmatrix}P_{S_p p_c}\\ P_{v_y p_c}\end{bmatrix}
+  := \begin{bmatrix}P_{S_p p_c}\\ P_{v_y p_c}\end{bmatrix}M_c^{\mathrm T}
+  - \begin{bmatrix}S_{p_c}\\ R_{yp_c}\end{bmatrix}P_{w_c}
+\end{equation}
+\begin{equation}
+  \begin{gathered}
+    \left[
+      \begin{array}{c|ccc}
+        \multirow{2}{*}{0} &
+          \mathrm{SR}_p & \mathrm{SR}_x & \mathrm{SR}_y\\
+        & 0 & 0 & \mathrm{sr}_y
+      \end{array}
+    \right]\\
+    :=
+    \left[
+      \begin{array}{ccccc}
+        L_w & L_p & L_x & \mathrm{SR}_y &
+          S_{p_c}(\mathrm{SR}_{w_c})\\
+        0 & 0 & 0 & \mathrm{sr}_y &
+          R_{yp_c}(\mathrm{SR}_{w_c})
+      \end{array}
+    \right]\tilde T_{pxy}
+  \end{gathered}
+\end{equation}
+where $\tilde T_{pxy}$ is orthogonal and $\mathrm{SR}_p$ is upper triangular.
+
+\medskip
+\noindent\textbf{Measurement Processing}
+
+\begin{equation}
+  z = A_p p + A_x x + A_y y + A_{p_c}p_c + v
+\end{equation}
+\begin{equation}
+  \begin{gathered}
+    \tilde T_{px}
+    \left[
+      \begin{array}{cccccccccc}
+        S_p & S_x & S_y & S_z & S_{p_c} &
+          \mathrm{SR}_p & \mathrm{SR}_x & \mathrm{SR}_y &
+          P_{S_p p_c} & 0\\
+        A_p & A_x & A_y & z & A_{p_c} &
+          0 & 0 & 0 & 0 & \mathrm{SR}_v
+      \end{array}
+    \right]\\
+    :=
+    \left[
+      \begin{array}{cccccccccc}
+        S_p & S_x & S_y & S_z & S_{p_c} &
+          L_p & L_x & L_y & P_{S_p p_c} & L_v\\
+        0 & 0 & \hat A_y & \hat z & \hat A_{p_c} &
+          M_p & M_x & M_y & M_{p_c} & M_v
+      \end{array}
+    \right]
+  \end{gathered}
+\end{equation}
+\begin{equation}
+  \begin{gathered}
+    \tilde T_y
+    \left[
+      \begin{array}{cccccccc}
+        R_y & z_y & R_{yp_c} & 0 & 0 &
+          \mathrm{sr}_y & 0 & P_{v_y p_c}\\
+        \hat A_z & \hat z & \hat A_{p_c} &
+          M_p & M_x & M_y & M_v & M_{p_c}
+      \end{array}
+    \right]\\
+    :=
+    \left[
+      \begin{array}{cccccccc}
+        R_y & z_y & R_{yp_c} & H_p & H_x & H_y & H_v &
+          P_{v_y p_c}\\
+        0 & * & * & * & * & * & * & *
+      \end{array}
+    \right]
+  \end{gathered}
+\end{equation}
+\begin{equation}
+  \left[
+    \begin{array}{c|ccc}
+      \overbrace{0}^{m} &
+        \mathrm{SR}_p & \mathrm{SR}_x & \mathrm{SR}_y\\
+      & 0 & 0 & \mathrm{sr}_y
+    \end{array}
+  \right]
+  := \begin{bmatrix}
+    L_p & L_x & L_y & L_v\\
+    H_p & H_x & H_y & H_v
+  \end{bmatrix}T_v
+\end{equation}
+When desired, estimates and covariances can be obtained as follows. Let
+$y = \begin{bmatrix}y_1\\ y_2\end{bmatrix}$, $y_1$ estimated and $y_2$
+considered:
+\[
+  [\operatorname{Sen}_1\quad \operatorname{Sen}_2]
+  = -[S_p\quad S_x]^{-1}[S_{y_1}\quad S_{y_2}]
+\]
+\begin{equation}
+  R_y = \begin{bmatrix}
+    R_{y_1} & R_{y_1y_2}\\
+    0 & R_{y_2}
+  \end{bmatrix},\qquad
+  z_y = \begin{bmatrix}z_{y_1}\\ z_{y_2}\end{bmatrix}
+\end{equation}
+\begin{equation}
+  \hat y_1 = R_{y_1}^{-1}z_{y_1},\qquad
+  \begin{bmatrix}p\\ x\end{bmatrix}_{\mathrm{est}}
+  = [S_p\quad S_x]^{-1}S_z
+    + \operatorname{Sen}_1\hat y_1
+\end{equation}
+\begin{equation}
+  P_{\mathrm{filt}}^{1/2} =
+  \begin{bmatrix}
+    [S_p\quad S_x]^{-1} & \operatorname{Sen}_1 R_{y_1}^{-1}\\
+    0 & R_{y_1}^{-1}
+  \end{bmatrix},\qquad
+  P_{\mathrm{filt}} = P_{\mathrm{filt}}^{1/2}
+    P_{\mathrm{filt}}^{\mathrm T/2}
+\end{equation}
+$P_{\mathrm{filt}}$ is the computed covariance of
+\[
+  \begin{bmatrix}p\\ x\\ y_1\end{bmatrix}_{\mathrm{est}}
+\]
+For the actual covariance of
+\[
+  \begin{bmatrix}p\\ x\\ y_1\end{bmatrix}
+\]
+use
+\begin{equation}
+  P_{\mathrm{act}} = P_{\mathrm{filt}}^{1/2}
+  \operatorname{cov}\,\eta\,P_{\mathrm{filt}}^{\mathrm T/2}
+\end{equation}
+where
+\begin{equation}
+  \begin{aligned}
+    \operatorname{cov}(\eta)
+    &= \begin{bmatrix}S_{y_2}\\ R_{y_1y_2}\end{bmatrix}
+      P_{y_2}(0)
+      \begin{bmatrix}S_{y_2}\\ R_{y_1y_2}\end{bmatrix}^{\mathrm T}
+    + \begin{bmatrix}S_{p_c}\\ R_{yp_c}\end{bmatrix}
+      P_c
+      \begin{bmatrix}S_{p_c}\\ R_{yp_c}\end{bmatrix}^{\mathrm T}\\
+    &\quad+
+      \begin{bmatrix}
+        \mathrm{SR}_p & \mathrm{SR}_x &
+          \mathrm{SR}_{y_1} & \mathrm{SR}_{y_2}\\
+        0 & 0 & \mathrm{sr}_{y_1} & \mathrm{sr}_{y_1y_2}
+      \end{bmatrix}\\
+    &\quad\qquad\times
+      \begin{bmatrix}
+        \mathrm{SR}_p & \mathrm{SR}_x &
+          \mathrm{SR}_{y_1} & \mathrm{SR}_{y_2}\\
+        0 & 0 & \mathrm{sr}_{y_1} & \mathrm{sr}_{y_1y_2}
+      \end{bmatrix}^{\mathrm T}\\
+    &\quad+
+      \begin{bmatrix}P_{S_p p_c}\\ P_{v_{y_1}p_c}\end{bmatrix}
+      \begin{bmatrix}S_{p_c}\\ R_{y_1p_c}\end{bmatrix}^{\mathrm T}\\
+    &\quad+
+      \left\{
+      \begin{bmatrix}P_{S_p p_c}\\ P_{v_{y_1}p_c}\end{bmatrix}
+      \begin{bmatrix}S_{p_c}\\ R_{y_1p_c}\end{bmatrix}^{\mathrm T}
+      \right\}^{\mathrm T}
+  \end{aligned}
+\end{equation}
+Note that the mechanization simplifies considerably when the colored noise
+terms are omitted from the consider analysis. If only the effects of incorrect
+covariance \textit{a priori} and bias consider parameters are included in the
+mechanization, one can approximate the effects of unestimated colored noise.
+To do this, use a filter with small \textit{a priori} standard deviations for
+the colored noise parameters that are to be considered. It is generally
+sufficient to use a filter sigma that is negligible compared with the actual
+value; viz.: take $\sigma(\text{filter})<\epsilon\,\sigma(\text{actual})$,
+with $\epsilon$ as the machine tolerance. It is our experience that consider
+colored noise variables can be quite adequately analyzed using this method and
+that there is no need to encumber a computer implementation with inessentials.
+The results of Sections IX.2 and IX.3 were extended here to include consider
+colored noise variables mostly for pedagogical reasons; however, we believe
+that some accuracy analyses might benefit from this mechanization.
+
+\endgroup
+
+\clearpage
+\markright{References}
+\begin{chapterrefs}
+  \item Nishimura, T., and Nead, M., Athena filter sequential orbit
+        determination program with general evaluation capability, JPL Tech.
+        Rep. No. 900-605 (March 1973).
+        \par\smallskip\noindent\hspace*{1.5em}A general algorithm is presented
+        for covariance evaluation of a SRIF that uses incorrect \textit{a
+        priori}. The evaluation algorithm includes considering the effects of
+        unmodeled parameters. The analysis consists, in the main, of
+        manipulating Kalman covariance error analysis results (many of which
+        were first derived by Nishimura) and arranging the evaluation
+        algorithm to exploit the numerical attributes of the Householder
+        transformation. The mathematical development is brief, with most of
+        the emphasis being put on the computer program user description.
+  \item Griffin, R. E., and Sage, A. P., Sensitivity analysis of discrete
+        filtering and smoothing algorithms, \textit{AIAA J.} 7, No. 10
+        1890--1897 (1969).
+        \par\smallskip\noindent\hspace*{1.5em}Error analysis results of a very
+        general nature are derived both for filtering and for smoothing. Their
+        algorithms are, however, presented without special regard for
+        computational efficiency or storage economy.
+  \item Curkendall, D. W., Problems in estimation theory with applications to
+        orbit determination, UCLA School Eng. and Appl. Sci. Rep., No.
+        UCLA-ENG-7275 (September 1972).
+        \par\smallskip\noindent\hspace*{1.5em}This thesis introduces SRIF
+        error analysis. The results and method described here strongly
+        influenced our development of Section IX.3. Our technique (cf.\
+        Section 3) was in fact motivated by Curkendall's approach. His vivid
+        exposition is easy to grasp; however, his proposed implementation
+        formulae are lengthier and less efficient than are the comparable
+        results presented here.
+\end{chapterrefs}
+
+\end{document}

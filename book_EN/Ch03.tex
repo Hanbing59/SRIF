@@ -1,0 +1,1136 @@
+% !LW recipe = latexmk
+\documentclass[./book_EN.tex]{subfiles}
+\begin{document}
+
+In this chapter attention is focused on the factorization of a positive
+definite (PD) matrix. Nonsingular covariance matrices are PD and for this
+reason such matrices are important for estimation analyses. In this chapter we
+review some properties of PD matrices that are useful for estimation
+applications, derive useful PD matrix triangular factorizations, and lastly
+apply PD factorization to several estimation problems. Appendices are included
+with FORTRAN mechanizations of useful PD factorization algorithms.
+
+\section{Positive Definite Matrices}
+
+A symmetric matrix $P$, $P(n,n)$,\footnote{That is, $P$ has dimension $n$.}
+is \emph{positive definite} (PD) iff $x^{\mathrm T}Px > 0$ for all $n$ vectors
+$x$ with $\|x\| > 0$.
+
+The expression $x^{\mathrm T}Px$ is a \emph{quadratic form} in the components
+of $x$. It is not unreasonable for us to define PD matrices in terms of their
+associated quadratic forms because our principal contact with such matrices is
+through our study of least squares problems, and these are quadratic forms. An
+example of a quadratic form for $n = 3$ is
+\begin{align*}
+  x^{\mathrm T}Px &= \sum_{i,j=1}^{n} P(i,j)x_ix_j\\
+  &= P(1,1)x_1^2 + 2P(1,2)x_1x_2 + 2P(1,3)x_1x_3\\
+  &\qquad + P(2,2)x_2^2 + 2P(2,3)x_2x_3\\
+  &\qquad\quad + P(3,3)x_3^2
+\end{align*}
+Observe how one can write the quadratic form directly from the matrix
+representation of $P$.
+
+\section{Properties of PD Matrices}
+
+In this section we briefly summarize some of the properties of PD matrices
+that are useful for estimation analyses. When $P$ is a symmetric matrix the
+notation $P > 0$ will mean that $P$ is PD.
+
+\textbf{Property A}\quad $P > 0$ iff all the eigenvalues of $P$ are positive.
+
+\textbf{Property B}\quad If $P > 0$, the diagonal elements of $P$ are positive.
+
+\textbf{Property C}\quad If matrix $M$ is nonsingular and $P > 0$, then
+$M^{\mathrm T}PM$ is also PD.
+
+\textbf{Property D}\quad If $P > 0$, then $P^{-1}$ exists and $P^{-1} > 0$.
+
+\textbf{Property E}\quad If $P > 0$, the matrix obtained by deleting a row and
+corresponding column from $P$ is also PD.
+
+\textbf{Property F}\quad If $P > 0$, and
+$\rho(i,j) = P(i,j)/[P(i,i)P(j,j)]^{1/2}$, $i,j = 1,\ldots,n$, with
+$i \ne j$; then $|\rho(i,j)| < 1$. $\rho(i,j)$ are called \emph{correlation
+coefficients}.
+
+\emph{Proof of A:} Suppose that $(\lambda,u)$ is an eigenvalue-eigenvector
+pair corresponding to $P$ and $P > 0$. Then
+\begin{align*}
+  0 < u^{\mathrm T}Pu
+    && \text{(definition of PD)}\\
+  &= u^{\mathrm T}(Pu)\\
+  &= u^{\mathrm T}(\lambda u)
+    && \text{($u$ is an eigenvector)}\\
+  &= \lambda u^{\mathrm T}u = \lambda\|u\|^2
+\end{align*}
+and this shows that $\lambda > 0$.
+
+To show the converse property, that if all the eigenvalues of $P$ are
+positive, then $P > 0$, we consider
+\begin{equation}
+  J = \min_{x\ne 0}\left(\frac{x^{\mathrm T}Px}{x^{\mathrm T}x}\right)
+  = \min_{x\ne 0}\left(\frac{x^{\mathrm T}}{\|x\|}P
+    \frac{x}{\|x\|}\right)
+  = \min_{\|\hat x\|=1}(\hat x^{\mathrm T}P\hat x)
+\end{equation}
+To compute $J$, one introduces a Lagrange multiplier $\mu$, and writes
+\[
+  \bar J = x^{\mathrm T}Px - \mu(x^{\mathrm T}x - 1)
+\]
+Then the first variation $\delta\bar J$ is
+\begin{align*}
+  \delta\bar J &= x^{\mathrm T}P\,\delta x + (\delta x)^{\mathrm T}Px
+    - \mu x^{\mathrm T}\delta x - \mu(\delta x)^{\mathrm T}x
+    - \delta\mu(x^{\mathrm T}x - 1)\\
+  &= 2(\delta x)^{\mathrm T}(Px - \mu x)
+    - \delta\mu(x^{\mathrm T}x - 1)
+\end{align*}
+Thus the first variation of the quadratic form $\bar J$ vanishes when
+\begin{equation}
+  Px = \mu x \qquad\text{and}\qquad x^{\mathrm T}x = 1
+\end{equation}
+From this we conclude that $\mu$ is an eigenvalue of $P$, and the minimum is
+achieved at an eigenvector $x_\mu$. Therefore,
+\begin{align*}
+  J &= \min_{\|x\|=1} x^{\mathrm T}Px\\
+  &= \min(x_\mu^{\mathrm T}Px_\mu)
+    && \text{($x_\mu$ is an eigenvector of $P$ and $\|x_\mu\| = 1$)}\\
+  &\qquad\qquad \parbox{0.55\textwidth}{(We can take the minimization over
+    this subset of $x$ values because the minimum is achieved at
+    $x = x_\mu$ for some eigenvector $x_\mu$.)}\\
+  &= \min_{\|x_\mu\|=1}(x_\mu^{\mathrm T}\mu x_\mu)
+    && \text{($\mu$ is the eigenvalue corresponding to $x_\mu$)}\\
+  &= \min_{\|x_\mu\|=1}(\mu)\\
+  &= \min(\mu)
+    && \text{($\mu$ an eigenvalue of $P$)}\\
+  &= \mu_{\min} > 0
+    && \text{(by hypothesis)}
+\end{align*}
+Since it has been shown that
+\[
+  \min_{x\ne 0} x^{\mathrm T}Px/\|x\|^2 > 0
+\]
+it follows that
+\[
+  x^{\mathrm T}Px > 0 \qquad \text{for all } x \ne 0
+\]
+i.e., $P > 0$.
+
+\emph{Proof of B:} Let $e_j$ be the $j$th coordinate vector, with 1 in the
+$j$th coordinate and zeros elsewhere. Then
+\begin{align*}
+  0 < e_j^{\mathrm T}Pe_j
+    && \text{(definition of PD)}\\
+  &= P(j,j)
+\end{align*}
+and this proves Property B.
+
+\emph{Proof of C:} Let $x = My$. Since $M$ is nonsingular there is a one-to-one
+correspondence between the $x$'s and the $y$'s. Now, observe that
+\[
+  x^{\mathrm T}Px = y^{\mathrm T}M^{\mathrm T}PM y
+\]
+so that as $x$ ranges over all values different from zero, $y$ will range over
+all values different from zero; and this shows that $M^{\mathrm T}PM > 0$.
+
+\emph{Proof of D:} The only solution to $Px = 0$ is the trivial solution
+$x = 0$ because if $x$ were a nontrivial solution, then
+$x^{\mathrm T}(Px) = x^{\mathrm T}\cdot 0 = 0$, and this would contradict the
+PD property. Thus $P$ is nonsingular. To see that $P^{-1}$ is symmetric when
+$P$ is, note that
+\[
+  PP^{-1} = I \Rightarrow (PP^{-1})^{\mathrm T}
+  = (P^{-1})^{\mathrm T}P^{\mathrm T} = (P^{-1})^{\mathrm T}P = I
+\]
+and
+\[
+  (P^{-1})^{\mathrm T}P = I \Rightarrow (P^{-1})^{\mathrm T} = P^{-1}
+\]
+
+\emph{Remark:} By an abuse of notation we will in the sequel often write
+$P^{-\mathrm T}$ instead of $(P^{-1})^{\mathrm T}$, where $P$ is an arbitrary
+nonsingular matrix. Since $(P^{-1})^{\mathrm T} = (P^{\mathrm T})^{-1}$, there
+is no danger of ambiguity or confusion.
+
+That $P^{-1}$ is PD follows from Property C, with $M = P^{-1}$, because
+\[
+  M^{\mathrm T}PM = P^{-1}PP^{-1} = P^{-1}
+\]
+
+\emph{Proof of E:} Suppose that column $j$ and row $j$ are deleted from $P$. We
+call this reduced matrix $\bar P$. Evidently,
+\[
+  x^{\mathrm T}Px = \bar x^{\mathrm T}\bar P\bar x
+\]
+for those vectors $x$ whose $j$th component is zero, and where $\bar x$ is the
+reduced $x$, with the $j$th component deleted. This equation proves that
+$\bar P$ is PD.
+
+\emph{Remark:} Property E implies that the matrix resulting from deletion of
+any number of rows and corresponding columns of a PD matrix is PD.
+
+\emph{Proof of F:} If one sets all the components of $x$ to zero except
+$x_i = 1$ and $x_j = \lambda$, then a direct expansion of the quadratic form
+$x^{\mathrm T}Px$ gives
+\[
+  0 < x^{\mathrm T}Px
+  = \left[(P(j,j)\lambda + P(i,j))^2 + P(i,i)P(j,j) - P(i,j)^2\right]/P(j,j)
+\]
+Since this expression is positive for all values of $\lambda$, and $P(j,j)$ is
+positive, it follows that
+\[
+  P(i,i)P(j,j) - P(i,j)^2 > 0
+\]
+and this proves Property F.
+
+Note that
+\[
+  \det\begin{pmatrix}
+    P(i,i) & P(i,j)\\
+    P(i,j) & P(j,j)
+  \end{pmatrix}
+  = P(i,i)P(j,j) - P(i,j)^2
+\]
+i.e., the determinant of every two-dimensional PD matrix is positive. Although
+it is not relevant to our applications we note that one can prove inductively
+that the determinant of every ``$k$-dimensional'' PD matrix is positive.
+
+\emph{An Aside:} It is sometimes suggested, evidently motivated by Property F,
+that a method to force positivity of the computed covariance, Eq. (II.6.13),
+is to adjust the off-diagonal terms so that correlations are bounded away from
+unity. To see that this is not a very sure-fire method of ensuring positivity
+consider
+\[
+  P = \begin{bmatrix}
+        1 & 0.5 - \delta & 0.5 - \delta\\
+        0.5 - \delta & 1 & -0.5 + \delta\\
+        0.5 - \delta & -0.5 + \delta & 1
+      \end{bmatrix}
+\]
+Requiring that the correlations be bounded away from unity implies only that
+$-0.5 < \delta < 1.5$. However, $\det(P) = 2\delta(1.5 - \delta)^2$, and thus
+in addition one must require that $\delta > 0$. Evidently requiring that the
+correlations be less than unity is not sufficient.
+\hfill$\blacksquare$
+
+\section{Matrix Square Roots and the Cholesky Decomposition Algorithm}
+
+If matrix $P$ can be written as
+\[
+  P = SS^{\mathrm T}
+\]
+with $S$ a square matrix, we say that $S$ is a \emph{square root} of $P$.
+
+\emph{Remark:} This definition, although frequently used, is not universal.
+Some authors generalize and allow $S$ to be rectangular, while others restrict
+$S$ to be symmetric, and still others allow $S$ to have complex entries. In
+the latter case one would say that $S$ is a (complex) square root of $P$ if
+$P = SS^H$, where $S^H$ is the complex conjugate transposed matrix of $S$.
+
+Square root matrices, when they exist, are nonunique because if $S$ is one
+square root of $P$ and $T$ is orthogonal ($TT^{\mathrm T} = I$), then $ST$ is
+also a square root of $P$. (Orthogonal matrices will be discussed in more
+detail in Chapter IV.) We now set about showing that every PD matrix has a
+square root. Our proof, based on the elementary process of completing the
+square, is constructive. In the interest of making the construction in the
+general case more transparent, we first examine the case of $n = 3$:
+\begin{align}
+  x^{\mathrm T}Px &= P(1,1)x_1^2
+    + 2(P(1,2)x_2 + P(1,3)x_3)x_1 \notag\\
+  &\qquad + P(2,2)x_2^2 + 2P(2,3)x_2x_3
+    + P(3,3)x_3^2\\
+  &= \left[P(1,1)^{1/2}x_1
+    + (P(1,2)x_2 + P(1,3)x_3)/P(1,1)^{1/2}\right]^2 \notag\\
+  &\qquad - \left[(P(1,2)x_2 + P(1,3)x_3)/P(1,1)^{1/2}\right]^2
+    \notag\\
+  &\qquad + P(2,2)x_2^2 + 2P(2,3)x_2x_3
+    + P(3,3)x_3^2
+\end{align}
+Note that we have completed the square of the $x_1$ quadratic term, and that
+by Property B, $P(1,1)$ is positive. The expressions in (3.2) suggest that
+additional notation might help, i.e., we set\footnote{Recall that
+$P(j,1) = P(1,j)$. The equations are written in terms of elements situated
+below the diagonal because this appears consistent with our intent here of
+constructing a lower triangular factorization and because it is nice (for
+purposes of computer implementation) to involve only the lower triangular
+elements of $P$ in the construction.}
+\begin{align}
+  L(1,1) &= P(1,1)^{1/2}\notag\\
+  L(2,1) &= P(2,1)/L(1,1)\\
+  L(3,1) &= P(3,1)/L(1,1)\notag
+\end{align}
+and let
+\begin{equation}
+  y_1 = \sum_{i=1}^{3} L(i,1)x_i
+\end{equation}
+In terms of this notation we can write
+\begin{align}
+  x^{\mathrm T}Px &= y_1^2
+    + (P(2,2) - L(2,1)L(2,1))x_2^2 \notag\\
+  &\qquad + 2(P(2,3) - L(2,1)L(3,1))x_2x_3 \notag\\
+  &\qquad + (P(3,3) - L(3,1)L(3,1))x_3^2\\
+  &= y_1^2 + \bar P(2,2)x_2^2 + 2\bar P(2,3)x_2x_3
+    + \bar P(3,3)x_3^2 \notag
+\end{align}
+where\footnote{Using reasoning analogous to that used to show that
+$\bar P(2,2) > 0$, one can show that
+$\bar P(3,3) - L(3,2)L(3,2)$ is positive, i.e., choose $x_3 = 1$, and $x_1$ and
+$x_2$ such that $y_1$ and $y_2$ are zero. Then for this $x$,
+$x^{\mathrm T}Px = \bar P(3,3) - L(3,2)^2$.}
+\begin{equation}
+  \bar P(i,j) = P(i,j) - L(i,1)L(j,1)
+  \qquad \begin{cases}
+    i = 2,3\\
+    j = i,3
+  \end{cases}
+\end{equation}
+We now complete the square on the $x_2$ variables, i.e.,
+\begin{align}
+  &\bar P(2,2)x_2^2 + 2\bar P(2,3)x_2x_3
+    + \bar P(3,3)x_3^2 \notag\\
+  &\quad = \left[\bar P(2,2)^{1/2}x_2
+    + (\bar P(2,3)/\bar P(2,2)^{1/2})x_3\right]^2\\
+  &\qquad\quad - \left[(\bar P(2,3)/\bar P(2,2)^{1/2})x_3\right]^2
+    + \bar P(3,3)x_3^2 \notag
+\end{align}
+Note that $\bar P(2,2)$ is positive. To see this, choose $x_2 = 1$, $x_3 = 0$
+and choose $x_1$ so that $y_1 = 0$. Then for this $x$,
+$x^{\mathrm T}Px = \bar P(2,2)$.
+
+Consistent with (3.3) and (3.4), we set
+\begin{equation}
+  L(2,2) = \bar P(2,2)^{1/2},\qquad
+  L(3,2) = \bar P(3,2)/L(2,2)
+\end{equation}
+and
+\begin{equation}
+  y_2 = L(2,2)x_2 + L(3,2)x_3
+\end{equation}
+If we now set
+\[
+  L(3,3) = (\bar P(3,3) - L(3,2)L(3,2))^{1/2}
+\]
+and
+\[
+  y_3 = L(3,3)x_3
+\]
+then we have
+\begin{equation}
+  x^{\mathrm T}Px = \sum_{i=1}^{3} y_i^2 = y^{\mathrm T}y
+\end{equation}
+However,
+\begin{equation}
+  y = \begin{bmatrix}
+        L(1,1) & L(2,1) & L(3,1)\\
+        0 & L(2,2) & L(3,2)\\
+        0 & 0 & L(3,3)
+      \end{bmatrix}x
+\end{equation}
+so that
+\begin{equation}
+  y^{\mathrm T}y = x^{\mathrm T}LL^{\mathrm T}x
+\end{equation}
+where the labeling of the matrix entries has been arranged so that
+$y = L^{\mathrm T}x$, $L$ being a lower triangular matrix. Since (3.12) is also
+equal to $x^{\mathrm T}Px$, we have $P = LL^{\mathrm T}$, i.e., we have
+constructed a lower triangular square root of $P$.
+
+One can generalize from the example and conclude that if $P = LL^{\mathrm T}$,
+then the change of variable $y = L^{\mathrm T}x$ converts the quadratic form
+$x^{\mathrm T}Px$ to a sum of squares. Triangular factorization in the general
+case follows the case for $n = 3$.
+
+\noindent\textbf{Theorem (Lower Triangular Cholesky Decomposition)}\quad If
+$P > 0$ it has a lower triangular factorization, $P = LL^{\mathrm T}$. The
+factorization with positive diagonal elements is given by the following
+algorithm:
+
+For $j = 1,\ldots,n-1$, recursively cycle through the following ordered set of
+equations:
+\begin{equation}
+  \left.
+  \begin{aligned}
+    L(j,j) &= P(j,j)^{1/2}\\
+    L(k,j) &= P(k,j)/L(j,j), \quad k = j+1,\ldots,n\\
+    P(i,k) &:= P(i,k) - L(i,j)L(k,j),
+      \quad \begin{cases} k = j+1,\ldots,n\\ i = k,\ldots,n\end{cases}
+  \end{aligned}
+  \right\}
+\end{equation}
+and then $L(n,n) = P(n,n)$, where $n = \dim P$.
+
+\emph{Remark:} The symbol ``$:=$'' may be read ``is replaced by'' and means
+that the quantity on the left is to be replaced by the result on the right. In
+general, it is poor mathematical style to redefine symbols in such a fashion.
+Once, however, the computation of the modified $P$ terms has been completed,
+there will be no further need to address the original $P$ terms. Moreover the
+new $P$ terms will be associated with a modified quadratic form in the same
+way as in the original problem. Our intent, therefore, is to encourage the
+reader to ``think sequentially'' and develop the habit of reusing name tags
+that retain their significance. The value of this technique is that unwieldy
+notation is avoided and at the same time the results are in a form that
+translates directly into a computer mechanization (cf. Appendices
+III.A--III.C).
+
+\emph{Proof:}\footnote{This proof, based on the geometric significance of the
+triangular factorization, is given as an exercise by Noble [2].} The proof
+duplicates the $n = 3$ case. To begin we write
+\begin{align*}
+  x^{\mathrm T}Px &= P(1,1)x_1^2
+    + 2\left(\sum_{j=2}^{n} P(1,j)x_j\right)x_1 \notag\\
+  &\qquad + \sum_{i,j=2}^{n} P(i,j)x_ix_j
+    \qquad\text{(cf.\ Eq.\ (3.1))}\\
+  &= \left[P(1,1)^{1/2}x_1
+    + \sum_{j=2}^{n} P(1,j)/P(1,1)^{1/2}x_j\right]^2 \notag\\
+  &\qquad - \left[\sum_{j=2}^{n}
+    (P(1,j)/P(1,1)^{1/2})x_j\right]^2 \notag\\
+  &\qquad + \sum_{i,j=2}^{n} P(i,j)x_ix_j
+    \qquad\text{(cf.\ Eq.\ (3.2))}
+\end{align*}
+and we set
+\begin{align*}
+  L(1,1) &= P(1,1)^{1/2}\\
+  L(j,1) &= P(j,1)/L(1,1),\qquad j = 2,\ldots,n
+    \quad\text{(cf.\ Eq.\ (3.3))}\\
+  y_1 &= \sum_{j=1}^{n} L(j,1)x_j
+    \quad\text{(cf.\ Eq.\ (3.4))}
+\end{align*}
+Rewriting $x^{\mathrm T}Px$ in terms of $y_1$ and the $L$'s gives
+\begin{equation}
+  x^{\mathrm T}Px = y_1^2
+  + \sum_{i,j=2}^{n}[P(i,j) - L(i,1)L(j,1)]x_ix_j
+\end{equation}
+To keep the notation from getting unwieldy and because we prefer notation
+related to computer implementation, we write the new values of $P(i,j)$ over
+the old ones, i.e.,
+\[
+  P(i,j) := P(i,j) - L(i,1)L(j,1),\qquad i,j = 2,\ldots,n
+\]
+Now we have the same problem with which we began, except that the quadratic
+form now only involves $x_2,\ldots,x_n$, i.e.,
+\[
+  \sum_{i,k=2}^{n} P(i,k)x_ix_k
+\]
+One shows that the new $P(2,2)$ is positive by noting that
+$x^{\mathrm T}Px = P(2,2)$ if $x$ is given by $x_2 = 1$, $x_j = 0$, $j > 2$,
+and $x_1$ is such that $y_1 = 0$.
+
+Completing the square on $x_2$ gives $L(2,i)$, $i = 2,\ldots,n$ and $y_2$. This
+procedure is repeated until all of the $x$'s have been replaced by $y$'s with
+\[
+  y = \begin{bmatrix}
+        L(1,1) & & \cdots & L(n,1)\\
+        & L(2,2) & & \vdots\\
+        & & \ddots & \vdots\\
+        \multicolumn{3}{c}{\Large$0$} & L(n,n)
+      \end{bmatrix}x
+\]
+and
+\[
+  x^{\mathrm T}Px = y^{\mathrm T}y
+  = x^{\mathrm T}\begin{bmatrix}
+        L(1,1) & & \Large$0$\\
+        \vdots & L(2,2) &\\
+        L(n,1) & \cdots & L(n,n)
+      \end{bmatrix}
+      \begin{bmatrix}
+        L(1,1) & & \cdots & L(n,1)\\
+        & L(2,2) & & \vdots\\
+        \Large$0$ & & \ddots & \vdots\\
+        & & & L(n,n)
+      \end{bmatrix}^{\mathrm T}x
+\]
+This completes the proof.
+
+\emph{Remarks:} (1)\quad Once it has been proven that $P$ has a lower
+triangular square root, one could determine it a column at a time by simply
+comparing elements of $LL^{\mathrm T}$ with corresponding elements of $P$. In
+fact, most computer mechanizations follow this procedure.
+
+(2)\quad It is not difficult to show that if $L_1$ and $L_2$ are two lower
+triangular factorizations of $P$, then
+\[
+  L_1 = L_2\operatorname{Diag}(\pm 1,\ldots,\pm 1)
+\]
+i.e., one could take $L(j,j) = \pm P(j,j)^{1/2}$. We have chosen the unique
+square root corresponding to positive diagonal $L$ elements.
+
+A perusal of the Cholesky algorithm reveals that it involves $n$ scalar square
+roots and they appear on the diagonals and divide the columns. This suggests
+factoring $L$ and writing $P = \bar L D\bar L^{\mathrm T}$ with $\bar L$ unit
+lower triangular and $D$ diagonal. Such a representation is free of square
+roots and has application in matrix inversion and parameter estimation (cf.
+Chapter V).
+
+\noindent\textbf{Corollary (Square Root Free Cholesky Decomposition)}\quad If
+$P > 0$, then $P = \bar LD\bar L^{\mathrm T}$, where $\bar L$ is lower
+triangular with unit diagonal elements and $D = \operatorname{Diag}(d_1,
+\ldots,d_n)$. The elements of $\bar L$ and $D$ are given by the following
+algorithm:
+
+For $j = 1,\ldots,n-1$, recursively cycle through the following ordered set of
+equations:
+\begin{align}
+  d_j &= P(j,j),\qquad \bar L(j,j) = 1\\
+  P(i,k) &:= P(i,k) - \bar L(i,j)P(k,j)
+    \qquad \begin{cases} k = j+1,\ldots,n\\ i = k,\ldots,n\end{cases}\\
+  \bar L(k,j) &= P(k,j)/d_j,\qquad k = j+1,\ldots,n
+\end{align}
+and then $d_n = P(n,n)$. The result can be obtained by mimicking the Cholesky
+theorem derivation, or more directly, by identifying $d_j = L(j,j)^2$ and
+$\bar L(i,j) = L(i,j)/L(j,j)$ and manipulating the result (3.13).
+
+Upper triangular factorization algorithms can be obtained by mimicking the
+developments of this section. The corresponding upper triangular Cholesky
+factorizations are given in Appendix III.A. Upper and lower triangular
+factorizations require the same amount of computation so that deciding which
+factorization to use depends on the demands of the application.
+
+Our investigations and algorithms will involve factors of the error covariance
+matrix, with $P = SS^{\mathrm T}$, and factors of the information matrix
+$P^{-1}$, written as $R^{\mathrm T}R$. The computation of $R$ will often put
+it in an upper triangular form and since $R = S^{-1}$ this motivates us to
+write $S$ in upper triangular form (because matrix inversion preserves
+triangularity). The reason that our developments in this section have favored
+the lower triangular factorization is that this representation is useful for
+certain types of estimation problems. Our preference for upper triangular
+factorizations will be expressed in the development of Section III.4 and in
+the representative FORTRAN mechanizations given in Appendices III.A and III.C.
+
+\emph{Remark:} Numerical analysts have studied the computational stability and
+accuracy of PD matrix triangular factorizations. These factorizations are
+reasonably stable and accurate and are generally unaffected by pivot element
+strategies, which, if necessary, would complicate implementation (cf. Wilkinson
+[3], and also Wilkinson (1965a, pp. 231--233)). Despite this positive
+endorsement it happens that numerical difficulties are not uncommon. In most
+cases the problem can be traced to roundoff errors involved with the
+formation of a nearly singular PD matrix.
+
+Matrices that are symmetric or triangular can be described by $n(n+1)/2$ of
+their elements. Analysts dealing with problems involving many variables can
+save storage by storing the matrix in the form of a vector, i.e.,
+\[
+  \begin{bmatrix}
+    \textcircled{1} & & &\\
+    P(1,1) & P(1,2) & P(1,3) &\\
+    & \textcircled{2} & \textcircled{4} &\\
+    & P(2,2) & P(2,3), & \text{etc.}\\
+    & & \textcircled{3} &\\
+    & & P(3,3) &
+  \end{bmatrix}
+\]
+This columnwise labeling of the upper triangular portion of the matrix is
+called \emph{vector subscripting}, and is well suited to problems involving
+the augmentation of additional matrix columns. It is not difficult to relate
+the double dimension subscript with the corresponding vector subscript, i.e.,
+$(i,j) \rightleftarrows (j(j-1)/2 + i)$. Since matrix multiplication involves
+successive rows and columns, one can often arrange an efficient algorithm
+implementation so that the vector-subscripted indices are computed recursively
+[i.e., $(i,j+1) \rightleftarrows ((i,j) + j)$, column incrementing and
+$(i+1,j) \rightleftarrows ((i,j) + 1)$, row incrementing]. Appendices III.A
+and IV.B contain examples illustrating how vector subscripting can be
+incorporated into FORTRAN mechanizations.
+
+\section{Rank One Modification of the Cholesky Factorization}
+
+Many of our intended filtering applications\footnote{This section is of a
+specialized nature and can be omitted in a first reading. This material is
+called upon in Section V.3 when triangular factorization of the Kalman data
+processing algorithm is discussed.} involve matrices of the form
+\begin{equation}
+  \bar P = P + caa^{\mathrm T}
+\end{equation}
+where $P$ is PD, $c$ is a scalar, and $a$ is an $n$ vector. The simplicity of
+form (4.1) suggests that one seek direct methods to calculate the Cholesky
+factors of $\bar P$ when the Cholesky factors of $P$ are given. Obvious reasons
+for wanting a direct factorization are reduced computation and possibly
+increased numeric accuracy. Interestingly enough there are a variety of
+factorization methods that can be applied, and selecting an appropriate method
+depends on whether $P$ and/or $\bar P$ are PD, singular, or near singular. In
+this section we consider a method of computing the updated upper triangular
+Cholesky factors that is due to Agee and Turner [4].\footnote{The Agee--Turner
+result is actually a special case of a more general result due to Bennett
+(1965).} This method is numerically stable for $\bar P$ that are PD and not
+near singular (cf. Gill \textit{et al.} [5]). The Agee--Turner result will be
+derived as a simple extension of the reasoning used in our development of the
+Cholesky algorithm. We will only consider the problem where $P$ is given as
+$P = UDU^{\mathrm T}$, with $U$ unit upper triangular, and will devise an
+algorithm to update these factors. The decision to use an upper triangular
+factorization is prompted by the fact that it is more consistent with our use
+of upper triangular square root information matrices (cf. Chapter V).
+
+\emph{Remark:} Formulae to update factorizations of the form
+$P = SS^{\mathrm T}$, with $S$ triangular, can be readily obtained from this
+result, or perhaps more simply, by appropriately modifying our development.
+
+\noindent\textbf{Theorem (Agee--Turner PD Factorization Update)}\quad Let
+\[
+  \bar P = \bar U\bar D\bar U^{\mathrm T}
+  = UDU^{\mathrm T} + caa^{\mathrm T}
+\]
+where $c$ is a scalar, $a$ is an $n$ vector, $U$ is unit upper triangular,
+$D = \operatorname{Diag}(d_1,\ldots,d_n)$, and $n = \dim P$.
+
+If $\bar P$ is PD, then the factors $\bar U$ and $\bar D$ can be calculated as
+follows:
+
+For $j = n,n-1,\ldots,2$ recursively evaluate ordered equations (4.2)--(4.5):
+\begin{align}
+  \bar d_j &= d_j + c_j a_j^2\\
+  a_k &:= a_k - a_j U(k,j),\qquad k = 1,\ldots,j-1\\
+  \bar U(k,j) &= U(k,j) + c_j a_j a_k/\bar d_j,\qquad k = 1,\ldots,j-1\\
+  c_{j-1} &= c_j d_j/\bar d_j
+\end{align}
+and then compute
+\[
+  \bar d_1 = d_1 + c_1 a_1^2
+\]
+
+\emph{Remarks:} (1)\quad In Eq. (4.3) the first $j$ components of $a$ are
+being redefined for use in Eq. (4.4).
+
+(2)\quad In Eq. (4.4) the $j$th column of $\bar U$ is being defined.
+
+(3)\quad In Eq. (4.5) $c_{j-1}$ is being defined for use in the next cycle of
+Eqs. (4.2) and (4.4), and $c_n = c$. FORTRAN implementation (cf. Appendix
+III.C) does not involve subscripting of $c$.
+
+\emph{Proof:} The structure of the algorithm is revealed by considering the
+associated quadratic form $x^{\mathrm T}\bar Px$:
+\begin{align}
+  x^{\mathrm T}\bar Px
+  &= \sum_{1}^{n} d_jv_j^2 + c(a^{\mathrm T}x)^2\\
+  &= \sum_{1}^{n-1} d_jv_j^2
+    + (d_n + ca_n^2)x_n^2
+    + 2x_n\sum_{1}^{n-1}(d_nU(j,n) + ca_na_j)x_j \notag\\
+  &\quad + d_n\left(\sum_{1}^{n-1}U(j,n)x_j\right)^2
+    + c\left(\sum_{1}^{n-1}a_jx_j\right)^2
+\end{align}
+where $v_j$ are the components of $v = U^{\mathrm T}x$. To better see the
+fundamental step of the derivation we introduce the $n-1$ dimensional vectors
+$\bar w$, $\bar a$, and $\bar x$,
+\[
+  \bar w^{\mathrm T} = (U(1,n),\ldots,U(n-1,n)),\qquad
+  \bar a^{\mathrm T} = (a_1,\ldots,a_{n-1}),
+\]
+\[
+  \bar x^{\mathrm T} = (x_1,\ldots,x_{n-1})
+\]
+Then (4.7) can be written as
+\begin{align}
+  x^{\mathrm T}\bar Px &= \sum_{1}^{n-1} d_jv_j^2
+    + \bar d_n\left[x_n
+      + (d_n\bar w + ca_n\bar a)^{\mathrm T}\bar x/\bar d_n\right]^2
+    \notag\\
+  &\quad + d_n(\bar w^{\mathrm T}\bar x)^2
+    + c(\bar a^{\mathrm T}\bar x)^2
+    - \left[(d_n\bar w + ca_n\bar a)^{\mathrm T}\bar x\right]^2/\bar d_n
+\end{align}
+When we set
+\[
+  y_n = x_n + (1/\bar d_n)(d_n\bar w + ca_n\bar a)^{\mathrm T}\bar x
+\]
+and combine the other $\bar x$ quadratic expression, we obtain
+\begin{align}
+  x^{\mathrm T}\bar Px &= \bar d_ny_n^2 + \sum_{1}^{n-1} d_jv_j^2
+    \notag\\
+  &\quad + \bar x^{\mathrm T}\left[d_n\bar w\bar w^{\mathrm T}
+    + c\bar a\bar a^{\mathrm T}
+    - (d_n\bar w + ca_n\bar a)(d_n\bar w + ca_n\bar a)^{\mathrm T}
+      /\bar d_n\right]\bar x \notag\\
+  &= \bar d_ny_n^2
+    + \left[\sum_{1}^{n-1} d_jv_j^2
+      + (cd_n/\bar d_n)\left((\bar a - a_n\bar w)^{\mathrm T}
+        \bar x\right)^2\right]
+\end{align}
+Observe that the bracketed term in (4.9) is of the same form as (4.6), except
+that now only $n-1$ variables are involved. Thus the inductive reduction
+follows recursively, and after $n-1$ steps the quadratic form has been reduced
+to
+\[
+  x^{\mathrm T}\bar Px = \sum_{j=2}^{n} \bar d_jy_j^2 + \bar d_1x_1^2
+\]
+and since the construction has given
+\[
+  y = \bar U^{\mathrm T}x \qquad (\text{set } y_1 = x_1)
+\]
+it follows that
+\[
+  x^{\mathrm T}\bar Px = \sum_{1}^{n} \bar d_jy_j^2
+  = x^{\mathrm T}\bar U\bar D\bar U^{\mathrm T}x
+\]
+and we are done.
+
+Gill \textit{et al.} [5] point out that when $c$ is negative, roundoff errors
+may result in some of the computed $\bar d_j$ terms being negative (so that
+the computed $\bar P$ will not be PD). For such problems they derive more
+stable algorithms, ones that are based on the theory of orthogonal
+transformations. The point we wish to make is that when numeric accuracy is
+not in jeopardy (viz., when $c > 0$) the Agee--Turner result is quicker and
+often of sufficient accuracy. In Chapter V, where parameter estimation
+algorithms are discussed, we will derive a more stable form of the
+Agee--Turner result that applies specifically to the Kalman covariance update
+Eq. (II.6.13).
+
+We now turn attention to some applications of PD matrix factorization.
+
+\section{Whitening Observation Errors}
+
+Suppose that we have a set of observations
+\begin{equation}
+  z = Ax + v
+\end{equation}
+and that $v$, the observation error, has zero mean but is correlated, i.e.,
+\[
+  E(v) = 0,\qquad E(vv^{\mathrm T}) = P_v
+\]
+where $P_v$ is PD.
+
+Let us write
+\[
+  P_v = L_vL_v^{\mathrm T}
+\]
+with $L_v$ a lower triangular square root of $P_v$. Now, if we multiply the
+observations (5.1) by $L_v^{-1}$, we will have an observation set with unit
+covariance observation error, i.e.,
+\begin{equation}
+  \bar z = \bar Ax + \bar v
+\end{equation}
+with
+\[
+  \bar z = L_v^{-1}z,\qquad
+  \bar A = L_v^{-1}A,\qquad
+  \bar v = L_v^{-1}v
+\]
+The reason that $\bar v$ has unit covariance is explained via the following
+self-explanatory set of equations:
+\begin{align*}
+  E(\bar v\bar v^{\mathrm T}) &= E(L_v^{-1}vv^{\mathrm T}L_v^{-\mathrm T})\\
+  &= L_v^{-1}E(vv^{\mathrm T})L_v^{-\mathrm T}
+    = L_v^{-1}P_vL_v^{-\mathrm T}\\
+  &= L_v^{-1}L_vL_v^{\mathrm T}L_v^{-\mathrm T} = I
+\end{align*}
+The significance of (5.2) is that it demonstrates how to construct an
+equivalent set of independent measurements from a set that is correlated.
+
+\emph{An Aside:} The inference associated with this point is that there is no
+loss of generality in assuming, in our algorithm developments, that the
+observations are uncorrelated and normalized. By treating this special case we
+avoid the complexity and inefficiency associated with the more ``general''
+algorithm mechanizations which include provision for correlated measurements.
+Based on aerospace experiences (which generally involve uncorrelated
+observation noise) we believe that in the long run it is more efficient to use
+specialized algorithms and to whiten the data in those (relatively few)
+problems that involve correlated observations. Although we are getting a bit
+ahead of ourselves we mention that our general philosophy on software
+development is that one should whenever possible avoid burdening computer
+analysis programs with infrequently exercised generalities. This is especially
+the case when it is possible, as in the problem being discussed here, to
+append a separate computation or computer program which can transform (the
+occasional) general problem to the requisite normalized form.
+\hfill$\blacksquare$
+
+Let us examine two special cases of the whitening process:
+
+(a)\quad The observations are uncorrelated, but the $i$th observation error
+has variance $\sigma_i^2$.
+
+In this case $L_v^{-1} = \operatorname{Diag}(1/\sigma_1,\ldots,1/\sigma_m)$, and
+(5.2) tells us simply to scale the $i$th observation by $1/\sigma_i$.
+
+\emph{Remark:} Experience has shown that when data of different types are to
+be combined in an estimation process it is good numeric practice to introduce
+data normalization.
+
+(b)\quad The case of two correlated observations:
+\begin{equation}
+  \begin{bmatrix} z_1\\ z_2\end{bmatrix}
+  = \begin{bmatrix} a_1^{\mathrm T}\\ a_2^{\mathrm T}\end{bmatrix}x
+    + \begin{bmatrix} v_1\\ v_2\end{bmatrix}
+\end{equation}
+\[
+  E(vv^{\mathrm T}) = \begin{bmatrix}
+    E(v_1^2) & E(v_1v_2)\\
+    & E(v_2^2)
+  \end{bmatrix}
+  = \begin{bmatrix}
+    \sigma_1^2 & \rho\sigma_1\sigma_2\\
+    & \sigma_2^2
+  \end{bmatrix}\footnote{When a matrix is symmetric one often omits the lower
+  triangular, redundant, terms.}
+\]
+where $\rho$ is the correlation between the two observations. The lower
+triangular square root and its inverse are
+\[
+  L = \begin{bmatrix}
+        \sigma_1 & 0\\
+        \rho\sigma_2 & \sigma_2(1 - \rho^2)^{1/2}
+      \end{bmatrix}
+\]
+\[
+  L^{-1} = \begin{bmatrix}
+    \sigma_1^{-1} & 0\\[0.5ex]
+    \dfrac{-\rho}{\sigma_1(1-\rho^2)^{1/2}} &
+    \dfrac{1}{\sigma_2(1-\rho^2)^{1/2}}
+  \end{bmatrix}
+\]
+Based on these formulas, the modified observation set is obtained by scaling
+the first observation by its standard deviation, i.e.,
+\begin{equation}
+  z_1 = a_1^{\mathrm T}x + v_1 \to
+  \frac{1}{\sigma_1}z_1 = \frac{1}{\sigma_1}a_1^{\mathrm T}x
+  + \frac{1}{\sigma_1}v_1 \tag{5.4a}
+\end{equation}
+and this is of the form
+\[
+  \bar z_1 = \bar a_1^{\mathrm T}x + \bar v_1
+\]
+with $\bar v_1$ normalized. Combining this with the second observation yields
+\[
+  \bar z_2 = \bar a_2^{\mathrm T}x + \bar v_2
+\]
+where
+\begin{equation}
+  \bar z_2 = \frac{\sigma_2^{-1}z_2 - \rho\bar z_1}
+    {(1-\rho^2)^{1/2}}
+  \qquad\text{and}\qquad
+  \bar a_2^{\mathrm T} = \frac{\sigma_2^{-1}a_2^{\mathrm T}
+    - \rho\bar a_1^{\mathrm T}}{(1-\rho^2)^{1/2}} \tag{5.4b}
+\end{equation}
+This second observation represents the new information not contained in the
+first observation.
+
+\section{Observation Errors That Are Pairwise Correlated}
+
+Suppose that the errors in a given observation process are pairwise
+correlated, and for simplicity let us suppose
+\begin{equation}
+  E(v_i^2) = \sigma^2,\qquad E(v_iv_{i+1}) = \rho_i\sigma^2
+\end{equation}
+In this case
+\[
+  P_v = \sigma^2\begin{bmatrix}
+    1 & \rho_1 & & & \Large$0$\\
+    \rho_1 & 1 & \rho_2 & &\\
+    & \rho_2 & 1 & \rho_3 &\\
+    & & \ddots & \ddots & \rho_{m-1}\\
+    \Large$0$ & & & \rho_{m-1} & 1
+  \end{bmatrix}
+\]
+and
+\[
+  L_v = \sigma\begin{bmatrix}
+    \bar\sigma_1 & & & \Large$0$\\
+    \bar\rho_1 & \bar\sigma_2 & &\\
+    & \ddots & \ddots &\\
+    \Large$0$ & & \bar\rho_{m-1} & \bar\sigma_m
+  \end{bmatrix}
+\]
+with $\bar\sigma_1 = 1$ and
+\begin{equation}
+  \bar\rho_j = \rho_j/\bar\sigma_j,\qquad
+  \bar\sigma_{j+1} = (1 - \bar\rho_j^2)^{1/2},\qquad j = 1,\ldots,m-1
+\end{equation}
+For this problem we can \emph{recursively} compute an uncorrelated sequence
+from the original correlated one, i.e., $\bar z_1 = z_1$, and for $j > 1$,
+\begin{equation}
+  \bar z_j = (z_j - \bar\rho_{j-1}\bar z_{j-1})/\bar\sigma_j
+\end{equation}
+$(\bar z_j)$ are uncorrelated and have variance $\sigma^2$.
+
+Observe that (6.3) does not require all the observations to be
+simultaneously available for the computation. Incidently, we note that the
+pairwise correlation constraint coupled with the positive definiteness of $P$
+bounds the $\rho_j$ terms more stringently than does the correlation
+constraint $\rho_j^2 < 1$. For example, when all the $\rho_j$ are equal to
+$\rho$ then for $m = 3$ one must have $\rho^2 < 1/2 = 0.50$; while for $m = 4$
+one must have $\rho^2 < (3-\sqrt 5)/2 \approx 0.38$. This trend continues,
+however, only up to a point, and when $\rho^2 \le 1/4 = 0.25$, $P$ is positive
+definite for all values of $m$. In this case one can show that
+\[
+  \bar\sigma_j \ge \sqrt{\tfrac{1}{2} + \sqrt{\tfrac{1}{4} - \rho^2}}
+\]
+for all $j \ge 1$.
+
+\section{Construction of Random Samples Having a Given Covariance}
+
+Suppose we wish to construct a random sample $x$ having zero mean and
+covariance $P$. If we write
+\[
+  P = LL^{\mathrm T}
+\]
+and let the components of $y$ be $n$ independent samples of a zero mean unit
+variance distribution, then
+\[
+  x = Ly
+\]
+will have the desired statistical properties. This application is an obvious
+consequence of the geometrical interpretation of the matrix square root, i.e.,
+we introduce a change of variable so that in the new coordinate system the
+vector components are independent, and the axes are scaled so that the
+components have unit variance.
+
+\emph{Remark:} Since $x$ is a linear combination of the components of $y$, it
+will be a Gaussian random process when $y$ is.
+
+\begingroup
+\setcounter{equation}{0}
+\renewcommand{\theequation}{A.\arabic{equation}}
+\appendixsection{Appendix III.A\quad Upper Triangular Matrix Factorization Algorithm}{III.A}{Upper Triangular Matrix Factorization Algorithm}
+
+The analogue of the lower triangular factorization (3.13) is given by
+
+\noindent\textbf{Theorem (Upper Triangular Cholesky Factorization)}\quad If
+$P > 0$, then $P = UU^{\mathrm T}$, with $U$ upper triangular. The
+factorization with positive diagonal elements is given by:
+
+For $j = n,n-1,\ldots,2$, recursively cycle through the following equations:
+\begin{equation}
+  \left.
+  \begin{aligned}
+    U(j,j) &= P(j,j)^{1/2}\\
+    U(k,j) &= P(k,j)/U(j,j),\qquad k = 1,\ldots,j-1\\
+    P(i,k) &:= P(i,k) - U(i,j)U(k,j),
+      \quad \begin{cases} k = 1,\ldots,j-1\\ i = 1,\ldots,k\end{cases}
+  \end{aligned}
+  \right\}
+\end{equation}
+and then set
+\[
+  U(1,1) = P(1,1)^{1/2}.
+\]
+
+\emph{Proof:} If $P_j$ represents the matrix composed of the first $j$ rows
+and columns of $P$, then
+\begin{align*}
+  x^{\mathrm T}Px &= x^{\mathrm T}P_nx
+    = P(n,n)x_n^2
+      + 2\left(\sum_{j=1}^{n-1} P(n,j)x_j\right)x_n\\
+  &\quad + (x_1,\ldots,x_{n-1})P_{n-1}
+    \begin{pmatrix} x_1\\ \vdots\\ x_{n-1}\end{pmatrix}\\
+  &= \left[P(n,n)^{1/2}x_n
+    + \sum_{j=1}^{n-1}(P(n,j)/P(n,n)^{1/2})x_j\right]^2\\
+  &\quad + \sum_{i,j=1}^{n-1}
+    \left[P(i,j) - (P(n,i)/P(n,n)^{1/2})(P(n,j)/P(n,n)^{1/2})\right]
+    x_ix_j\\
+  &= \left[\sum_{j=1}^{n} U(j,n)x_j\right]^2
+    + \sum_{i,j=1}^{n-1}
+      \left[(P(i,j) - U(i,n)U(j,n))\right]x_ix_j
+\end{align*}
+If we now let
+\[
+  y_n = \sum_{j=1}^{n} U(j,n)x_j
+\]
+and
+\[
+  P(i,j) := P(i,j) - U(i,n)U(j,n),\qquad
+  \begin{cases} j = 1,\ldots,n-1\\ i = 1,\ldots,j\end{cases}
+\]
+then the procedure can be repeated on $P_{n-1}$, etc. The algorithm follows by
+induction; and thus the proof is completed.
+\hfill$\blacksquare$
+
+We merely state the square root free upper triangular factorization, because
+the proof is a repetition of previous work:
+\[
+  P = UDU^{\mathrm T}
+\]
+where $D = \operatorname{Diag}(d_1,\ldots,d_n)$ and $U$ is upper triangular
+with unit diagonal elements.
+
+For $j = n,n-1,\ldots,2$
+\begin{equation}
+  \left.
+  \begin{aligned}
+    d_j &= P(j,j)\\
+    U(j,j) &= 1\\
+    U(k,j) &= P(k,j)/d_j,\qquad k = 1,\ldots,j-1\\
+    P(i,k) &:= P(i,k) - U(i,j)U(k,j)d_j,
+      \quad \begin{cases} k = 1,\ldots,j-1\\ i = 1,\ldots,k\end{cases}
+  \end{aligned}
+  \right\}
+\end{equation}
+and then
+\[
+  U(1,1) = 1\qquad\text{and}\qquad d_1 = P(1,1)
+\]
+
+For reference purposes we include FORTRAN mechanizations of these
+factorization algorithms.
+
+\noindent\textbf{Upper Triangular Cholesky Factorization}
+
+$P(N,N)$, $P = UU^{\mathrm T}$, $P > 0$, $U$ Upper triangular
+
+\begin{fortran}
+   DO 5 J = N, 2, - 1
+   U(J, J) = SQRT(P(J, J))
+   \(\alpha\) = 1./U(J, J)
+   DO 5 K = 1, J - 1
+   U(K, J) = \(\alpha\) * P(K, J)
+   \(\beta\) = U(K, J)
+   DO 5 I = 1, K
+5  P(I, K) = P(I, K) - \(\beta\) * U(I, J)
+   U(1, 1) = SQRT(P(1, 1))
+\end{fortran}
+
+\emph{Comments:} The matrix $U$ can replace $P$ in computer storage. The lower
+parts of $P$ and $U$ are not used at all and in any case the upper part of $P$
+is destroyed by this mechanization.
+
+\noindent\textbf{Upper Triangular $UDU^{\mathrm T}$ Factorization}
+
+$P(N,N)$, $P = UDU^{\mathrm T}$, $P > 0$, $U$ Unit upper triangular,
+$D$ Diagonal
+
+\begin{fortran}
+   DO 5 J = N, 2, - 1
+   D(J) = P(J, J)
+   \(\alpha\) = 1./D(J)
+   DO 5 K = 1, J - 1
+   \(\beta\) = P(K, J)
+   U(K, J) = \(\alpha\) * \(\beta\)
+   DO 5 I = 1, K
+5  P(I, K) = P(I, K) - \(\beta\) * U(I, J)
+   D(1) = P(1, 1)
+\end{fortran}
+
+\emph{Comments:} This mechanization is such that the lower triangular portion
+of $P$ is not used and $U$ and $D$ can share the upper triangular portion of
+$P$ (the diagonal elements of $U$ are implicitly unity). In any case the upper
+triangular portion of $P$ is destroyed by this mechanization.
+
+We include a vector stored FORTRAN mechanization of this algorithm and state
+it in a form with $U$ and $D$ replacing $P$. As can be seen, the code is
+compact and only storage for an $(N(N+1)/2)$ dimensioned vector is required.
+The reader interested in a vector stored version of the upper triangular
+square root factorization has only to exploit the commonality of the FORTRAN
+mechanizations of the $UU^{\mathrm T}$ and $UDU^{\mathrm T}$ algorithms.
+\[
+  P(N(N+1)/2),\qquad P = UDU^{\mathrm T}
+\]
+The resulting $P$ will have $D(J)$ stored in $P(J(J+1)/2)$ and $U(I,J)$ stored
+in $P(J(J-1)/2 + I)$, i.e., the $D$ elements are on the diagonals and $U$ is
+in the ``upper triangular'' part of $P$.
+
+\begin{fortran}
+   JJ = N(N + 1)/2
+   JJN = JJ
+   DO 5 J = N, 2, - 1
+   \(\alpha\) = 1./P(JJ)
+   KK = 0
+   JJN = JJ - J                     @ JJN = next diagonal
+   DO 4 K = 1, J - 1
+   \(\beta\) = P(JJN + K)                   @ JJN + K = (K, J)
+   P(JJN + K) = \(\alpha\) * \(\beta\)
+   DO 3 I = 1, K
+3  P(KK + I) = P(KK + I) - \(\beta\) * P(JJN + I)
+                                   @ KK + I = (I, K)
+4  KK = KK + K                      @ KK = K(K - 1)/2
+5  JJ = JJN                         @ JJ = J(J - 1)/2
+\end{fortran}
+
+Note that while this mechanization using vector storage requires essentially
+the same number of steps as before, the code appears somewhat more
+complicated. The reason for this is that matrix element indices are computed
+by incrementing, rather than by the more direct but time consuming double
+subscript--single subscript conversion formula. (Recall that the expressions
+to the right of the @ symbol are merely comments.)
+
+\appendixsection{Appendix III.B\quad FORTRAN Mechanization of the Lower Triangular Cholesky Factorization}{III.B}{FORTRAN Mechanization of the Lower Triangular Cholesky Factorization}
+
+\setcounter{equation}{0}
+For reference purposes a lower triangular Cholesky factorization mechanization
+is included.
+
+$P(N,N)$, $P = LL^{\mathrm T}$, $P > 0$, $L$ Lower triangular
+
+\begin{fortran}
+   DO 5 J = 1, N - 1
+   L(J, J) = SQRT(P(J, J))
+   \(\alpha\) = 1./L(J, J)
+   DO 5 K = N, J + 1, - 1
+   \(\beta\) = L(K, J)
+   L(K, J) = \(\alpha\) * \(\beta\)
+   DO 5 I = K, N
+5  P(I, K) = P(I, K) - L(I, J) * \(\beta\)
+   L(N, N) = SQRT(P(N, N))
+\end{fortran}
+
+\emph{Comments:} $L$ can share the lower part of $P$ if desired. In any case,
+the lower part of $P$ is destroyed by the algorithm.
+
+\appendixsection{Appendix III.C\quad FORTRAN Mechanization of the $UDU^{\mathrm T}$ Update}{III.C}{FORTRAN Mechanization of the $UDU^{\mathrm T}$ Update}
+
+The equation $\bar U\bar D\bar U^{\mathrm T} = UDU^{\mathrm T} + caa^{\mathrm T}$
+is called an \emph{update} because it can be used to include process noise into
+the $U$--$D$ factored covariance matrix (cf. Chapter VI) or to update a
+$U$--$D$ factored information matrix when a scalar measurement is included (cf.
+Agee and Turner [4]).
+
+\begin{tabular}{@{}ll@{}}
+  $U$, $\bar U$ & Unit upper triangular, $U(N,N)$, $\bar U(N,N)$\\
+  $D$, $\bar D$ & Diagonal\\
+  $c$ & is a scalar and $a$ an $N$ vector.
+\end{tabular}
+
+\begin{fortran}
+   DO 5 J = N, 2, - 1
+   s = a(J)
+   D = D(J) + c * s ** 2
+   b = c/D
+   \(\beta\) = s * b
+   c = b * D(J)
+   \(\bar D\)(J) = D
+   DO 5 I = J - 1, 1, - 1
+   a(I) = a(I) - s * U(I, J)
+5  \(\bar U\)(I, J) = U(I, J) + \(\beta\) * a(I)
+   \(\bar D\)(1) = D(1) + c * a(1) ** 2
+\end{fortran}
+
+\emph{Comments:} $c$ and $a$ are destroyed by the algorithm. $\bar U$ and
+$\bar D$ can replace $U$ and $D$ in computer storage. The diagonal elements of
+$U$ are implicitly assumed to be unity and the lower triangular portion of $U$
+is implicitly assumed to be zero. $U(I,J)$ for $I \ge J$ are not explicitly
+used. The algorithm requires only trivial modification when $U$ is given in
+vector form.
+
+\endgroup
+
+\begin{chapterrefs}
+  \item Fadeev, D. K., and Fadeeva, V. N., ``Computational Methods of Linear
+        Algebra,'' Chapter 1. Freeman, San Francisco (1963).
+        \par\smallskip\noindent\hspace*{1.5em}Computational techniques have
+        improved markedly since the appearance of this book. Nonetheless it is
+        still a quite useful supplemental reference.
+  \item Noble, B., ``Applied Linear Algebra.'' Prentice-Hall, Englewood
+        Cliffs, New Jersey (1969).
+        \par\smallskip\noindent\hspace*{1.5em}This book contains an
+        elementary exposition of various useful notions in numerical linear
+        algebra. It is a handy reference that supplements the linear algebra
+        topics of this book.
+  \item Wilkinson, J. H., Error analysis of direct methods of matrix
+        inversion, \textit{J. Assoc. Comput. Mach.} 8, 281--330 (1961).
+        \par\smallskip\noindent\hspace*{1.5em}This early work sets the stage
+        for much of the computer roundoff and numeric stability analyses that
+        have appeared since.
+  \item Agee, W. S., and Turner, R. H., Triangular decomposition of a
+        positive definite matrix plus a symmetric dyad with application to
+        Kalman filtering, White Sands Missile Range Tech. Rep. No. 38 (1972).
+        \par\smallskip\noindent\hspace*{1.5em}In this work the authors point
+        out the value of using square root free triangularization
+        factorizations for Kalman filtering. Their results are applicable to
+        information matrix data processing and covariance matrix process noise
+        inclusion. However, modification of their results (cf. Section V.3) is
+        recommended for covariance data processing.
+  \item Gill, P. E., Golub, G. H., Murray, W., and Saunders, M. A., Methods
+        for modifying matrix factorizations, \textit{Math. Comp.} 28,
+        505--535 (1974).
+        \par\smallskip\noindent\hspace*{1.5em}Various methods for updating PD
+        matrices are surveyed. Using orthogonal transformations these authors
+        derive algorithms that have better numeric characteristics than the
+        Agee--Turner factorization. The price of this increased numerical
+        stability is an increased computational requirement.
+\end{chapterrefs}
+
+\end{document}

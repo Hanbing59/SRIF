@@ -1,0 +1,1167 @@
+% !LW recipe = latexmk
+\documentclass[./book_EN.tex]{subfiles}
+\begin{document}
+
+\section{Introduction}
+
+In Chapters II and V attention was restricted to parameter estimation, i.e.,
+we restricted our discussions to least squares estimation of parameter vectors
+that do not vary with time. Suppose now that
+\begin{equation}
+  x_{j+1} = \Phi_jx_j + Gw_j
+\end{equation}
+where $\Phi_j = \Phi(t_{j+1}, t_j)$ is the nonsingular transition matrix
+relating the state at time $t_j$ to the state at time $t_{j+1}$, and $w_j$ is
+a $p$ vector of \emph{process noise} parameters that are assumed to have a
+nonsingular covariance matrix\footnote{Note that there is no loss of
+generality in assuming that $Q$ is nonsingular. Any problem with a singular
+$w$ covariance could be converted to a nonsingular problem by suitably
+redefining $G$.} $Q$. In general, $p$, $G$, and $Q$ are $j$ dependent, but
+this dependence is suppressed for notational convenience.
+
+\emph{Remark:} The vector $x_j$ represents the state of the system at time
+$t_j$ and should not be confused with the previous notation $\hat x_j$ (which
+represented estimates of the constant vector $x$ with data from $j$
+batches).\footnote{One often speaks of vector observations as batches of
+measurements or simply as \textit{batches}.} The ``$\tilde{\ }$'' notation,
+to be discussed again later in this section, is consistent with our previous
+notation\footnote{Occasional notational inconsistencies appear, where
+subscripting represents components of a vector or matrix. There should,
+however, be no confusion in these cases because the context should prevent
+any misunderstanding.} if we interpret the previous problem with $j$ batches
+to contain $j$ steps of Eq.\ (1.1) with $\Phi = I$ and $G = 0$.
+
+The process noise $w_j$ sometimes represents the effects of unmodeled
+parameters, or errors due to linearization, and sometimes it accounts for
+effects such as leaky attitude controls or solar winds. The mathematical
+description of process noise is that it is a random process with
+\begin{equation}
+  E(w_j) = \bar w_j\qquad\text{and}\qquad
+  E\left[(w_j - \bar w_j)(w_k - \bar w_k)^{\mathrm T}\right]
+    = Q\,\delta_{j,k}
+\end{equation}
+where $\delta_{j,k}$ is the Kronecker delta function, which is zero except
+when $j = k$.
+
+In almost all of our applications it happens that the \textit{a priori}
+estimate $\bar w_j$ is zero; however, we do not assume this in our
+development. By assumption, $Q > 0$, so that it can be written as
+\begin{equation}
+  Q = R_w^{-1}R_w^{-\mathrm T}
+\end{equation}
+In this chapter we set about estimating the vectors $x_j$ from a set of
+linear observations:
+\begin{equation}
+  z_j = A_jx_j + v_j,\qquad j = 0,\ldots,N
+\end{equation}
+where $v_j \in N(0,I)$.\footnote{$v\in N(0,I)$ is an abbreviation for
+$E(v) = 0$ and $\operatorname{cov}(v) = I$. It also means that $v$ is a random
+vector with a normal distribution, but we do not make use of this.}
+
+In many texts and papers one encounters the notation $x_{k/N}$ as the
+estimate of $x_k$ based on data up to and including time $N$. Corresponding
+to the estimate there is a covariance matrix, denoted $P_{k/N}$,
+\[
+  P_{k/N} = E\left[(x_k - x_{k/N})(x_k - x_{k/N})^{\mathrm T}\right]
+\]
+When $k > N$ the estimate $x_{k/N}$ is said to be the \emph{predicted}
+estimate, i.e., we are trying to predict where the state will be at some
+future time $t_k$ based on data up to some earlier time $t_N$. When $k = N$,
+$x_{k/k}$ is a \emph{filtered} estimate and we are estimating the current
+state based on data up to the present time. Finally, when $k < N$ we say that
+$x_{k/N}$ is the \emph{smoothed} estimate of $x_k$, i.e., we want to
+reconstruct past states.
+
+The double subscript notation becomes unwieldy when the component elements of
+$x$ and/or $P$ are involved. Indeed, in these cases one becomes enmeshed in
+expressions that involve three or four indices. The only subscript pairs we
+shall have occasion to deal with are $x_{j/j-1}$, the single-stage predicted
+estimate of $x_j$ using data up to and including time $t_{j-1}$; $x_{j/j}$,
+the filter estimate of $x_j$ using data up to and including time $t_j$; and
+$x_{j/N}$, the smoothed estimate of $x_j$ based on all the data up to and
+including the terminal time $t_N$, $N > j$. Notation used for these cases is
+$\tilde{\ }$, $\hat{\ }$, and $*$, viz.,
+\begin{equation}
+  x_{j/j-1} \equiv \tilde x_j,\qquad
+  x_{j/j} \equiv \hat x_j,\qquad\text{and}\qquad
+  x_{j/N} \equiv x_j^*
+\end{equation}
+When dealing with parameter estimation, $x_j = x_{j-1}$, and therefore the
+predicted estimate at time $t_j$ is the same as the filtered estimate at time
+$t_{j-1}$ (i.e., $\tilde x_j = \hat x_{j-1}$). This explains the
+initialization of recursion (V.2.8); the predicted (\textit{a priori})
+information at the start of the problem coincides with the filtered results
+before any data have been included.
+
+\emph{Remark:} The notation, $\tilde{\ }$, $\hat{\ }$, and $*$ will also be
+applied to variables such as $R$ and $z$. For example,
+\[
+  \hat P = \hat R^{-1}\hat R^{-\mathrm T}
+  \qquad\text{and}\qquad
+  \hat z = \hat R\hat x
+\]
+In this chapter attention is focused on the filtering problem. We first
+developed a square root filtering algorithm that arises when minimizing a
+suitable sum of squares performance functional. This development (Section
+VI.2) is a simple extension of the square root data processing method
+discussed in Section V.2. In essence, the extension consists of modifying the
+sum-of-squares performance functional to include process noise, and then
+partitioning the result.
+
+In Chapter II we developed the Kalman data processing algorithm as an
+alternative data processing method. This algorithm is simply implemented and
+is well suited to problems that involve frequent estimates and/or
+covariances. In Section VI.3 we will develop equations that recursively
+propagate the state estimate and its covariance (from time $t_j$ to time
+$t_{j+1}$).
+
+The $U$--$D$ covariance factorization that was introduced in the last chapter
+is extended in Section VI.4 to include mapping and process noise effects. The
+chapter concludes with a modest discussion of covariance-information duality
+relations. This notion is used to derive a triangular square root covariance
+algorithm that is compatible with Potter's covariance result and with the
+triangular factorization update algorithm of Appendix V.A.
+
+\section{Mapping and the Inclusion of Process Noise Into the SRIF}
+
+The principle of the SRIF mapping and process noise inclusion method can be
+explained by considering a problem with a single time step. Consider the
+problem of estimating $x_1$ given
+\begin{equation}
+  z_0 = A_0x_0 + v_0
+\end{equation}
+and
+\begin{equation}
+  x_1 = \Phi_0x_0 + Gw_0
+\end{equation}
+with \textit{a priori} information given about $x_0$ and $w_0$. We suppose
+that the \textit{a priori} information on $x_0$ and $w_0$ is given in data
+equation form:
+\begin{equation}
+  z_w = R_ww_0 + v_w
+\end{equation}
+\begin{equation}
+  \tilde z_0 = \tilde R_0x_0 + \tilde v_0
+\end{equation}
+The $v$ variables $v_0$, $\tilde v_0$, and $v_w$ are assumed to be zero mean,
+independent, and to have unity covariances. We choose as our performance
+functional $J^{(1)}$, the \emph{likelihood functional},
+\begin{equation}
+  J^{(1)} = \|\tilde z_0 - \tilde R_0x_0\|^2
+    + \|z_0 - A_0x_0\|^2
+    + \|z_w - R_ww_0\|^2
+\end{equation}
+The $x_0$ and $w_0$ that minimize the likelihood functional (2.5), together
+with the mapping equation (2.2), give the $x_1$ estimate.
+
+Observe that (2.5) is a sum of nonnegative terms and that the first two terms
+correspond to the least squares problem of estimating $x_0$ so as to minimize
+the residual measurement errors. Thus drawing upon the material of Chapter V,
+we write
+\begin{align}
+  J^{(1)} &= \left\|
+    \begin{bmatrix}\tilde R_0\\ A_0\end{bmatrix}x_0
+    - \begin{bmatrix}\tilde z_0\\ z_0\end{bmatrix}\right\|^2
+    + \|R_ww_0 - z_w\|^2\notag\\
+  &= \left\|
+    \begin{bmatrix}\hat R_0\\ 0\end{bmatrix}x_0
+    - \begin{bmatrix}\hat z_0\\ e_0\end{bmatrix}\right\|^2
+    + \|R_ww_0 - z_w\|^2
+    && \text{(cf.\ Eq.\ (V.2.8))}\notag\\
+  &= \|e_0\|^2 + \|\hat R_0x_0 - \hat z_0\|^2
+    + \|R_ww_0 - z_w\|^2
+\end{align}
+To express $J^{(1)}$ in terms of $x_1$ we eliminate $x_0$ from (2.6):
+\begin{align}
+  J^{(1)} &= \|e_0\|^2
+    + \|\hat R_0\Phi_0^{-1}(x_1 - Gw_0) - \hat z_0\|^2
+    + \|R_ww_0 - z_w\|^2\notag\\
+  &= \|e_0\|^2
+    + \left\|
+      \begin{bmatrix}
+        R_w & 0\\
+        -R_1^{\mathrm d}G & R_1^{\mathrm d}
+      \end{bmatrix}
+      \begin{bmatrix}w_0\\ x_1\end{bmatrix}
+      - \begin{bmatrix}z_w\\ \hat z_0\end{bmatrix}\right\|^2
+\end{align}
+where $R_1^{\mathrm d} = \hat R_0\Phi_0^{-1}$.
+
+Equation (2.7) is an improvement over the original problem formulation
+because now we no longer need to compute $x_0$ prior to computing $x_1$. This
+point is important, because in the general problem it would be undesirable
+to have to compute (smoothed) estimates of all the previous states prior to
+obtaining the filtered estimate of the current state. Note that $\hat x_1$,
+the minimizing value of $x_1$ in (2.7), still depends on $w_0$. Projecting
+this observation to the general case, one can conjecture that it would be
+undesirable to have to solve for $w_0,\ldots,w_{n-1}$ before being able to
+obtain $x_n$. A method of avoiding this explicit dependence of $x_1$ on $w_0$
+is to replace the matrix equation of (2.7) by an (orthogonally) equivalent
+equation which eliminates $w_0$ from all but the first $N_w$ equations ($N_w$
+being the dimension of $w$). Thus an orthogonal transformation $\tilde T_1$
+is selected (cf.\ Chapter IV) such that
+\begin{equation}
+  \tilde T_1
+  \left[
+    \begin{array}{cc|c}
+      \overbrace{R_w}^{N_w} & \overbrace{0}^{N_x}
+        & \overbrace{z_w}^{1}\\[1ex]
+      -R_1^{\mathrm d}G & R_1^{\mathrm d} & \hat z_0
+    \end{array}
+  \right]
+  \left\{
+    \begin{array}{l}N_w\\ N_x\end{array}
+  \right.
+  =
+  \left[
+    \begin{array}{cc|c}
+      \overbrace{\tilde R_w(1)}^{N_w}
+        & \overbrace{\tilde R_{wx}(1)}^{N_x}
+        & \overbrace{\tilde z_w(1)}^{1}\\[1ex]
+      0 & \tilde R_1 & \tilde z_1
+    \end{array}
+  \right]
+  \left\{
+    \begin{array}{l}N_w\\ N_x\end{array}
+  \right.
+\end{equation}
+where $\tilde T_1$, a product of $N_w$ elementary Householder
+transformations, partially triangularizes the matrix. Replacing the normed
+matrix equation in (2.7) by the terms of (2.8) gives the result
+\begin{align}
+  J^{(1)} &= \|e_0\|^2
+    + \left\|
+      \begin{bmatrix}
+        \tilde R_w(1) & \tilde R_{wx}(1)\\
+        0 & \tilde R_1
+      \end{bmatrix}
+      \begin{bmatrix}w_0\\ x_1\end{bmatrix}
+      - \begin{bmatrix}\tilde z_w(1)\\ \tilde z_1\end{bmatrix}\right\|^2
+      \notag\\
+  &= \|e_0\|^2
+    + \|\tilde R_w(1)w_0 + \tilde R_{wx}(1)x_1
+      - \tilde z_w(1)\|^2
+    + \|\tilde R_1x_1 - \tilde z_1\|^2
+\end{align}
+Because orthogonal transformations are rank preserving it follows that
+$\tilde R_w(1)$ is nonsingular.\footnote{To see this clearly, note that
+\[
+  \tilde T_1
+  \left[\begin{array}{c}
+    \overbrace{R_w}^{N_w}\\
+    -R_1^{\mathrm d}G
+  \end{array}\right]
+  \left.\begin{array}{c}\phantom{R_w}\\[1ex]\phantom{R_w}\end{array}
+  \right\} N_w
+  = \begin{bmatrix}\tilde R_w(1)\\ 0\end{bmatrix}
+\]
+The right side has full rank since $R_w$, on the left, is nonsingular.} Thus
+it is always possible to choose $w_0 = \tilde w_0$ so that the middle term of
+(2.9) is zero, where
+\begin{equation}
+  \tilde w_0 = \left[\tilde R_w(1)\right]^{-1}
+    \left(\tilde z_w(1) - \tilde R_{wx}(1)\tilde x_1\right)
+\end{equation}
+Since $R_1^{\mathrm d}$ is nonsingular, this property is transmitted to
+$\tilde R_1$ via the transformation $\tilde T_1$. Thus the last term of
+(2.9) can also be made to vanish, and the minimum value of $J^{(1)}$ is
+$\|e_0\|^2$.
+
+From (2.9) we infer that the information array for $x_1$ is
+$[\tilde R_1\ \tilde z_1]$, i.e.,
+\[
+  \tilde x_1 = \tilde R_1^{-1}\tilde z_1
+  \qquad\text{and}\qquad
+  \tilde P_1 = E\left[(x_1 - \tilde x_1)(x_1 - \tilde x_1)^{\mathrm T}\right]
+    = \tilde R_1^{-1}\tilde R_1^{-\mathrm T}
+\]
+The result just described is in essence the SRIF solution to the general
+problem of combining \textit{a priori} information, data, and mapping. To
+further clarify the basic ideas involved and to highlight the key mathematical
+steps, we shall derive the result again; this time using arguments that are
+analogous to those used in the previous chapter on square root information
+data processing.
+
+From (2.5) and (2.6) it can be seen that the first step of the filtering
+algorithm consists of combining the \textit{a priori} in data equation form,
+Eq.\ (2.3), with the data at time $t_0$, Eq.\ (2.1), to form an updated data
+equation (cf.\ Eq.\ (2.6) and Chapter V). Since we already know how to combine
+data and \textit{a priori} using data arrays, we focus our attention on the
+problem of combining the mapping (2.2) with the updated \textit{a priori}
+data equation for $x_0$:
+\begin{equation}
+  \hat R_0x_0 = \hat z_0 - \hat v_0
+\end{equation}
+and the \textit{a priori} data equation for $w_0$, Eq.\ (2.3). Our goal is the
+formation of an information array $[\tilde R_1\ \tilde z_1]$ for $x_1$.
+
+If only the estimate and covariance of $x_1$ were desired, one could obtain
+them in the following manner:
+\begin{equation}
+  \hat x_0 = \hat R_0^{-1}\hat z_0,\qquad
+  \tilde w_0 = R_w^{-1}z_w
+  \qquad\text{(cf.\ Eq.\ (2.6))}
+\end{equation}
+\begin{equation}
+  \tilde x_1 = \Phi_0\hat x_0 + G\tilde w_0
+\end{equation}
+To obtain the covariance of $\tilde x_1$, first form the error equation
+\begin{equation}
+  x_1 - \tilde x_1 = \Phi_0(x_0 - \hat x_0) + G(w_0 - \tilde w_0)
+\end{equation}
+by differencing (2.13) and (2.2).
+
+Combining (2.3), (2.11), and (2.12), we obtain
+\[
+  x_0 - \hat x_0 = -\hat R_0^{-1}\hat v_0,\qquad
+  w_0 - \tilde w_0 = -R_w^{-1}v_w
+\]
+Thus (2.14) can be rewritten as
+\[
+  x_1 - \tilde x_1 = -\Phi_0\hat R_0^{-1}\hat v_0
+    - GR_w^{-1}v_w
+\]
+Since $\hat v_0$ and $v_w$ are zero mean, independent, and have unit
+covariance, we have
+\begin{align}
+  \tilde P_1 &= E\left[(x_1 - \tilde x_1)(x_1 - \tilde x_1)^{\mathrm T}\right]
+    = (\Phi_0\hat R_0^{-1})(\Phi_0\hat R_0^{-1})^{\mathrm T}
+      + GR_w^{-1}(GR_w^{-1})^{\mathrm T}\notag\\
+  &= \Phi_0\hat P_0\Phi_0^{\mathrm T} + GQG^{\mathrm T}
+\end{align}
+We shall return to the estimate covariance pair (2.13) and (2.15) when we
+discuss the Kalman filter in Section VI.3.
+
+Let us define
+\begin{equation}
+  x_1^{\mathrm d} = \Phi_0x_0
+\end{equation}
+so that $x_1^{\mathrm d}$ is the deterministic mapping,\footnote{Strictly
+speaking, $x_1^{\mathrm d}$ is not deterministic since $x_0$ is random.}
+i.e., it is that part of the mapping that is independent of the process
+noise. Substituting (2.16) into the \textit{a priori} equation (2.11), we
+obtain
+\begin{equation}
+  R_1^{\mathrm d}x_1^{\mathrm d} = \hat z_0 - \hat v_0
+\end{equation}
+where $R_1^{\mathrm d} = \hat R_0\Phi_0^{-1}$.
+
+One can think of a predicted estimate at $t_1$:
+\begin{equation}
+  \hat x_1^{\mathrm d} = \Phi_0\hat x_0
+\end{equation}
+and
+\begin{align}
+  \hat P_1^{\mathrm d} &= \Phi_0\hat P_0\Phi_0^{\mathrm T}
+    \qquad\text{(predicted mapped covariance)}\notag\\
+  &= (R_1^{\mathrm d})^{-1}(R_1^{\mathrm d})^{-\mathrm T}
+\end{align}
+Equations (2.18) and (2.19) would be the least squares estimate and
+covariance at time $t_1$ if there were no process noise. Model (2.2),
+however, shows that
+\begin{equation}
+  x_1 = x_1^{\mathrm d} + Gw_0
+\end{equation}
+and thus, to obtain a data equation for $x_1$, one should substitute (2.20)
+into (2.17):
+\[
+  R_1^{\mathrm d}(x_1 - Gw_0) = \hat z_0 - \hat v_0
+\]
+i.e.,
+\begin{equation}
+  -R_1^{\mathrm d}Gw_0 + R_1^{\mathrm d}x_1 = \hat z_0 - \hat v_0
+\end{equation}
+This equation is not in the form of a data equation; when, however, the
+\textit{a priori} $w_0$ data equation (2.3) is appended we obtain
+\begin{equation}
+  \begin{bmatrix}
+    R_w & 0\\
+    -R_1^{\mathrm d}G & R_1^{\mathrm d}
+  \end{bmatrix}
+  \begin{bmatrix}w_0\\ x_1\end{bmatrix}
+  = \begin{bmatrix}z_w\\ \hat z_0\end{bmatrix}
+    - \begin{bmatrix}v_w\\ \hat v_0\end{bmatrix}
+\end{equation}
+This is the equation encountered in (2.7). It is a data equation for the
+augmented vector
+\[
+  \begin{bmatrix}w_0\\ x_1\end{bmatrix}
+\]
+It is not exactly what we were looking for; we wanted a data equation for
+$x_1$. To manufacture the desired data equation we recall that in Section
+V.2 it was remarked that data equations are nonunique and that an orthogonal
+transformation maps a data equation into an equivalent data equation (i.e.,
+both give the same estimates and covariances). We exploit this property by
+choosing the transformation $\tilde T_1$ to partially triangularize the
+coefficient matrix of (2.22). This partial triangularization eliminates $w_0$
+from the last $N_x$ rows of (2.22), and the result is Eq.\ (2.8). It is the
+mechanism by which mapping and process noise are included into the SRIF.
+
+To see the significance of the right side of (2.8), we write the associated
+data equations
+\begin{equation}
+  \tilde R_w(1)w_0 + \tilde R_{wx}(1)x_1
+    = \tilde z_w(1) - \tilde v_w
+\end{equation}
+\begin{equation}
+  \tilde R_1x_1 = \tilde z_1 - \tilde v_1
+\end{equation}
+The first equation (2.23) is a relation between the process noise $w_0$ and
+the state $x_1$. This equation will be the cornerstone of our later smoothing
+applications because it enables one to calculate a smoothed estimate of the
+process noise at time $t_0$ from a smoothed estimate of the state at time
+$t_1$. The second equation (2.24) is the sought after data equation; from it
+one can construct an estimate and/or covariance, if desired. More importantly,
+the form of (2.24) allows it to be used as an \textit{a priori} for the next
+mapping step.
+
+The augmented state vector appearing in (2.22) specifies $w_0$ first because
+the orthogonal transformation to be applied (cf.\ the matrix triangularization
+theorem of Chapter IV) is an elimination method. The first component $w_0(1)$
+is eliminated from all equations below the first; the second component
+$w_0(2)$ is eliminated from all equations below the second, etc. This
+technique is analogous to the Gaussian elimination method of solving a system
+of linear equations. The reason we use orthogonal transformations instead of
+simple Gaussian elimination is that the latter method does not preserve the
+unit covariance property of the noise terms in the data equation.
+
+By this time the reader may be speculating that since the problem of computing
+the information array at time $t_1$ required such a lengthy explanation, the
+general problem, at time $t_N$, must be insurmountable. Fortunately, this is
+not the case and the subscripts zero and one represent the general case from
+time $t_j$ to time $t_{j+1}$. To see that this is indeed the case, consider
+the general performance functional $J^{(N+1)}$
+\begin{equation}
+  J^{(N+1)} = \|\tilde R_0x_0 - \tilde z_0\|^2
+    + \sum_{j=0}^{N}\left(\|A_jx_j - z_j\|^2
+      + \|R_w(j)w_j - z_w(j)\|^2\right)
+\end{equation}
+\begin{equation}
+  = J^{(N)} + \|A_Nx_N - z_N\|^2
+    + \|R_w(N)w_N - z_w(N)\|^2
+\end{equation}
+From (2.26) and (2.9) it is easy to show that
+\begin{align}
+  J^{(N+1)} &= \sum_{j=0}^{N}\left(\|e_j\|^2
+    + \|\tilde R_w(j+1)w_j
+      + \tilde R_{wx}(j+1)x_{j+1}
+      - \tilde z_w(j+1)\|^2\right)\notag\\
+  &\quad + \|\tilde R_{N+1}x_{N+1} - \tilde z_{N+1}\|^2
+\end{align}
+where the $e$ and $\tilde R$ terms are generated via the SRIF recursions
+(2.28) and (2.29).
+
+\noindent\textbf{Data Processing}
+\begin{equation}
+  \hat T_j
+  \begin{bmatrix}
+    \tilde R_j & \tilde z_j\\
+    A_j & z_j
+  \end{bmatrix}
+  = \begin{bmatrix}
+    \hat R_j & \hat z_j\\
+    0 & e_j
+  \end{bmatrix}
+\end{equation}
+
+\noindent\textbf{Mapping}
+\begin{equation}
+  \begin{aligned}
+  \tilde T_{j+1}
+  &\left[
+    \begin{array}{cc|c}
+      R_w(j) & 0 & z_w(j)\\
+      -R_{j+1}^{\mathrm d}G & R_{j+1}^{\mathrm d} & \hat z_j
+    \end{array}
+  \right]\\
+  &= \left[
+    \begin{array}{cc|c}
+      \tilde R_w(j+1) & \tilde R_{wx}(j+1) & \tilde z_w(j+1)\\
+      0 & \tilde R_{j+1} & \tilde z_{j+1}
+    \end{array}
+  \right]
+  \end{aligned}
+\end{equation}
+\[
+  R_{j+1}^{\mathrm d} = \hat R_j\Phi_{j+1}^{-1}
+\]
+\emph{Remark:} The right-hand side of the first row of (2.29) is not used in
+filtering. It will, however, be used to solve the smoothing problem.
+
+In practice the $R_w$ matrices are diagonal. Indeed, if the original problem
+involved a nondiagonal noise covariance $Q$, one could transform the problem
+to a diagonal form by noting that $Gw_j = GR_w^{-1}(R_ww_j)$ and that the
+vector $R_ww_j$ has unity covariance.\footnote{Note that representing the
+process noise in this way involves replacing $G$ by $GQ^{1/2}$ (and using
+normalized, unit covariance process noise). A benefit accruing from this
+representation is that one can use a single equation mechanization that
+applies to both the process noise problem and the simple deterministic
+mapping (corresponding to $Q = 0$). Nishimura's square root implementation of
+the Kalman filter error analysis program uses this concept (cf.\ Nishimura
+and Neal (1973)).} In Chapter VII we delve into the computational aspects of
+the filtering problem, and there we will explain the advantages of evaluating
+the mapping equation (2.29) by including the process noise one component at a
+time.
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section[Mapping and the Inclusion of Process Noise into the Kalman Filter]{Mapping and the Inclusion of Process Noise into the\\ Kalman Filter}
+\markright{VI.3 Kalman Filter Mapping}
+\endgroup
+
+In Chapter II we developed the Kalman data processing algorithm by seeking a
+linear, unbiased, minimum variance estimator. It turned out that this
+estimator was the same as the least squares estimator. In the case of
+mapping and the inclusion of process noise it is also true that the Kalman
+estimator is the same as the least squares estimator. The requirement that
+the estimate be unbiased implies (cf.\ Eq.\ (1.1))
+\begin{equation}
+  \tilde x_{j+1} = \Phi_j\hat x_j + G\bar w_j
+\end{equation}
+and the covariance of this estimate is determined from the error equation
+(cf.\ Eq.\ (2.14))
+\[
+  x_{j+1} - \tilde x_{j+1}
+    = \Phi_j(x_j - \hat x_j) + G(w_j - \bar w_j)
+\]
+The covariance follows from this equation
+\begin{equation}
+  \tilde P_{j+1}
+    = E\left[(x_{j+1} - \tilde x_{j+1})
+      (x_{j+1} - \tilde x_{j+1})^{\mathrm T}\right]
+    = \Phi_j\hat P_j\Phi_j^{\mathrm T} + GQG^{\mathrm T}
+\end{equation}
+It is interesting to note that the mapping equations are determined by the
+requirement that the estimator be unbiased.
+
+Equations (3.1) and (3.2) show how the estimate and covariance at time $t_j$
+are mapped to time $t_{j+1}$, where they will (quite likely) be used as the
+\textit{a priori} statistics and combined with the measurements at time
+$t_{j+1}$. The Kalman filter consists of the data processing algorithm (cf.\
+Appendix II.D), together with the estimate and covariance recursions, (3.1)
+and (3.2).
+
+It is easy to show that the estimate covariance calculation, using (3.1) and
+(3.2), is the same as the SRIF mapping (2.29). To demonstrate this point we
+partition the orthogonal transformation $\tilde T_{j+1}$
+\begin{equation}
+  \tilde T_{j+1} =
+  \left[
+    \begin{array}{c|c}
+      \overbrace{\tilde T_{11}}^{N_w} & \overbrace{\tilde T_{12}}^{N_x}\\
+      \hline
+      \tilde T_{21} & \tilde T_{22}
+    \end{array}
+  \right]
+  \left\{
+    \begin{array}{l}N_w\\ N_x\end{array}
+  \right.
+\end{equation}
+and expand (2.29). Examining the bottom row of that matrix equation gives:
+\begin{equation}
+  -\tilde T_{22}R_{j+1}^{\mathrm d}G + \tilde T_{21}R_w = 0
+\end{equation}
+\begin{equation}
+  \tilde T_{22}R_{j+1}^{\mathrm d} = \tilde R_{j+1}
+\end{equation}
+\begin{equation}
+  \tilde T_{22}\hat z_j + \tilde T_{21}z_w(j) = \tilde z_{j+1}
+\end{equation}
+If we now make use of the orthogonality of $\tilde T_{j+1}$
+($\tilde T_{j+1}\tilde T_{j+1}^{\mathrm T} = I$), we obtain the additional
+relation
+\begin{equation}
+  \tilde T_{21}\tilde T_{21}^{\mathrm T}
+    + \tilde T_{22}\tilde T_{22}^{\mathrm T} = I
+\end{equation}
+The covariance result now follows by solving (3.4) for $\tilde T_{21}$,
+substituting it into (3.7), and after rearranging terms, using (3.5). The
+equations make the process self-explanatory:
+\begin{align*}
+  \tilde T_{21} &= \tilde T_{22}R_{j+1}^{\mathrm d}GR_w^{-1}\\
+  I &= \tilde T_{22}
+    \left[I + R_{j+1}^{\mathrm d}GR_w^{-1}
+      (R_{j+1}^{\mathrm d}GR_w^{-1})^{\mathrm T}\right]
+    \tilde T_{22}^{\mathrm T}\\
+  &= \tilde T_{22}R_{j+1}^{\mathrm d}
+    \left[(R_{j+1}^{\mathrm d})^{-1}(R_{j+1}^{\mathrm d})^{-\mathrm T}
+      + GR_w^{-1}R_w^{-\mathrm T}G^{\mathrm T}\right]
+    (\tilde T_{22}R_{j+1}^{\mathrm d})^{\mathrm T}\\
+  &= \tilde R_{j+1}\left[P_{j+1}^{\mathrm d} + GQG^{\mathrm T}\right]
+    \tilde R_{j+1}^{\mathrm T}
+\end{align*}
+Therefore
+\[
+  \tilde R_{j+1}^{-1}\tilde R_{j+1}^{-\mathrm T}
+    = P_{j+1}^{\mathrm d} + GQG^{\mathrm T}
+\]
+and this result is the same as (3.2) where
+$P_{j+1}^{\mathrm d} = \Phi_j\hat P_j\Phi_j^{\mathrm T}$ and
+$\tilde R_{j+1}^{-1}\tilde R_{j+1}^{-\mathrm T} = \tilde P_{j+1}$. The
+equivalence of (3.6) with estimate (3.1) is obtained similarly and the
+equations demonstrating this are
+\begin{align*}
+  \tilde z_{j+1}
+    &= \tilde T_{22}\hat z_j + \tilde T_{21}z_w(j)
+      && \text{(Eq.\ (3.6))}\\
+    &= \tilde T_{22}\hat R_j\hat x_j + \tilde T_{21}R_w\bar w_j
+      && \text{(cf.\ Eq.\ (2.12))}\\
+    &= \tilde T_{22}\hat R_j\hat x_j
+      + \tilde T_{22}R_{j+1}^{\mathrm d}G\bar w_j
+      && \text{(cf.\ Eq.\ (3.4))}\\
+    &= \tilde T_{22}R_{j+1}^{\mathrm d}
+      \left[(R_{j+1}^{\mathrm d})^{-1}\hat R_j\hat x_j
+        + G\bar w_j\right]\\
+    &= \tilde R_{j+1}\left[\Phi_j\hat x_j + G\bar w_j\right]
+      && \text{(cf.\ Eq.\ (3.5) and the definition of $R_{j+1}^{\mathrm d}$)}\\
+    &= \tilde R_{j+1}\tilde x_{j+1}
+      && \text{(mapping equation (1.1))}
+\end{align*}
+Thus we have shown that the SRIF mapping (2.29), and the Kalman filter
+mapping (3.1)--(3.2) are algebraically equivalent.\footnote{For certain
+special cases the SRIF and Kalman algorithms may not be defined. For example,
+the SRIF algorithm cannot accommodate problems with perfect \textit{a priori}
+knowledge (zero variances), while the Kalman covariance algorithm cannot
+accommodate problems involving no \textit{a priori} knowledge (infinite
+variances).}
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section{Mapping and the Inclusion of Process Noise into the $U$--$D$ Covariance Filter}
+\markright{VI.4 $U$--$D$ Covariance Filter Mapping}
+\endgroup
+
+Attention in this section is focused on updating the $U$--$D$ covariance
+factors (cf.\ Section V.3), which correspond to the covariance time update
+equation (3.2). For notational simplicity the $j$ subscript is omitted, and we
+write simply
+\begin{equation}
+  \tilde P = \Phi\hat P\Phi^{\mathrm T} + GQG^{\mathrm T}
+\end{equation}
+Thus given that $\hat P = \hat U\hat D\hat U^{\mathrm T}$, we seek the factors
+$\tilde U$ and $\tilde D$ such that
+$\tilde P = \tilde U\tilde D\tilde U^{\mathrm T}$, where the $U$ factors are
+unit upper triangular and the $D$ factors are diagonal. Provided that there is
+no danger of numeric accuracy deterioration, one could, in a brute force
+fashion, compute $P$ and then apply the $U$--$D$ factorization algorithm which
+is given in Appendix III.A.
+
+We prefer instead to use a modified Gram--Schmidt type procedure (cf.\ Bj\"orck
+(1967) and Lawson and Hanson (1974)), to compute the updated
+factors.\footnote{The idea of using a weighted Gram--Schmidt orthogonalization
+to time update the $U$--$D$ covariance factors is due to Thornton (1976).}
+This method, the principal subject of this section, is competitive with the
+direct method in terms of computational efficiency. Furthermore, the modified
+Gram--Schmidt triangularization is reputed (cf.\ Bj\"orck (1967) and Jordan
+(1968)) to have accuracy that is comparable with the Householder method.
+
+We assume that the problem has been formulated so that $Q$ is
+diagonal\footnote{As a practical matter $Q$ is generally diagonal, but if not,
+then factor it (cf.\ Appendix III.A) as $Q = U_qD_qU_q^{\mathrm T}$ and replace
+$G$ and $Q$ by $GU_q$ and $D_q$, respectively. The reason for such a
+substitution is that $GQG^{\mathrm T} = (GU_q)D_q(GU_q)^{\mathrm T}$.} and we
+factor (4.1) as follows:
+\[
+  \tilde P = [\Phi\hat U\quad G]
+    \operatorname{Diag}(\hat D, Q)
+    [\Phi\hat U\quad G]^{\mathrm T}
+\]
+i.e.,
+\begin{equation}
+  \tilde P = WDW^{\mathrm T}
+\end{equation}
+where
+\begin{equation}
+  W = \left[
+    \overbrace{\Phi\hat U}^{n}\quad
+    \overbrace{G}^{N_w}
+  \right]\}n
+  = \begin{bmatrix}
+      w_1^{\mathrm T}\\
+      \vdots\\
+      w_n^{\mathrm T}
+    \end{bmatrix},
+  \qquad n = N_x
+\end{equation}
+and
+\begin{equation}
+  D = \operatorname{Diag}(\hat D, Q)
+    = \operatorname{Diag}(D_1,\ldots,D_N),\qquad
+  N = n + N_w
+\end{equation}
+\begingroup
+\setlength{\emergencystretch}{2em}
+The Gram--Schmidt process we have in mind corresponds to orthogonalizing the
+vectors $w_1,\ldots,w_n$ with respect to the weighted norm
+$\|w_j\|^2 \triangleq \sum_{k=1}^{N}D_kw_j(k)^2$.\footnote{Recall that in our
+notation $w_j^{\mathrm T} = (w_j(1),\ldots,w_j(N))$.} The algorithm Eqs.\
+(4.5) and (4.6), for orthogonalizing a set of vectors with respect to this
+weighted norm will be called the weighted Gram--Schmidt (WG--S) algorithm.
+\par
+\endgroup
+
+\noindent\textbf{Lemma VI.4.1 (Weighted Gram--Schmidt Orthogonalization)}\quad
+Let $w_p,\ldots,w_n$ be linearly independent $N$ vectors with $N \ge n$ and
+let $D_1,\ldots,D_N$ be positive scalars with
+$D = \operatorname{Diag}(D_1,\ldots,D_N)$. If $v_n,v_{n-1},\ldots,v_1$ are
+defined by (4.5) and (4.6), then none of the $v$'s are zero and
+$v_k^{\mathrm T}Dv_j = 0$ for $k \ne j$:
+\begin{equation}
+  v_n = w_n
+\end{equation}
+\begin{equation}
+  v_j = w_j - \sum_{k=j+1}^{n}
+    \left(w_j^{\mathrm T}Dv_k/v_k^{\mathrm T}Dv_k\right)v_k,
+    \qquad j = n-1,\ldots,1
+\end{equation}
+\emph{Proof:} This result (although not stated exactly as we have it) is one
+of the cornerstones of linear algebra. The proof, like the algorithm, is
+given recursively.
+
+The algorithm is initialized using (4.5) with a nonzero $v_n$, $v_n \ne 0$,
+because of the hypothesis that the $w$'s are linearly independent. Now
+$v_n \ne 0$ implies that $v_n^{\mathrm T}Dv_n > 0$ (because $D > 0$). This is
+important because $v_{n-1},\ldots,v_1$ all involve division by
+$v_n^{\mathrm T}Dv_n$. To prove the orthogonality that is claimed, premultiply
+Eq.\ (4.6) by $v_l^{\mathrm T}D$
+\begin{equation}
+  v_l^{\mathrm T}Dv_j = v_l^{\mathrm T}Dw_j
+    - \sum_{k=j+1}^{n}
+      w_j^{\mathrm T}Dv_k
+      \left(v_l^{\mathrm T}Dv_k/v_k^{\mathrm T}Dv_k\right)
+\end{equation}
+For $j = n-1$ and $l = n$, Eq.\ (4.7) shows that
+$v_n^{\mathrm T}Dv_{n-1} = 0$. Further, $v_{n-1}$ is not zero because its
+construction guarantees that it is a nontrivial\footnote{By \emph{nontrivial}
+we mean that not all the $w$ coefficients are zero.} linear combination of
+the linearly independent vectors $w_{n-1}$ and $w_n$. Note $v_{n-1} \ne 0$
+implies that $v_{n-1}^{\mathrm T}Dv_{n-1} > 0$ and this is important because
+$v_{n-2},\ldots,v_1$ all involve division by $v_{n-1}^{\mathrm T}Dv_{n-1}$.
+
+For $j < n-1$ we use Eq.\ (4.7) repeatedly with $l = n$ down to $l = j+1$ to
+show inductively that $v_l^{\mathrm T}Dv_j = 0$ and as above, we conclude that
+$v_j$ cannot be zero because it is a nontrivial linear combination of
+linearly independent vectors, $w_j,\ldots,w_n$. Further, $v_j \ne 0$ implies
+that $v_j^{\mathrm T}Dv_j > 0$ and this is important because the construction
+of all the $v$'s with a smaller subscript (cf.\ Eq.\ (4.6)) involves division
+by $v_j^{\mathrm T}Dv_j$.
+
+Thus we have shown recursively that $v_j$ is well defined once $v_{j+1}$ has
+been defined and that $v_l^{\mathrm T}Dv_j = 0$ for $l > j$. Because this
+relation is symmetric ($v_l^{\mathrm T}Dv_j = v_j^{\mathrm T}Dv_l$), we have
+in fact proven that the orthogonality holds for all $l \ne j$.
+
+\emph{Remark:} The WG--S algorithm was defined in a backward recursive form
+because the result is to be used to construct an upper triangular matrix
+factorization. If a lower triangular matrix factorization were intended, one
+would define the orthogonal vectors $\{v_j\}$ using a forward recursion.
+
+The modified weighted Gram--Schmidt (MWG--S), described in Theorem VI.4.1, is
+a modest algebraic rearrangement of Eqs.\ (4.5) and (4.6) that has improved
+numeric characteristics and that is better suited for FORTRAN implementation
+(cf.\ Appendix VI.A and Bj\"orck (1967)). Bj\"orck thoroughly analyzed the
+MWG--S algorithm and showed that it is far superior to the classical WG--S
+algorithm. Vectors computed using the classical WG--S procedure are not
+generally orthogonal and it is therefore necessary to iterate the weighted
+orthogonalization process. Further, to increase numeric accuracy, pivot
+strategies are introduced which involve ordering the vectors to avoid
+computing with nearly dependent vectors. Unlike the classical procedure, the
+modified algorithm produces almost orthogonal vectors, and reorthogonalization
+and pivot strategies are unnecessary. Jordan (1968) has carried out numeric
+experiments that corroborate Bj\"orck's analyses and has not only shown that
+the modified algorithm is numerically superior to the classical algorithm,
+but that it has accuracy comparable with the Householder orthogonal
+triangularization algorithm.
+
+\noindent\textbf{Theorem VI.4.1 (MWG--S Orthogonalization and Matrix
+Factorization)}\par
+\noindent Let $w_1,\ldots,w_n$ be linearly independent $N$ vectors
+with $N \ge n$ and let $D = \operatorname{Diag}(D_1,\ldots,D_N) > 0$.
+Consider the recursions
+\begin{equation}
+  v_k^{(n)} = w_k,\qquad k = 1,\ldots,n
+\end{equation}
+For $j = n-1,\ldots,1$, cycle through equations (4.9)--(4.11):
+\begin{equation}
+  \bar D_{j+1} = (v_{j+1}^{(j+1)})^{\mathrm T}Dv_{j+1}^{(j+1)}
+\end{equation}
+\begin{equation}
+  \bar U(k,j+1) = (v_k^{(j+1)})^{\mathrm T}Dv_{j+1}^{(j+1)}/\bar D_{j+1},
+    \qquad k = 1,\ldots,j
+\end{equation}
+\begin{equation}
+  v_k^{(j)} = v_k^{(j+1)} - \bar U(k,j+1)v_{j+1}^{(j+1)},
+    \qquad k = 1,\ldots,j
+\end{equation}
+and
+\begin{equation}
+  \bar D_1 = (v_1^{(1)})^{\mathrm T}Dv_1^{(1)}
+\end{equation}
+Then $v_j^{(j)} = v_j$ for $j = 1,\ldots,n$, where $v_j$ are the weighted
+orthogonal vectors given by the WG--S lemma, and
+\begin{equation}
+  \begin{bmatrix}
+    w_1^{\mathrm T}\\
+    \vdots\\
+    w_n^{\mathrm T}
+  \end{bmatrix}
+  D[w_1,\ldots,w_n]
+  = \bar U\bar D\bar U^{\mathrm T}
+\end{equation}
+where $\bar U$ is unit upper triangular.
+
+\emph{Remark:} Before proving this theorem we note that the inclusion of
+superscripts on the $v$'s makes the algorithm appear, at first glance, to be
+rather complicated. In practice there is no need to include $v$ superscripts
+and successive $v$'s are written over the previous $w$ values. The FORTRAN
+mechanization given in Appendix VI.A shows that the algorithm is reasonably
+compact and requires little more storage than that required for the $W$
+matrix.
+
+\emph{Proof:} For $j = n$ the result $v_n^{(n)} = v_n$ is trivial because
+both are equal to $w_n$. For $j = n-1$ we have
+\begin{align}
+  v_k^{(n-1)} &= v_k^{(n)}
+    - \left((v_k^{(n)})^{\mathrm T}Dv_n/\bar D_n\right)v_n,
+    \qquad k = 1,\ldots,n-1\notag\\
+  &\qquad\qquad\qquad\qquad\text{(cf.\ Eqs.\ (4.10) and (4.11))}\notag\\
+  &= w_k - \left(w_k^{\mathrm T}Dv_n/\bar D_n\right)v_n,
+    \qquad k = 1,\ldots,n-1\notag\\
+  &\qquad\qquad\qquad\qquad\text{(cf.\ Eq.\ (4.8))}
+\end{align}
+Thus Eqs.\ (4.14) show that
+\begin{equation}
+  (v_k^{(n-1)})^{\mathrm T}Dv_n = 0,\qquad k = 1,\ldots,n-1
+\end{equation}
+and therefore $v_{n-1}^{(n-1)} = v_{n-1}$. The general result
+$v_j^{(j)} = v_j$ with $j \le n-1$ now follows inductively; for suppose that
+\begin{align}
+  v_k^{(j)} &= w_k - \sum_{\alpha=j+1}^{n}
+    \left(w_k^{\mathrm T}Dv_\alpha/\bar D_\alpha\right)v_\alpha,
+    \qquad k = 1,\ldots,j+1\notag\\
+  &\qquad\qquad\qquad\qquad \text{(cf.\ Eq.\ (4.6))}
+\end{align}
+This inductive hypothesis, together with Eqs.\ (4.10) and (4.11), gives
+\begin{align}
+  v_k^{(j-1)} &= v_k^{(j)}
+    - \left((v_k^{(j)})^{\mathrm T}Dv_j/\bar D_j\right)v_j\notag\\
+  &= w_k - \sum_{\alpha=j+1}^{n}
+    \left(w_k^{\mathrm T}Dv_\alpha/\bar D_\alpha\right)v_\alpha
+    - \left((v_k^{(j)})^{\mathrm T}Dv_j/\bar D_j\right)v_j
+\end{align}
+Because $v_\alpha^{\mathrm T}Dv_j = 0$ for $\alpha \ne j$, it follows from
+(4.16) that
+\begin{equation}
+  (v_k^{(j)})^{\mathrm T}Dv_j = w_k^{\mathrm T}Dv_j
+\end{equation}
+Inserting (4.18) into (4.17) it follows that (4.16) holds with $j$ replaced
+by $j-1$, and the induction is complete.
+
+The key result of this theorem, Eq.\ (4.13), is proven by combining the
+$v$--$w$ defining relation, Eq.\ (4.6), with Eqs.\ (4.10) and (4.18), which
+together give
+\begin{equation}
+  \bar U(k,j) = w_k^{\mathrm T}Dv_j/\bar D_j
+\end{equation}
+Thus
+\begin{align*}
+  w_j &= v_j + \sum_{k=j+1}^{n}
+    \left(w_j^{\mathrm T}Dv_k/\bar D_k\right)v_k
+    && \text{(cf.\ Eq.\ (4.6))}\\
+  &= v_j + \sum_{k=j+1}^{n}\bar U(j,k)v_k
+    && \text{(cf.\ Eq.\ (4.19))}
+\end{align*}
+Since this result holds for $j = 1,\ldots,n-1$, one can write
+\begin{equation}
+  \begin{bmatrix}
+    w_1^{\mathrm T}\\
+    \vdots\\
+    w_n^{\mathrm T}
+  \end{bmatrix}
+  = \bar U
+  \begin{bmatrix}
+    v_1^{\mathrm T}\\
+    \vdots\\
+    v_n^{\mathrm T}
+  \end{bmatrix}
+\end{equation}
+where, by definition, $\bar U(j,j) = 1$, and $\bar U(i,j) = 0$ for
+$j = 1,\ldots,n$ and $i > j$. Result (4.13) now follows because
+\[
+  \begin{bmatrix}
+    w_1^{\mathrm T}\\
+    \vdots\\
+    w_n^{\mathrm T}
+  \end{bmatrix}
+  D[w_1,\ldots,w_n]
+  = \bar U
+  \begin{bmatrix}
+    v_1^{\mathrm T}\\
+    \vdots\\
+    v_n^{\mathrm T}
+  \end{bmatrix}
+  D[v_1,\ldots,v_n]\bar U^{\mathrm T}
+  = \bar U\bar D\bar U^{\mathrm T}
+\]
+since the $v$'s are weighted orthogonal with
+\[
+  v_i^{\mathrm T}Dv_j = \bar D(j)\delta_{i,j}
+\]
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section[Duality Relationships between Information and Covariance Algorithms]{Duality Relationships between Information and\\ Covariance Algorithms}
+\markright{VI.5 Information Covariance and Duality Relationships}
+\endgroup
+
+We have developed covariance-related and information-related algorithms as
+independent approaches to the linear discrete estimation problem. These
+different looking kinds of algorithms were developed as a result of
+seemingly unrelated criteria, but were demonstrated to be algebraically
+equivalent. The main reason for having independent developments is our belief
+that analysts are better equipped to understand, interpret, and extend these
+algorithms when they are presented as independent entities. Kaminski (cf.\
+Kaminski \textit{et al.} (1971)) has, however, pointed out that there are
+duality relations between covariance-related and information-related
+algorithms; and thus algorithms from one or the other class can be obtained
+using simple substitutions.
+
+The duality relations that Kaminski recommends for square root algorithms are
+given in Table 1. The principle of Kaminski's observed duality is that time
+updating of covariance-related algorithms can be identified with measurement
+updating of information-related algorithms. We illustrate how the duality
+association of Table 1 is used by constructing a square root covariance time
+updating algorithm from the SRIF algorithm (V.2.8), which we write, in
+modified form, as
+\begin{equation}
+  T\begin{bmatrix}
+    \tilde R\\
+    R_vA
+  \end{bmatrix}
+  = \begin{bmatrix}
+    \hat R\\
+    0
+  \end{bmatrix}
+  \begin{array}{l}
+    \} n\\
+    \} m
+  \end{array}
+\end{equation}
+The duality associations of the table mean that $\tilde R$, $A$, $R_v$, and
+$\hat R$ are to be replaced by $(\Phi\hat S)^{\mathrm T}$, $G^{\mathrm T}$,
+$R_w^{-\mathrm T}$, and $\tilde S^{\mathrm T}$, respectively, and thus
+\begin{equation}
+  T\begin{bmatrix}
+    (\Phi\hat S)^{\mathrm T}\\
+    (GR_w^{-1})^{\mathrm T}
+  \end{bmatrix}
+  = \begin{bmatrix}
+    \tilde S^{\mathrm T}\\
+    0
+  \end{bmatrix}
+  \begin{array}{l}
+    \} n\\
+    \} N_w
+  \end{array}
+\end{equation}
+where as usual $T$ is an orthogonal transformation.
+
+This result can be verified by factoring Eq.\ (5.3):
+\begin{equation}
+  \tilde S\tilde S^{\mathrm T} = \tilde P
+    = \Phi\hat P\Phi^{\mathrm T} + GQG^{\mathrm T}
+    = [\Phi\hat S\quad GR_w^{-1}]
+      \begin{bmatrix}
+        (\Phi\hat S)^{\mathrm T}\\
+        (GR_w^{-1})^{\mathrm T}
+      \end{bmatrix}
+\end{equation}
+Since the two factorizations of (5.3) can only differ by an orthogonal
+transformation multiplier, we have
+\begin{equation}
+  \left[
+    \begin{array}{c|c}
+      \tilde S & 0
+    \end{array}
+  \right]
+  = \left[
+    \begin{array}{c|c}
+      \Phi\hat S & GR_w^{-1}
+    \end{array}
+  \right]T'
+\end{equation}
+where $T'$ is an orthogonal transformation. By applying the matrix
+transposition operation to (5.2) it can be seen that one could take $T' = T^{\mathrm T}$.
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\textbf{Table 1}\\[0.3ex]
+Duality Association between Information and\\[0.2ex]
+Covariance Square Root Algorithms\\[1ex]
+\begin{tabular}{@{}cc@{}}
+\toprule
+Time update & Measurement update\\
+\midrule
+$\tilde S_{j+1}$ & $\hat R_j^{\mathrm T}$\\[0.5ex]
+$\Phi_j\hat S_j$ & $\tilde R_j^{\mathrm T}$\\[0.5ex]
+$G_j(n,N_w)$ & $A_j^{\mathrm T}(n,m)$\\[0.5ex]
+$R_w^{-1}(j)$ & $R_v^{\mathrm T}(j)^a$\\[0.5ex]
+$Q_j = R_w(j)^{-1}R_w(j)^{-\mathrm T}$
+  & $R_v^{\mathrm T}(j)R_v(j)^a$\\[0.5ex]
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize
+$^a$Our information algorithm formulations have assumed that the measurement
+errors are normalized, i.e., $z = Ax + v$ with
+$E(vv^{\mathrm T}) = R_v^{-1}R_v^{-\mathrm T}$ has been converted to
+normalized form by premultiplying $[A\ z]$ by $R_v$;
+$R_vz = R_vAx + R_vv$ with $E[(R_vv)(R_vv)^{\mathrm T}] = I$. Thus to translate
+our information algorithms to the form required for the duality identification
+one merely replaces $z$ and $A$ by $R_vz$ and $R_vA$.}
+\end{center}
+
+\emph{Remark:} $T$ can be chosen so that $\tilde S$ is an upper triangular
+matrix, and in this form the result is compatible with the upper triangular
+measurement updating algorithm that was introduced in Chapter V. Note that
+one can construct such a triangularization using the elementary
+transformations discussed in Chapter IV and the construction is analogous to
+the one used to arrive at the matrix triangularization theorem.
+
+Morf and Kailath [3] have constructed other duality associations and these
+promise to be quite useful for generating covariance-related and
+information-related dual algorithms.
+
+\begingroup
+\setcounter{equation}{0}
+\renewcommand{\theequation}{}
+\appendixsection{Appendix VI.A\quad MWG--S Updating of the $U$--$D$ Factors}{VI.A}{FORTRAN Mechanization of the MWG--S Algorithm For Time Updating of the $U$--$D$ Factors}
+
+In this appendix we FORTRAN mechanize the equations of the MWG--S algorithm
+of Section VI.4 and arrange the mechanization in a form that is consistent
+with the $U$--$D$ measurement update mechanization of Appendix V.A.
+
+\noindent\textbf{Input}\quad $x$ $n$ vector state estimate
+
+$U$ \quad Upper triangular matrix with $D(i)$ stored on the diagonals, this
+matrix corresponds to $U$ and $D$
+
+$\Phi$ \quad State transition matrix
+
+$Q$ \quad Diagonal process noise matrix
+$Q = \operatorname{Diag}(Q(1),\ldots,Q(N_w))$
+
+$G$ \quad $G(n,N_w)$ matrix involved with process noise (cf.\ Eq.\ (1.1))
+
+\noindent\textbf{Output}\quad $x$ Time-updated state estimate $x := \Phi x$
+
+$U$ \quad Time-updated upper triangular matrix factor with $D(i)$ stored on
+the diagonal
+
+\emph{Remarks:} (1)\quad All of $U$ is utilized in this algorithm
+mechanization, even though the input and output involve only the upper
+triangular portion of $U$. In addition, vectors $a(n)$, $v(n)$, and
+$D(n+N_w)$ are employed in the computations, with $D(n+l) = Q(l)$,
+$l = 1,\ldots,N_w$.
+
+(2)\quad If $\Phi$ has special structure, such as block triangularity, this
+should be exploited (cf.\ Section VII.4).
+
+\begin{fortran}
+   N = n + \(N_w\)
+   v(1) = 0.
+   DO 20 J = n, 2, - 1
+   DO 5 I = 1, J
+5  D(I) = U(I, J)                     @ D(1),...,D(J - 1) here used for
+                                         temporary storage
+   DO 10 I = 1, n
+   U(I, J) = \(\Phi\)(I, J)
+
+   \emph{Comment:} The lower triangular portion of the input U is implicitly
+   assumed zero.
+
+   DO 10 K = 1, J - 1
+10 U(I, J) = U(I, J) + \(\Phi\)(I, K) * D(K)
+   v(J) = 0.
+   DO 15 K = 1, n
+15 v(J) = v(J) + \(\Phi\)(J, K) * x(K)
+20 v(1) = v(1) + \(\Phi\)(1, K) * x(K)
+   D(1) = U(1, 1)
+
+   \emph{Comment:} v = \(\Phi\)x, U = \(\Phi\)U, and diagonals retrieved.
+
+   DO 30 J = 1, n
+   x(J) = v(J)                       @ x = \(\Phi\)x
+30 U(J, 1) = \(\Phi\)(J, 1)              @ U = \(\Phi\)U completed
+
+   \emph{Comment:} It is assumed that G(n, \(N_w\)) is stored in columns n + 1,
+   ..., n + \(N_w\) of U, the process noise is zero mean, and the \(N_w\) elements of
+   Q are stored in D(n + 1),..., D(n + \(N_w\)).
+
+   DO 100 J = n, 1, - 1
+   \(\sigma\) = 0.
+   DO 40 K = 1, N
+   v(K) = U(J, K)                     @ U(J,.) = v\(^J\) of Eqs.
+                                         (4.9)-(4.11)
+   a(K) = D(K) * v(K)
+40 \(\sigma\) = \(\sigma\) + v(K) * a(K)          @ Eq. (4.9)
+   U(J, J) = \(\sigma\)
+   IF (J = 1) GO TO 100
+   DINV = 1./\(\sigma\)
+   JM1 = J - 1
+   DO 60 K = 1, JM1
+   \(\sigma\) = 0.
+   DO 50 I = 1, N
+50 \(\sigma\) = \(\sigma\) + U(K, I) * a(I)
+   U(J, K) = \(\sigma\)                    @ Eq. (4.10), \(\bar U\)(K, J) stored
+                                         in U(J, K)
+   DO 60 I = 1, N
+60 U(K, I) = U(K, I) - \(\sigma\) * V(I)        @ Eq. (4.11)
+100 CONTINUE
+
+   \emph{Comment:} The 100 loop is the MWG--S algorithm Eqs. (4.9)-(4.12)
+   with the time-updated values stored in U transpose.
+
+   DO 110 J = 2, n
+   DO 110 I = 1, J - 1
+   U(I, J) = U(J, I)
+   U(J, I) = 0.                       @ one need not explicitly zero
+                                         the lower triangular part of U
+110 CONTINUE
+\end{fortran}
+
+In Section VII.4 we discuss algorithms for the special but important cases
+where some of the variables are biases and others are correlated process
+noise.
+
+\endgroup
+
+\begin{chapterrefs}
+  \item Bierman, G. J., Sequential square-root filtering and smoothing of
+        discrete linear systems, \textit{Automatica} 10, 147--158 (1974).
+        \par\smallskip\noindent\hspace*{1.5em}This paper is primarily
+        concerned with the smoothing problem, but it contains an expository
+        description of the SRIF that is equivalent to the one presented here.
+  \item Dyer, P., and McReynolds, S., Extension of square root filtering to
+        include process noise, \textit{J. Opt. Theory, Appl.} 3, No. 6,
+        444--459 (1969).
+        \par\smallskip\noindent\hspace*{1.5em}In this paper the technique of
+        including process noise was introduced, and the equivalence of the
+        SRIF and Kalman filters was demonstrated. The paper is not written for
+        the novice. It contains much that is of value, but many of the
+        contributions are relegated to casual comments.
+  \item Morf, M., and Kailath, T., Square root algorithms for least squares
+        estimation, \textit{IEEE Trans. Automatic Contr.} AC-20, 483--497
+        (1974).
+        \par\smallskip\noindent\hspace*{1.5em}The approach to square root
+        estimation that is presented in this reference is based on
+        Gram--Schmidt random variable orthogonalization procedures. The
+        techniques presented in this paper differ from ours, but they lead to
+        a number of interesting results. The geometric interpretations and
+        the duality relations which are described in this paper are of special
+        interest.
+\end{chapterrefs}
+
+\end{document}

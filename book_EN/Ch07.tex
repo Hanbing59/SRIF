@@ -1,0 +1,1514 @@
+% !LW recipe = latexmk
+\documentclass[./book_EN.tex]{subfiles}
+\begin{document}
+
+\newcommand{\rb}[1]{\left.\vphantom{\rule{0pt}{2.4ex}}\right\} #1}
+
+\section{Introduction}
+
+In this chapter we elaborate on the filter results of Chapter VI. In
+particular, we will be interested in applying the filter formulae to state
+vectors that are composed partly of biases and partly of exponentially
+correlated process noise. The reason for distinguishing between these
+special kinds of variables is that navigation problems frequently involve
+large numbers of bias parameters (viz., station location errors, ephemeris
+corrections, and planetary harmonics), and many random phenomena can be
+described or approximated by correlated process noise (viz., solar pressure
+and attitude control leaks).
+
+By partitioning and expanding the filter formulae of Chapter VI, one can
+exploit the special character of these variables to obtain equation
+formulations that are computationally efficient and that reduce computer
+storage requirements. An additional attribute of the partitioning we use is
+that it facilitates analysis of the effects of individual parameters.
+
+Let us partition the state vector as follows:
+\begin{description}[leftmargin=2.5em,labelwidth=1.5em,itemsep=0pt,parsep=0pt]
+  \item[$p_j$] Correlated process noise that is representative of a rather
+    large class of Markov processes (cf.\ Jazwinski [1]). Examples include
+    attitude control forces, solar pressure, and measurement-dependent
+    errors that are correlated.
+  \item[$x_j$] States that are time varying (cf.\ Eq.\ (1.1)) but do not
+    explicitly depend on white process noise (e.g., position and velocity
+    errors).
+  \item[$y$] Bias parameters (e.g., constant acceleration errors, planet
+    harmonics, station location errors, or ephemeris corrections).
+\end{description}
+
+The dynamic model for this partitioned system (cf.\ (VI.1.1)) is
+\begin{equation}
+  \begin{bmatrix} p\\ x\\ y \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      M & 0 & 0\\
+      V_p & V_x & V_y\\
+      0 & 0 & I
+    \end{bmatrix}
+    \begin{bmatrix} p\\ x\\ y \end{bmatrix}_j
+  + \begin{bmatrix} w_j\\ 0\\ 0 \end{bmatrix}
+\end{equation}
+where $V_p$, $V_x$, and $V_y$ are transition matrix elements and $M$ is
+assumed, for convenience, to be a diagonal matrix\footnote{Nondiagonal $M$
+matrices occur infrequently in navigation applications, but might arise, for
+example, when studying the random motion of the Earth's pole or the force
+exerted on the hull of a ship by water waves.}
+\begin{equation}
+  M = \operatorname{Diag}(m_1,\ldots,m_{N_p})
+\end{equation}
+These matrices are, in general, time dependent (see Appendix VII.A), but we
+omit this dependence. Indeed, we omit the $j$ dependence whenever the context
+makes the intended meaning clear.
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section[SRIF Data Processing for a System Composed Partly of Biases and Partly of Correlated Process Noise]{SRIF Data Processing for a System Composed Partly of\\ Biases and Partly of Correlated Process Noise}
+\markright{VII.2 SRIF Data Processing for an Augmented System}
+\endgroup
+
+In this section we delve further into the SRIF data processing method. Our
+intent is to exploit those features that are best suited for parameter
+estimation. An example of this is the introduction of the sensitivity matrix,
+which indicates the influence of the bias parameters on the estimate.
+
+Suppose that at time $t_j$ we have an \textit{a priori} information array of
+the form
+\begin{equation}
+  \begin{gathered}
+    \begin{array}{cccc}
+      \overbrace{\phantom{\tilde R_p}}^{N_p} &
+      \overbrace{\phantom{\tilde R_{px}}}^{N_x} &
+      \overbrace{\phantom{\tilde R_{py}}}^{N_y} &
+      \overbrace{\phantom{\tilde z_p}}^{1}
+    \end{array}\\[-1.2ex]
+    \left[
+      \begin{array}{cccc}
+        \tilde R_p & \tilde R_{px} & \tilde R_{py} & \tilde z_p\\
+        \tilde R_{xp} & \tilde R_x & \tilde R_{xy} & \tilde z_x\\
+        0 & 0 & \tilde R_y & \tilde z_y
+      \end{array}
+    \right]
+    \begin{array}{c}
+      \rb{N_p}\\
+      \rb{N_x}\\
+      \rb{N_y}
+    \end{array}
+  \end{gathered}
+\end{equation}
+which represents the following data equations:
+\begin{equation}
+  \begin{bmatrix}
+    \tilde R_p & \tilde R_{px} & \tilde R_{py}\\
+    \tilde R_{xp} & \tilde R_x & \tilde R_{xy}\\
+    0 & 0 & \tilde R_y
+  \end{bmatrix}
+  \begin{bmatrix} p_j\\ x_j\\ y \end{bmatrix}
+  = \begin{bmatrix} \tilde z_p\\ \tilde z_x\\ \tilde z_y \end{bmatrix}
+  - \begin{bmatrix} \tilde v_p\\ \tilde v_x\\ \tilde v_y \end{bmatrix}
+\end{equation}
+
+The subscripts on the $\tilde R$ and $\tilde z$ terms are meant to associate
+corresponding matrices and states ($p$, $x$, and $y$). Equation (2.2)
+represents the \textit{a priori} information at time $t_j$.
+
+\emph{Remarks:} (1)\quad The term $\tilde R_{xp}$ will generally be nonzero
+when it is the result of a mapping (cf.\ Eq.\ (VI.2.29)).
+
+(2)\quad The block of zeros in (2.2) is preserved by the SRIF algorithm,
+(VI.2.28) and (VI.2.29).
+
+A data processing algorithm for the partitioned system can be obtained by
+substituting the \textit{a priori} information array (2.1) and the new data
+\begin{equation}
+  z = A_p p_j + A_x x_j + A_y y + v
+\end{equation}
+into the previous SRIF algorithm, Eq.\ (VI.2.28). The presence, however, of
+the block of zeros in the \textit{a priori} array and in the updated square
+root information matrix, which is by construction an upper triangular matrix,
+suggests the possibility of arranging the equations so that this block of
+zeros never appears.\footnote{Eliminating this block of superfluous storage
+reduces computer costs.} The desired result is derived in the following
+steps:
+
+(a)\quad Rearrange the matrix rows of (2.1) and (2.3) to form
+\begin{equation}
+  \begin{bmatrix}
+    \tilde R_p & \tilde R_{px} & \tilde R_{py} & \tilde z_p\\
+    \tilde R_{xp} & \tilde R_x & \tilde R_{xy} & \tilde z_x\\
+    A_p & A_x & A_y & z\\
+    0 & 0 & \tilde R_y & \tilde z_y
+  \end{bmatrix}
+\end{equation}
+This step corresponds to permuting equations and obviously has no effect on
+the estimate, covariance, or the least squares performance functional
+(VI.2.25).
+
+(b)\quad Apply a sequence of elementary Householder transformations (cf.\
+Chapter IV) to partially triangularize (2.4), nulling the terms below the
+diagonal of the first $N_p + N_x$ columns. If $\hat T$ represents the product
+of the elementary transformations, then one may write
+\begin{equation}
+  \hat T
+  \begin{bmatrix}
+    \tilde R_p & \tilde R_{px} & \tilde R_{py} & \tilde z_p\\
+    \tilde R_{xp} & \tilde R_x & \tilde R_{xy} & \tilde z_x\\
+    A_p & A_x & A_y & z\\
+    0 & 0 & \tilde R_y & \tilde z_y
+  \end{bmatrix}
+  = \begin{bmatrix}
+    \hat R_p & \hat R_{px} & \hat R_{py} & \hat z_p\\
+    0 & \hat R_x & \hat R_{xy} & \hat z_x\\
+    0 & 0 & \hat A_y & \hat z\\
+    0 & 0 & \tilde R_y & \tilde z_y
+  \end{bmatrix}
+\end{equation}
+Note that the bottom matrix row of (2.5) is unchanged (because of Property
+IV.3 and the matrix triangularization theorem of Chapter IV) and that $\hat
+T$ is independent of the \textit{a priori} on $y$, because
+\[
+  \hat T = \begin{bmatrix}
+    \hat T_{px} & 0\\
+    0 & I_{N_y}
+  \end{bmatrix}
+\]
+and $\hat T_{px}$ is independent of $y$. As a result of these observations
+(2.5) can be modified to read
+\begin{equation}
+  \hat T_{px}
+  \begin{bmatrix}
+    \tilde R_p & \tilde R_{px} & \tilde R_{py} & \tilde z_p\\
+    \tilde R_{xp} & \tilde R_x & \tilde R_{xy} & \tilde z_x\\
+    A_p & A_x & A_y & z
+  \end{bmatrix}
+  = \begin{bmatrix}
+    \hat R_p & \hat R_{px} & \hat R_{py} & \hat z_p\\
+    0 & \hat R_x & \hat R_{xy} & \hat z_x\\
+    0 & 0 & \hat A_y & \hat z
+  \end{bmatrix}
+\end{equation}
+
+(c)\quad Apply an orthogonal transformation to combine the $y$ \textit{a
+priori} with the modified $y$ observation $\hat A_y y = \hat z - \hat v_y$:
+\begin{equation}
+  \hat T_y
+  \begin{bmatrix}
+    \tilde R_y & \tilde z_y\\
+    \hat A_y & \hat z
+  \end{bmatrix}
+  = \begin{bmatrix}
+    \hat R_y & \hat z_y\\
+    0 & e
+  \end{bmatrix}
+\end{equation}
+Equations (2.6) and (2.7) are equivalent to the original partitioned version
+of (VI.2.28); the present algorithm, however, omits the block of $(N_p +
+N_x)\times N_y$ zeros present in the original problem. As will be explained
+in the next section, $\hat R_y$ will always be an upper triangular matrix;
+and because of this the triangular algorithm described in Table VB.7 can be
+applied (cf.\ Appendix VII.B).
+
+Let us turn our attention to the right side of Eqs.\ (2.6) and (2.7), and
+write the corresponding data equations for the $x$ and $y$ variables:
+\begin{equation}
+  \hat R_x x_j + \hat R_{xy}y = \hat z_x - \hat v_x,
+  \qquad
+  \hat R_y y = \hat z_y - \hat v_y
+\end{equation}
+Recalling that the estimate $\hat x_j$ and $\hat y$ satisfy (2.8) with the $v$
+terms set to zero (cf.\ Chapter V), we have
+\begin{equation}
+  \hat y = \hat R_y^{-1}\hat z_y
+\end{equation}
+\begin{equation}
+  \hat x_j = \hat R_x^{-1}\hat z_x - \hat R_x^{-1}\hat R_{xy}\hat y
+\end{equation}
+If one defines
+\begin{equation}
+  \hat x_j^c = \hat R_x^{-1}\hat z_x,
+  \qquad
+  \hat S = -\hat R_x^{-1}\hat R_{xy}
+\end{equation}
+then (2.10) can be rewritten as
+\begin{equation}
+  \hat x_j = \hat x_j^c + \hat S\hat y
+\end{equation}
+The significance of representation (2.12) is that $\hat x^c$, called the
+\textit{computed estimate}, is the estimate that would result if $y$ had been
+omitted from the problem; and $\hat S$ is called the \textit{sensitivity
+matrix} because
+\begin{equation}
+  \hat S = \partial(x - \hat x^c)/\partial y
+    = \partial(x - \hat x)/\partial(y - \hat y)
+\end{equation}
+If the diagonal elements of the $y$ covariance matrix are
+$\sigma_y^2(1),\ldots,\sigma_y^2(N_y)$ then the matrix
+\begin{equation}
+  \hat P = \hat S\operatorname{Diag}(\sigma_y(1),\ldots,\sigma_y(N_y))
+    = [\hat P_1,\ldots,\hat P_{N_y}]
+\end{equation}
+is called the \textit{perturbation matrix}. One can interpret the $j$th column
+of $\hat P$ as a ``$1\sigma$'' perturbation due to parameter $y_j$. There are
+two perturbation matrices one might speak about, depending on whether the $y$
+covariance used corresponds to the \textit{a priori} before any data were
+included or corresponds to the current filter covariance. The first case is
+most frequently used and is motivated by observing that Eq.\ (2.8) can be
+written as
+\begin{equation}
+  x = \hat x^c + \sum_{j=1}^{N_y}\hat S_j y_j - \hat R_x^{-1}\hat v_x
+\end{equation}
+where
+\[
+  \hat S = [\hat S_1,\ldots,\hat S_{N_y}]
+\]
+Since the \textit{a priori} $\tilde\sigma_y(j)$ bounds $y_j$, in a
+probabilistic sense, it follows that $\hat P_j = \hat S_j\sigma_y(j)$ bounds
+$\hat S_j y_j$. In an analogous manner one can write (cf.\ Eqs.\ (2.8) and
+(2.10))
+\begin{equation}
+  x - \hat x = \sum_{j=1}^{N_y}\hat S_j(y_j - \hat y_j)
+    - \hat R_x^{-1}\hat v_x
+\end{equation}
+and infer that $\hat S_j\tilde\sigma_y(j)$ bounds the error term
+$\hat S_j(y_j - \hat y_j)$. The perturbations $\hat P_j$ are only of
+qualitative significance when the $y$ covariance is not diagonal, because
+when correlations exist between $y_j$ and $y_k$ it is incorrect to view
+$\hat P_j$ and $\hat P_k$ independently.
+
+\emph{Remarks:} (1)\quad Note that $\hat x^c$ and $\hat S$ are independent of
+$\hat R_y$, so that these terms may be computed prior to deciding what the
+appropriate $y$ \textit{a priori} should be. This information is often used to
+decide which $y$ parameters should be included in a given filter model.
+
+(2)\quad The matrix $\hat P^c$
+\begin{equation}
+  \hat P^c = \hat R_x^{-1}\hat R_x^{-\mathrm T}
+\end{equation}
+is called the \textit{computed covariance} and represents the covariance that
+would result if no $y$ parameters were included in the problem.
+
+(3)\quad The matrix $\hat P_{\mathrm{CON}}$
+\begin{equation}
+  \hat P_{\mathrm{CON}} = \hat P^c
+    + \hat S\tilde P_y(0)\hat S^{\mathrm T}
+\end{equation}
+is a \textit{consider covariance}, and
+\begin{equation}
+  \hat P_{\mathrm{CON}}
+    = E\left[(x - \hat x^c)(x - \hat x^c)^{\mathrm T}\right]
+\end{equation}
+where $\hat P_{\mathrm{CON}}$ is the error covariance that corresponds to the
+filter estimate $\hat x^c$ that was made without estimating the $y$
+parameters. In Chapter VIII we discuss computation of estimates that include
+some of the $y$ parameters but which ignore the rest. We will also present
+error covariances to describe the effects of the unestimated parameters. Those
+results will generalize (2.11), (2.17), and (2.18).
+
+(4)\quad $\hat x^c$ and $\hat S$ are dependent on the $p$ variables. However,
+our decision to arrange the state vectors with the $p$ variables first
+resulted in representation (2.11), which does not explicitly involve $p_j$.
+As a result of this, formulae (2.8)--(2.19) are valid whether or not
+exponentially correlated $p$ variables are present in the problem.
+
+(5)\quad The estimated vector $x$ could be enlarged to include some of the $y$
+parameters and the results (computed estimates, computed error covariances,
+sensitivities, and consider covariances) would still hold. Of course the key
+terms of Eq.\ (2.8), $(\hat R_x, \hat R_{xy}, \hat z_x, \hat R_y,$ and $\hat
+z_y)$ have to be redefined. This is readily accomplished by letting
+$y = \begin{bmatrix}y_1\\y_2\end{bmatrix}$ and expanding (2.8):
+\begin{equation*}
+  \begin{gathered}
+    \begin{bmatrix}
+      \hat R_x & \hat R_{xy_1}\\
+      0 & \hat R_{y_1}
+    \end{bmatrix}
+    \begin{bmatrix} x_j\\ y_1 \end{bmatrix}
+    + \begin{bmatrix} \hat R_{xy_2}\\ \hat R_{y_1y_2} \end{bmatrix}y_2
+    = \begin{bmatrix} \hat z_x\\ \hat z_{y_1} \end{bmatrix}
+    - \begin{bmatrix} \hat v_x\\ \hat v_{y_1} \end{bmatrix}\\
+    \hat R_{y_2}y_2 = \hat z_{y_2} - \hat v_{y_2}
+  \end{gathered}
+  \tag{2.8a}
+\end{equation*}
+When (2.8a) and (2.8) are compared, the appropriate identification is clear.
+
+(6)\quad We mention in passing that one could compute estimates of successively
+larger dimension in a recursive fashion (cf.\ the triangular matrix inversion
+of Appendix IV.B).
+
+(7)\quad It is of course possible to extend the results of this section to
+include the colored noise $p$ variables, i.e., to calculate sensitivities and
+consider covariances for the $p$ variables. The extension is easily
+accomplished by replacing $x$ by the augmented vector $\begin{bmatrix}p\\x
+\end{bmatrix}$. This point is elaborated on in the remarks of Section VII.3.
+
+(8)\quad Expressions for the mapped (predicted) values $\tilde x^c$ and
+$\tilde S$ are much more complicated than (2.11) unless $\tilde R_{xp} = 0$;
+see, for example, Eqs.\ (3.9) and (3.11), which involve inversion of a larger
+matrix. In problems where mapped computed estimates or sensitivity matrices
+are of interest, one should first prepare the information array (2.1) by
+applying an orthogonal transformation to eliminate $\tilde R_{xp}$.
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section[SRIF Mapping Mechanization Including the Effects of Correlated Process Noise]{SRIF Mapping Mechanization Including the Effects of\\ Correlated Process Noise}
+\markright{VII.3 SRIF Mapping with Correlated Process Noise}
+\endgroup
+
+One could arrive at the propagation algorithm to be presented in this
+section by substituting partitioned $\Phi$ and $G$ matrices (cf.\ Eq.\ (1.1))
+into the SRIF mapping algorithm, Eq.\ (VI.2.29), and rearranging the result.
+We choose not to proceed in this fashion because it is our opinion that an
+independent derivation of this important result will reinforce the basic
+ideas involved. Furthermore, the present derivation gives rise to a new
+algorithm,\footnote{The reader may find it instructive to carry through the
+derivation of the propagation algorithm using the general result Eq.\
+(VI.2.29) and compare this with (3.5).} one which can be applied to problems
+with a singular $M$ matrix; where some of the $m_i$ are zero, corresponding
+to white noise, is of particular importance.
+
+Suppose that at time $t_j$ we have an information array for $p_j$, $x_j$, and
+$y$, and we write it in data equation form\footnote{$\hat R_{xp}$ is in most
+cases zero, because $\hat R$ generally comes about as the result of processing
+data, and is therefore triangular. When, however, process noise is involved,
+one might have time updates at points where there is no data, and in such
+cases the next time update would be initiated with a nontriangular
+information array.}
+\begin{equation}
+  \begin{bmatrix}
+    \hat R_p & \hat R_{px} & \hat R_{py}\\
+    \hat R_{xp} & \hat R_x & \hat R_{xy}\\
+    0 & 0 & \hat R_y
+  \end{bmatrix}
+  \begin{bmatrix} p\\ x\\ y \end{bmatrix}_j
+  = \begin{bmatrix} \hat z_p\\ \hat z_x\\ \hat z_y \end{bmatrix}
+  - \begin{bmatrix} \hat v_p\\ \hat v_x\\ \hat v_y \end{bmatrix}
+\end{equation}
+where the $v$ vector has zero mean and unity covariance. Our intent is to
+substitute the mapping equation (1.1) into this equation and arrive at an
+equation of the same form for $p_{j+1}$, $x_{j+1}$, and $y$. From (1.1) we
+have
+\[
+  x_{j+1} = V_x x_j + V_p p_j + V_y y
+\]
+which may be substituted into (3.1) to eliminate $x_j$, i.e.,
+\begin{equation}
+  \begin{bmatrix}
+    \hat R_p - (\hat R_{px}V_x^{-1})V_p &
+    (\hat R_{px}V_x^{-1}) &
+    \hat R_{py} - (\hat R_{px}V_x^{-1})V_y\\
+    \hat R_{xp} - (\hat R_xV_x^{-1})V_p &
+    (\hat R_xV_x^{-1}) &
+    \hat R_{xy} - (\hat R_xV_x^{-1})V_y\\
+    0 & 0 & \hat R_y
+  \end{bmatrix}
+  \begin{bmatrix} p_j\\ x_{j+1}\\ y \end{bmatrix}
+  = \begin{bmatrix} \hat z_p\\ \hat z_x\\ \hat z_y \end{bmatrix}
+  - \begin{bmatrix} \hat v_p\\ \hat v_x\\ \hat v_y \end{bmatrix}
+\end{equation}
+If this equation involved $p_{j+1}$ instead of $p_j$, we would be done. In
+order to induce this state of affairs we focus on the mapping equation for
+$p$ and combine it with the \textit{a priori} data equation for $w_j$:
+\[
+  R_w w_j = z_w - v_w
+\]
+and thus
+\begin{equation}
+  R_w(p_{j+1} - Mp_j) = z_w - v_w
+\end{equation}
+The desired data equation is obtained by combining this equation with (3.2)
+and eliminating $p_j$. The elimination is carried out using an orthogonal
+transformation because it preserves the unit covariance characteristic of the
+error terms.
+\begin{equation*}
+  \tilde T_p
+  \begin{bmatrix}
+    -R_wM & R_w & 0 & 0\\
+    \hat R_p - \bar R_{px}V_p & 0 & \bar R_{px}
+      & \hat R_{py} - \bar R_{px}V_y\\
+    \hat R_{xp} - \bar R_xV_p & 0 & \bar R_x
+      & \hat R_{xy} - \bar R_xV_y
+  \end{bmatrix}
+  \begin{bmatrix} p_j\\ p_{j+1}\\ x_{j+1}\\ y \end{bmatrix}
+  = \tilde T_p \begin{bmatrix} z_w\\ \hat z_p\\ \hat z_x \end{bmatrix}
+    - \tilde T_p \begin{bmatrix} v_w\\ \hat v_p\\ \hat v_x \end{bmatrix}
+  \tag{3.4a}
+\end{equation*}
+where $\bar R_{px} = \hat R_{px}V_x^{-1}$ and $\bar R_x = \hat R_xV_x^{-1}$.
+The result is
+\begin{equation*}
+  \begin{bmatrix}
+    R_p^* & R_{pp}^* & R_{px}^* & R_{py}^*\\
+    0 & \tilde R_p & \tilde R_{px} & \tilde R_{py}\\
+    0 & \tilde R_{xp} & \tilde R_x & \tilde R_{xy}
+  \end{bmatrix}
+  \begin{bmatrix} p_j\\ p_{j+1}\\ x_{j+1}\\ y \end{bmatrix}
+  = \begin{bmatrix} z_p^*\\ \tilde z_p\\ \tilde z_x \end{bmatrix}
+    - \begin{bmatrix} v_p^*\\ \tilde v_p\\ \tilde v_x \end{bmatrix}
+  \tag*{(3.4b)\footnotemark}
+\end{equation*}
+\footnotetext{A superscript symbol is needed to distinguish the top
+row partitioned entries of Eqs.\ (3.4b) from $\tilde R_p$, $\tilde R_{px}$,
+and $\tilde R_{py}$; and since this top row plays such a key role in smoothing
+(cf.\ Chapter X), we use the superscript *.}
+\addtocounter{equation}{1}
+Because $y$ is a bias it is unaffected by mapping. Thus,
+\begin{equation}
+  \begin{bmatrix}\hat R_y & \hat z_y\end{bmatrix}_j
+  = \begin{bmatrix}\tilde R_y & \tilde z_y\end{bmatrix}_{j+1}
+\end{equation}
+i.e., the propagated $y$ information array at time $t_{j+1}$ is the same as it
+was at time $t_j$. Following our usual practice, we express the result in
+terms of the information array.\footnote{The reason for preferring the
+information array is that this form is more compact and readily translates to
+a computer algorithm, e.g., Appendix VII.B.}
+
+\medskip
+\noindent\textbf{Correlated Process Noise Mapping Algorithm}
+\begin{equation}
+  \begin{gathered}
+    \begin{array}{ccccc}
+      \overbrace{\phantom{-R_wM}}^{N_p} &
+      \overbrace{\phantom{R_w}}^{N_p} &
+      \overbrace{\phantom{0}}^{N_x} &
+      \overbrace{\phantom{0}}^{N_y} &
+      \overbrace{\phantom{z_w}}^{1}
+    \end{array}\\[-1.2ex]
+    \tilde T_p
+    \left[
+      \begin{array}{ccccc}
+        -R_wM & R_w & 0 & 0 & z_w\\
+        \hat R_p - \bar R_{px}V_p & 0 & \bar R_{px}
+          & \hat R_{py} - \bar R_{px}V_y & \hat z_p\\
+        \hat R_{xp} - \bar R_xV_p & 0 & \bar R_x
+          & \hat R_{xy} - \bar R_xV_y & \hat z_x
+      \end{array}
+    \right]
+    \begin{array}{c}
+      \rb{N_p}\\ \rb{N_p}\\ \rb{N_x}
+    \end{array}\\[1ex]
+    = \left[
+      \begin{array}{ccccc}
+        R_p^* & R_{pp}^* & R_{px}^* & R_{py}^* & z_p^*\\
+        0 & \tilde R_p & \tilde R_{px} & \tilde R_{py} & \tilde z_p\\
+        0 & \tilde R_{xp} & \tilde R_x & \tilde R_{xy} & \tilde z_x
+      \end{array}
+    \right]
+    \begin{array}{c}
+      \rb{N_p}\\ \rb{N_p}\\ \rb{N_x}
+    \end{array}
+  \end{gathered}
+\end{equation}
+An observation to be made about Eqs.\ (2.6) and (2.7), for data inclusion, and
+Eqs.\ (3.5) and (3.6), for propagation, is that the algorithms involve two
+matrices
+\begin{equation}
+  \begin{bmatrix}
+    R_p & R_{px} & R_{py} & z_p\\
+    R_{xp} & R_x & R_{xy} & z_x
+  \end{bmatrix}
+\end{equation}
+and
+\begin{equation}
+  \begin{bmatrix} R_y & z_y \end{bmatrix}
+\end{equation}
+To facilitate further discussion, the following notation is introduced:
+\[
+  S_p = \begin{bmatrix} R_p\\ R_{xp} \end{bmatrix},\quad
+  S_x = \begin{bmatrix} R_{px}\\ R_x \end{bmatrix},\quad
+  S_y = \begin{bmatrix} R_{py}\\ R_{xy} \end{bmatrix},\quad
+  S_z = \begin{bmatrix} z_p\\ z_x \end{bmatrix}
+\]
+and
+\[
+  S = \begin{bmatrix} S_p & S_x & S_y & S_z \end{bmatrix}
+\]
+Note that $[R_y\ z_y]$ is the $y$ information array and that $[S_p\ S_x\ S_z]$
+is the information array associated with estimating $p$ and $x$ if the $y$
+terms were not present; $S_y$ is a kind of correlation matrix that relates the
+$y$ estimates with $p$ and $x$. Estimates and covariances of the $p$, $x$, and
+$y$ variables are obtainable from $S$ and $[R_y\ z_y]$, when desired, using the
+following equations:
+\begin{equation}
+  \begin{bmatrix} p^c\\ x^c \end{bmatrix}
+    = [S_p\ S_x]^{-1}S_z
+    \qquad
+    \begin{array}{c}
+      \text{(computed estimate,}\\
+      \text{independent of $y$)}
+    \end{array}
+\end{equation}
+\begin{equation}
+  y_{\mathrm{est}} = R_y^{-1}z_y
+\end{equation}
+\begin{equation}
+  \operatorname{Sen} = -[S_p\ S_x]^{-1}S_y
+    \qquad\text{(sensitivity)}
+\end{equation}
+\begin{equation}
+  \begin{bmatrix} p\\ x \end{bmatrix}_{\mathrm{est}}
+    = \begin{bmatrix} p^c\\ x^c \end{bmatrix}
+      + \operatorname{Sen}y_{\mathrm{est}}
+    \qquad\text{(filter estimate)}
+\end{equation}
+\begin{equation}
+  P^c = \begin{bmatrix}
+      P_p^c & P_{px}^c\\
+      P_{xp}^c & P_x^c
+    \end{bmatrix}
+    = [S_p\ S_x]^{-1}[S_p\ S_x]^{-\mathrm T}
+    \qquad
+    \begin{array}{c}
+      \text{($p$--$x$ computed covariance,}\\
+      \text{independent of $y$)}
+    \end{array}
+\end{equation}
+\begin{equation}
+  P_y = R_y^{-1}R_y^{-\mathrm T}
+    \qquad\text{($y$ filter covariance)}
+\end{equation}
+\begin{equation}
+  P = \begin{bmatrix}
+      P_p & P_{px}\\
+      P_{xp} & P_x
+    \end{bmatrix}
+    = P^c + [\operatorname{Sen}R_y^{-1}]
+      [\operatorname{Sen}R_y^{-1}]^{\mathrm T}
+    \qquad
+    \begin{array}{c}
+      \text{($p$--$x$ filter covariance)}
+    \end{array}
+\end{equation}
+The ``est'' subscript on $p$, $x$, and $y$ is to draw attention to the fact
+that these estimates could be either filter estimates with a \^{}, or
+predicted estimates, with a \~{} , and correspond to using $S$ and $[R_y\ z_y]$
+with either a \^{} or a \~{} . (See Section VI.1 for a discussion of this
+notation.) Formulae (3.9)--(3.15) come about by partitioning the
+estimate--covariance relations of Section VII.2.
+
+\emph{Miscellaneous Remarks:} (1)\quad The nomenclature introduced for $x^c$ and
+$p^c$ is somewhat restrictive. In Chapter IX we generalize the term ``computed
+estimate'' to mean an estimate that includes some but not all of the $y$
+parameters.
+
+(2)\quad The * terms appearing in Eq.\ (3.6) are of no interest for filtering
+purposes. They are, however, indispensable for smoothing and are discussed at
+length in Chapter X.
+
+(3)\quad The results for $\hat x$ given in Eqs.\ (3.9) and (3.11)--(3.13)
+reduce to the results given earlier, i.e., Eqs.\ (2.11), (2.12), and (2.17).
+
+(4)\quad The $S$ propagation algorithm, Eq.\ (3.6), can be arranged so that no
+extra columns need be appended to the $S$ matrix. An elegant computer
+mechanization is described in Appendix VII.B. Application-oriented analysts
+are advised to peruse the FORTRAN listings given in this appendix; it points
+up the simplicity of the SRIF mechanization.
+
+(5)\quad Partitioning can be used to good effect for the estimate--covariance
+Kalman filter equations; refer to Tables V.B.1 and V.B.2 and Eqs.\ (VI.3.1)
+and (VI.3.2). The results are obtained by routine substitution into these
+formulae; see, for example, Jazwinski [1].
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section[U--D Mapping Mechanization to Account for Bias Parameters and Correlated Process Noise]{U--D Mapping Mechanization to Account for\\ Bias Parameters and Correlated Process Noise}
+\markright{VII.4 U--D Mapping for an Augmented System}
+\endgroup
+
+Many of the positive features of the SRIF carry over to the $U$--$D$
+covariance factorization because the SRIF $R$ matrix and the $U$--$D$ factors
+are related by $UD^{1/2} = R^{-1}I_\pm$, where $I_\pm$ is a diagonal matrix
+with entries of $\pm 1$. In this section we present $U$--$D$ results that are
+quite analogous to those for the SRIF. The $U$--$D$ formulae simplify somewhat
+if the state vector is rearranged and $x$ is placed before $p$, i.e., if
+(1.1) is rearranged as
+\begin{equation*}
+  \begin{bmatrix} x\\ p\\ y \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      V_x & V_p & V_y\\
+      0 & M & 0\\
+      0 & 0 & I
+    \end{bmatrix}
+    \begin{bmatrix} x\\ p\\ y \end{bmatrix}_j
+  + \begin{bmatrix} 0\\ w_j\\ 0 \end{bmatrix}
+  \tag{1.1a}
+\end{equation*}
+The main reason for this permutation of variables is that the transition
+matrix is now almost triangular, and this simplifies some of the $U$--$D$
+mapping computations.
+
+The $U$--$D$ factors are partitioned consistently with the state vector and
+the symbol \^{} is used to indicate the values at time $j$, prior to applying
+the mapping (1.1a); \~{} will be used to represent the values at time $j+1$,
+after the mapping
+\begin{equation}
+  \begin{bmatrix}
+    \hat U_x & \hat U_{xp} & \hat U_{xy}\\
+    0 & \hat U_p & \hat U_{py}\\
+    0 & 0 & \hat U_y
+  \end{bmatrix};\quad
+  \hat D = \operatorname{Diag}(\hat D_x,\hat D_p,\hat D_y)
+  \qquad
+  \text{(\textit{a priori} at time $j$)}
+\end{equation}
+To better see how the $U$--$D$ factors are mapped we decompose (1.1a) into two
+parts:
+\begin{equation}
+  \begin{bmatrix} \bar x\\ \bar p\\ \bar y \end{bmatrix}
+  = \begin{bmatrix}
+      V_x & V_p & V_y\\
+      0 & I & 0\\
+      0 & 0 & I
+    \end{bmatrix}
+    \begin{bmatrix} x\\ p\\ y \end{bmatrix}_j
+\end{equation}
+\begin{equation}
+  \begin{bmatrix} x\\ p\\ y \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      I & 0 & 0\\
+      0 & M & 0\\
+      0 & 0 & I
+    \end{bmatrix}
+    \begin{bmatrix} \bar x\\ \bar p\\ \bar y \end{bmatrix}
+  + \begin{bmatrix} 0\\ w_j\\ 0 \end{bmatrix}
+\end{equation}
+Equation (4.2) is a formal artifice (i.e., $\bar x = x_{j+1}$, $\bar p = p_j$,
+and $\bar y = y$) and the $U$--$D$ mapping corresponding to it corresponds to
+Eq.\ (3.2) that appeared in the SRIF development. Using $\bar{\phantom{x}}$
+values to indicate the $U$--$D$ factors corresponding to the intermediate
+mapping (4.2) we find by direct expansion that
+\begin{equation}
+  \begin{bmatrix}
+    \bar U_p & \bar U_{pp} & \bar U_y & \bar D_p & \bar D_y
+  \end{bmatrix}
+  = \begin{bmatrix}
+    \hat U_p & \hat U_{pp} & \hat U_y & \hat D_p & \hat D_y
+  \end{bmatrix}
+\end{equation}
+\begin{equation}
+  \bar U_{xp} = V_x\hat U_{xp} + V_p\hat U_p,
+  \qquad
+  \bar U_{xy} = V_x\hat U_{xy} + V_p\hat U_{py} + V_y\hat U_y
+\end{equation}
+\begin{equation}
+  \bar U_x\bar D_x\bar U_x^{\mathrm T}
+    = (V_x\hat U_x)\hat D_x(V_x\hat U_x)^{\mathrm T}
+\end{equation}
+where $\bar U_x$ and $\bar D_x$ are computed using the modified Gram--Schmidt
+orthogonalization of Appendix VI.A.
+
+Turning attention now to the second portion of mapping (4.3), the part
+involving the correlated process noise, we find by direct expansion of Eq.\
+(VI.3.2) that
+\begin{equation}
+  \tilde U_y = \bar U_y = \hat U_y,\qquad
+  \tilde D_y = \bar D_y = \hat D_y
+\end{equation}
+(i.e., $U_y$ and $D_y$, the bias related terms, are unaffected by the
+mapping)
+\begin{equation}
+  \tilde U_{py} = M\bar U_{py} = M\hat U_{py},
+  \qquad
+  \tilde U_{xy} = \bar U_{xy}
+    = V_x\hat U_x + V_p\hat U_{py} + V_y\hat U_y
+\end{equation}
+\begin{align}
+  &\begin{bmatrix} \tilde U_x & \tilde U_{xp}\\ 0 & \tilde U_p \end{bmatrix}
+  \begin{bmatrix} \tilde D_x & 0\\ 0 & \tilde D_p \end{bmatrix}
+  \begin{bmatrix} \tilde U_x^{\mathrm T} & 0\\
+    \tilde U_{xp}^{\mathrm T} & \tilde U_p^{\mathrm T} \end{bmatrix}
+  \notag\\
+  &\qquad
+  = \begin{bmatrix} \bar U_x & \bar U_{xp}\\ 0 & \bar U_p \end{bmatrix}
+  \begin{bmatrix} \bar D_x & 0\\ 0 & \bar D_p \end{bmatrix}
+  \begin{bmatrix} \bar U_x^{\mathrm T} & 0\\
+    \bar U_{xp}^{\mathrm T} & \bar U_p^{\mathrm T} \end{bmatrix}
+  + \begin{bmatrix} 0 & 0\\ 0 & Q \end{bmatrix}
+\end{align}
+where $Q = E(w_jw_j^{\mathrm T})$ is diagonal. The best method for computing
+the \~{} terms so that (4.9) is satisfied is at this time still unresolved, the
+reason being that there are two algorithms that appear worthy of
+recommendation.
+
+To formulate the algorithms we delete the partition subscripts and write $U$
+as an upper triangular square matrix of dimension $N_x + N_p$ ($= N_{xp}$) and
+$D$ a diagonal matrix with entries $D(1),\ldots,D(N_{xp})$.
+
+\medskip
+\noindent\textbf{Algorithm 1}\quad (One-at-a-Time Processing)\qquad For
+$k = 1,\ldots,N_p$ cycle through Eqs.\ (4.10)--(4.13):
+\begin{equation}
+  \tilde D(N_{xk}) = \bar D(N_{xk})M(k)^2 + Q(k)
+\end{equation}
+\begin{equation}
+  \tilde U(N_{xk},N_{xp}+j) = M(k)\bar U(N_{xk},N_{xp}+j),
+  \qquad j = 1,\ldots,N_y
+\end{equation}
+\begin{equation}
+  \left.
+  \begin{array}{l}
+    V(i) := \bar U(i,N_{xk})\\[0.5ex]
+    \tilde U(i,N_{xk})
+      = \bigl(\bar D(N_{xk})M(k)/\tilde D(N_{xk})\bigr)V(i)
+  \end{array}
+  \right\}\qquad i = 1,\ldots,N_{xk}-1
+\end{equation}
+where $N_{xk} = N_x + k$. Using the Agee--Turner algorithm (cf.\ Appendix
+III.C), compute the updated $U$--$D$ factors of
+\begin{equation}
+  \tilde U^{(k)}\tilde D^{(k)}(\tilde U^{(k)})^{\mathrm T}
+  := \tilde U^{(k)}\tilde D^{(k)}(\tilde U^{(k)})^{\mathrm T}
+    + c_kVV^{\mathrm T}
+\end{equation}
+where in this equation $\tilde U^{(k)}$ and $\tilde D^{(k)}$ involve only the
+upper left $N_{xk} - 1$ rows and columns of the $\tilde U$ and $\tilde D$
+matrices and
+\begin{equation}
+  c_k = Q(k)\bar D(N_{xk})/\tilde D(N_{xk})
+\end{equation}
+
+\medskip
+\noindent\textbf{Algorithm 2}\quad (Modified Gram--Schmidt)\quad Apply the
+modified Gram--Schmidt algorithm of Appendix VI.A to (4.15):
+\begin{equation}
+  \tilde U\tilde D\tilde U^{\mathrm T} = W\operatorname{Diag}(D,Q)W^{\mathrm T}
+\end{equation}
+where
+\[
+  W = \begin{gathered}
+    \begin{array}{ccc}
+      \overbrace{\phantom{\bar U_x}}^{N_x} &
+      \overbrace{\phantom{\bar U_{xp}}}^{N_p} &
+      \overbrace{\phantom{0}}^{N_p}
+    \end{array}\\[-1.2ex]
+    \left[
+      \begin{array}{ccc}
+        \bar U_x & \bar U_{xp} & 0\\
+        0 & M\bar U_p & I
+      \end{array}
+    \right]
+    \begin{array}{c}
+      \rb{N_x}\\ \rb{N_p}
+    \end{array}
+  \end{gathered}
+\]
+\emph{Remark:} As is often the case, the algorithm that appears most
+complicated (Algorithm 1 in this case) is in reality more economical in terms
+of computational efficiency and storage requirements. Unless $N_p$ is large,
+however, the savings involved with using the first method do not appear to be
+significant.
+
+One feature that is inherent to the use of triangular matrices is that
+\textit{variable model} analyses are easily executed, i.e., one can compute
+estimates, estimate error covariances, sensitivities, and consider covariances
+that are based on different parameter models. These topics have already been
+discussed in Section VII.2 with regard to the SRIF. Using the analytic
+representation for the triangular matrix inverse (cf.\ Appendix IV.B) it is
+easy to show that if
+\[
+  U = \begin{bmatrix} U_x & U_{xy}\\ 0 & U_y \end{bmatrix},
+  \qquad
+  D = \operatorname{Diag}(D_x,D_y)
+\]
+then
+\begin{equation}
+  \hat S = \partial(x - \hat x)/\partial y = U_xU_y^{-1}
+    \qquad\text{(cf.\ Eq.\ (2.13))}
+\end{equation}
+\begin{equation}
+  \hat P^c = U_xD_xU_x^{\mathrm T}
+    \qquad\text{(cf.\ Eq.\ (2.17))}
+\end{equation}
+Variable order estimates (cf.\ Eq.\ (2.12)) are computed a bit differently
+with the $U$--$D$ factorization method than with the SRIF method. The SRIF
+method first computes $\hat x^c$, the estimate based on a model without $y$
+parameters. Then $\hat x$, the optimal estimate based on the complete model, is
+obtained. The $U$--$D$ method works in reverse, and starting with optimal
+estimates $\hat x$ and $\hat y$ it computes $\hat x^c$ via (2.12). The point
+of these comments is that the $U$--$D$ filter algorithm shares the SRIF
+features that were described in Section VII.2.
+
+\section{Computational Considerations}
+
+Arithmetic operation count comparisons of the various time propagation
+algorithms are not included. Thornton and Bierman [2] provide operation counts
+for time updating the $U$--$D$ factors (discussed in Section VII.4), the
+triangular and nontriangular covariance square roots (corresponding to the
+Potter and Carlson measurement-updating algorithms), and the covariance matrix
+(using Eq.\ (VI.3.2)); the results are further elaborated upon in Thornton [3].
+Operation counts for SRIF time updating are implicit in the tables of Chapter
+V (see also Bierman (1973b) and (1974)). There are unfortunately, a variety of
+factors that influence computational costs, and detailed comparisons involving
+all of these are, in our opinion, too unwieldy to be of significant value
+here. Instead we highlight points that are of major importance:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em,itemsep=0pt,parsep=0pt]
+  \item All of the time propagation algorithms that we mentioned can take
+    advantage of sparseness of the transition matrix. Significant
+    computational savings are possible when the transition matrices are
+    triangular (or block triangular) and triangular factorization such as the
+    $U$--$D$ and SRIF are used. State vectors that contain colored noise and
+    bias parameters correspond to important special cases of block
+    triangularity.
+  \item Computational experience (restricted for the most part to orbit
+    determination) has demonstrated that factorization algorithms are stable
+    and accurate and, by comparison, the information matrix and covariance
+    algorithms are not accurate. Comparing numerical results, even in
+    apparently well-conditioned problems that have no obvious ill conditioning,
+    has exposed order of magnitude discrepancies. Accuracy degradation is not
+    always obvious, and including computational safeguards and numerical
+    comparisons adds to the cost of the nonfactorization algorithms.
+  \item Computer costs are sensitive to algorithm implementation and care
+    should be taken so that efficient mechanizations are used. Indiscreet
+    implementation can dramatically increase computational and/or storage
+    requirements; in some cases the impression left is that a given algorithm
+    is too expensive to warrant consideration. Early SRIF and Kalman filter
+    algorithm mechanizations involved excessive amounts of storage and
+    computation.
+  \item When estimates and covariances are computed infrequently and the number
+    of colored process noise terms is relatively small, the SRIF propagation
+    cost is competitive with the Kalman covariance propagation. The $U$--$D$
+    propagation is also competitive with the Kalman covariance propagation.
+    These comparisons depend on the form of the filter model; but they seem to
+    apply to a spectrum of cases, including those common to orbit
+    determination (cf.\ Thornton and Bierman [2] and Thornton [3]).
+  \item Time propagation of covariance square roots using Householder
+    orthogonal transformations is computationally more costly than the
+    $U$--$D$ algorithms of Section VII.4. Depending on the relative proportions
+    of bias and colored noise variables that are included, the cost
+    differential can be appreciable.
+  \item For real-time filter applications involving minicomputers with limited
+    computational precision the $U$--$D$ factorization is superior to the
+    Kalman filter mechanization because of its greater accuracy.
+  \item An alternative $U$--$D$ time propagation algorithm considered for some
+    applications consists of creating the covariance matrix by direct
+    multiplication, $(\Phi U)D(\Phi U)^{\mathrm T} + GQG^{\mathrm T}$, and
+    then constructing the $U$--$D$ factors via factorization (cf.\ Appendix
+    III.A). This method is analogous to applying the Cholesky factorization to
+    the normal matrix instead of using Householder orthogonal
+    triangularization, and thus we do not recommend it. Criticisms of this
+    scheme are that such methods are known to be a source of numerical error
+    (cf.\ Section V.5) and the squaring up process involves more computation
+    than does direct factor updating. Even where squaring up introduces
+    computational economy, the savings generally do not warrant the threat of
+    compromising numerical accuracy. We note further that in many ground-based
+    applications filter computation comprises only a fraction of the total
+    computational load; in such problems computational efficiency is not
+    impacted by using factorization algorithms.
+\end{enumerate}
+
+\begingroup
+\setcounter{equation}{0}
+\renewcommand{\theequation}{A.\arabic{equation}}
+\renewcommand{\appendixsection}[3]{%
+  \phantomsection
+  \subsection*{\MakeUppercase{Appendix} #2\quad #3}%
+  \addcontentsline{toc}{subsection}{\texorpdfstring{Appendix #2\quad #3}{Appendix #2 #3}}%
+  \markright{#1}}
+\appendixsection{Appendix VII.A\quad Exponentially Correlated Process Noise}{VII.A}{Exponentially Correlated Process Noise}
+
+A wide class of random processes can be described or approximated by
+first-order exponentially correlated process noise.\footnote{First-order
+exponentially correlated noise is often called \textit{colored noise}.} A
+formal mathematical description of such a process is
+\begin{equation}
+  dp/dt = -(1/\tau)p + \omega
+\end{equation}
+where $\tau$ is the time constant of the process and $\omega(t)$ is white,
+zero mean, process noise characterized by
+\begin{equation*}
+  E(\omega(t)) = 0,\qquad
+  E(\omega(t)\omega(\tau)) = q_{\mathrm{con}}\delta(t-\tau)
+  \tag*{(A.2)\footnotemark}
+\end{equation*}
+\footnotetext{$\delta(t)$ is the Dirac delta function.}
+\addtocounter{equation}{1}
+where $q_{\mathrm{con}}$ is the noise density of the continuous time system.
+Vector-valued colored-noise problems are comprised of concatenations of scalar
+processes.
+
+The variance corresponding to $p(t)$, $\sigma_p^2(t) = E(p^2(t))$, also
+satisfies a differential equation
+\begin{equation}
+  d\sigma_p^2(t)/dt = -(2/\tau)\sigma_p^2(t) + q_{\mathrm{con}}
+\end{equation}
+Assuming that the process (A.1) has been operating indefinitely it is
+reasonable to assume that the statistics are in steady state
+$\sigma_p(t) = \sigma_p$ (steady state), so that
+\begin{equation}
+  q_{\mathrm{con}} = (2/\tau)\sigma_p^2
+\end{equation}
+When differential equations are used for filtering of continuous time systems
+$q_{\mathrm{con}}$ is generally defined via (A.4).
+
+\emph{Remark:} The term $q_{\mathrm{con}}$ given by (A.4) is a function of the
+time constant $\tau$ and will be large when a small time constant (near white
+noise) is used.
+
+Since our applications involve $p$ at discrete times $t_j$ it is natural for us
+to convert Eq.\ (A.1) to a discrete form
+\begin{equation}
+  p(t) = e^{-(t-\alpha)/\tau}p(\alpha)
+    + \int_\alpha^t e^{-(t-\xi)/\tau}\omega(\xi)\,d\xi
+\end{equation}
+It is easy to convert this result to recursive form, i.e.,
+\begin{equation}
+  p_{j+1} = m_jp_j + w_j
+\end{equation}
+where
+\begin{equation}
+  p_j = p(t_j)
+\end{equation}
+\begin{equation}
+  m_j = \exp\bigl(-(t_{j+1}-t_j)/\tau\bigr)
+\end{equation}
+\begin{equation}
+  w_j = \int_{t_j}^{t_{j+1}}
+    \exp\bigl(-(t_{j+1}-\xi)/\tau\bigr)\omega(\xi)\,d\xi
+\end{equation}
+Equation (A.6) is the recursion used in most discrete applications.
+
+\emph{Remarks:} (1)\quad $0 < m_j < 1$; the extremes occur for $\tau = 0$ and
+$\infty$, respectively.
+
+(2)\quad From (A.6) it follows that
+\begin{equation}
+  E(p_{j+1}p_j) = m_jE(p_j^2)
+\end{equation}
+
+(3)\quad From (A.9) and (A.2) it follows that
+\begin{equation}
+  E(w_j^2) = q_{\mathrm{dis}}
+    = 0.5\tau(1-m_j^2)q_{\mathrm{con}}
+\end{equation}
+which shows how the discrete time noise variance $q_{\mathrm{dis}}$ is related
+to the continuous time noise variance $q_{\mathrm{con}}$.
+
+(4)\quad The name ``exponentially correlated process noise'' is due to Eqs.\
+(A.8) and (A.10).
+
+(5)\quad The case $m_j = 0$ corresponds to $\tau = 0$. In this case the
+$p_j$'s form a white noise sequence.
+
+In the continuous time case (A.4) is used to ascertain $q_{\mathrm{con}}$ and
+in the discrete time case we write
+\begin{equation}
+  \sigma_p^2(j+1) = m_j^2\sigma_p^2(j) + q_{\mathrm{dis}}
+\end{equation}
+so that $q_{\mathrm{dis}}$ is obtained from the steady-state solution to
+(A.12)
+\begin{equation}
+  q_{\mathrm{dis}}^2 = (1-m^2)\sigma_p^2
+\end{equation}
+\emph{Remark:} One could use Eqs.\ (A.6), (A.12), and (A.13) to describe a
+discrete system that is piecewise constant. This is in fact the model used for
+navigation analyses at JPL.
+
+More complicated correlated noise processes can be included within the
+framework of Eq.\ (A.6) if it is interpreted as a vector equation with the
+scalar $m$ replaced by a matrix $M$. As an example, consider the second-order
+process
+\[
+  \ddot p + \lambda^2p = \omega(t)
+\]
+This process can be transformed to a discrete form with $p_1(j) = p(t_j)$ and
+$p_2(j) = \dot p(t_j)$; and the recursion takes the form
+\[
+  \begin{bmatrix} p_1\\ p_2 \end{bmatrix}_{j+1}
+  = M\begin{bmatrix} p_1\\ p_2 \end{bmatrix}_j
+  + \begin{bmatrix} w_1\\ w_2 \end{bmatrix}_j
+\]
+where $\Delta_j = t_{j+1} - t_j$ and
+\[
+  M = \begin{bmatrix}
+    \cos(\lambda\Delta_j) & (1/\lambda)\sin(\lambda\Delta_j)\\
+    -\lambda\sin(\lambda\Delta_j) & \cos(\lambda\Delta_j)
+  \end{bmatrix}
+\]
+\[
+  \begin{bmatrix} w_1\\ w_2 \end{bmatrix}_j
+  = (1/\lambda)\int_{t_j}^{t_{j+1}}
+    \begin{bmatrix}
+      (1/\lambda)\sin\lambda(t-\tau)\\
+      \cos\lambda(t-\tau)
+    \end{bmatrix}\omega(\tau)\,d\tau
+\]
+\endgroup
+
+\begingroup
+\setcounter{equation}{0}
+\renewcommand{\theequation}{B.\arabic{equation}}
+\renewcommand{\appendixsection}[3]{%
+  \phantomsection
+  \subsection*{\MakeUppercase{Appendix} #2\quad #3}%
+  \addcontentsline{toc}{subsection}{\texorpdfstring{Appendix #2\quad #3}{Appendix #2 #3}}%
+  \markright{#1}}
+\appendixsection{Appendix VII.B\quad A FORTRAN Mechanization of the Epoch State SRIF}{VII.B}{A FORTRAN Mechanization of the Epoch State SRIF}
+
+The SRIF algorithm that was described in this chapter is embodied in Eqs.\
+(2.6) and (2.7) for data inclusion and (3.6) for propagation. FORTRAN
+mechanizations of these equations are presented here to demonstrate that
+computer mechanization of the SRIF is not complicated and does not require
+excessive amounts of storage. Equation (1.1) is the model our mechanization is
+based on, but instead of $x(t_j)$ given by
+\begin{equation}
+  x(t_{j+1}) = V_x(t_{j+1},t_j)x(t_j)
+    + V_p(t_{j+1},t_j)p_j + V_y(t_{j+1},t_j)y
+\end{equation}
+we use $x_j$, where
+\begin{equation}
+  x(t_j) = V_x(t_j,t_0)x_j + V_y(t_j,t_0)y
+\end{equation}
+and $x_j$ is a pseudoinitial condition, one that compensates for the presence
+of the colored noise. A recursion for $x_j$ is obtainable from (B.1), i.e.,
+\begin{equation}
+  x_{j+1} = x_j + V_p(j+1)p_j
+\end{equation}
+where $V_p(j+1) = V_x^{-1}(t_{j+1},0)V_p(t_{j+1},t_j)$. Note that there is no
+$y$ term present because
+\[
+  V_y(t_{j+1},0) = V_x(t_{j+1},t_j)V_y(t_j,0) + V_y(t_{j+1},t_j)
+\]
+Equation (B.3) is used in our filter mechanization. By using $x_j$ instead of
+$x(t_j)$, the transition matrix (cf.\ Eq.\ (1.1)) takes on a particularly
+simple form, i.e., $V_y = 0$ and $V_x = I$.
+
+This choice of variables simplifies the filter propagation and also reduces
+computation in the smoother (to be discussed in Chapter X). In general, the
+penalty for using these transformed variables is that the measurement
+equations become more complicated. It happens that analysts working with
+classical orbit determination and space navigation problems often use
+essentially these variables in their formulations (i.e., they solve for the
+initial condition of the problem), and, as a result, the measurements need not
+be transformed since they are already expressed in terms of these variables.
+Such is the case with the orbit determination programs in use at the Jet
+Propulsion Laboratory.
+
+Attributes of our SRIF mechanization are
+\begin{enumerate}[label=\Alph*.,leftmargin=2.2em,itemsep=0pt,parsep=0pt]
+  \item Mapping of process noise one component at a time:
+  \begin{enumerate}[label=\arabic*.,leftmargin=1.8em,itemsep=0pt,parsep=0pt]
+    \item Reduces computer storage requirements.
+
+      Computer storage requirements are (essentially) independent of the
+      number of process noise terms included in the model.
+    \item Reduces computation.
+
+      One-component-at-a-time processing requires only a partial matrix
+      triangularization. Computational savings become more significant for
+      problems involving repeated propagations with no data present. Direct
+      coding of the Householder algorithm (see the FORTRAN listings that
+      follow) avoids storing the information array in a form that the general
+      purpose computer library subroutines can accept, and reshuffling of the
+      result for subsequent use. (Indeed, it is the author's experience that
+      the computer code required to shuffle the array before and after using
+      the general purpose JPL computer library routines utilizes nearly as many
+      FORTRAN instructions as does the inline programming of the entire
+      algorithm.) An additional benefit of inline code is that it is simpler
+      and more efficient than are library routines. The reason for this is
+      that computer library routines are designed for a variety of applications
+      and as such they contain options and numerical enhancements that are not
+      needed in our applications.
+    \item Auxiliary arrays for smoothing are generated.
+
+      The smoother mechanization (Chapter X) is most efficiently obtained from
+      the one-component-at-a-time processed filter arrays.
+  \end{enumerate}
+  \item Storage of the bias parameter information array using vector storage:
+
+    Many of the parameters occurring in space applications are constant. Our
+    computer implementation exploits this observation to reduce computations
+    and storage requirements. First, the block of zeros $R_{yp}$ and $R_{yx}$
+    is removed from the last row of Eq.\ (2.4), and this saves $N_y * (N_p +
+    N_x)$ elements. A further reduction in storage results from the observation
+    that the array $R_y$ is always upper triangular. Storing this array as a
+    vector, i.e.,
+    \[
+      R_y = \begin{bmatrix}
+        R_y(1) & R_y(2) & R_y(4) & \\
+               & R_y(3) & R_y(5) & \text{etc.}\\
+               &        & R_y(6) &
+      \end{bmatrix}
+    \]
+    leads to a saving of $N_y * (N_y - 1)/2$ storage locations. To capitalize on
+    this storage savings a Householder triangularization is included which
+    utilizes vector stored inputs.
+
+    Benefits resulting from the reduction in storage requirements are:
+    \begin{enumerate}[label=\arabic*.,leftmargin=1.8em,itemsep=0pt,parsep=0pt]
+      \item Cost is reduced (as a result of smaller computer core-time
+        products).
+      \item Our implementation allows for the inclusion of parameter vectors of
+        large dimension. For example, filter problems with more than 200
+        parameters are solved on JPL's UNIVAC 1108 computer.
+    \end{enumerate}
+  \item New mapping mechanization to accommodate white and near white
+    correlated noise:\footnote{That is, correlated noise having small
+    correlation times. In this case the augmented state transition matrix is
+    poorly conditioned and near singular.}
+
+    Our propagation algorithm, Eq.\ (3.6), is an improvement over the original
+    Dyer--McReynolds algorithm, Eq.\ (VI.2.29), because we require no special
+    treatment of white and near white noise. Additional advantages of our
+    computer mechanization are that the coding is simpler and computation is
+    reduced (although the savings are negligible unless the filter has large
+    dimension).
+
+    The state vector for the pseudoepoch state model (B.3) is taken to be
+    \[
+      \begin{bmatrix} p_j\\ x_j\\ y \end{bmatrix}
+      \begin{array}{l}\rb{N_p}\\[0.5ex]\rb{N_x}\\[0.5ex]\rb{N_y}\end{array}
+    \]
+    and the notation of Section VI.3 is used, i.e., the SRIF array is stored in
+    the two matrices $S$ and $R_y$, where
+    \[
+      S(Npx,Ntot) \equiv
+      \begin{bmatrix}
+        \overbrace{S_p}^{N_p} & \overbrace{S_x}^{N_x} &
+        \overbrace{S_y}^{N_y} & \overbrace{S_z}^{1}
+      \end{bmatrix}
+    \]
+    and the last $N_y$ entries of $R_y$ contain the vector $z_y$. We write
+    $N_{px} = N_p + N_x$, $N_{\mathrm{tot}} = N_{px} + N_y + 1$, and
+    $NR_y = N_y(N_y + 3)/2$ (the dimension of the augmented $R_y$ matrix).
+
+    Our recursive algorithms for measurement updating and propagation in time
+    are arranged so that new values replace old ones. Our reasons for reusing
+    variables is that this technique avoids the often excessive use of
+    unessential auxiliary storage, and it turns out that the computer code is
+    more compact and efficient.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{SRIF Measurement Processing (FORTRAN Code)}
+\smallskip
+
+Assume that the matrix $[A\ z]$ corresponding to the $m$ component measurement
+\[
+  z = A\begin{bmatrix} p\\ x\\ y \end{bmatrix} + v
+\]
+is stored in the lower portion of $S$, i.e.,
+\[
+  \left.
+  \begin{array}{l}
+    S(N_{px}+I,J) = A(I,J),\qquad J = 1,\ldots,N_{px}+N_y\\
+    S(N_{px}+I,N_{\mathrm{tot}}) = z(I)
+  \end{array}
+  \right\}\quad I = 1,\ldots,m
+\]
+Computer code corresponding to
+\begin{equation}
+  \begin{gathered}
+    \begin{tikzpicture}[scale=0.8]
+      \draw[thick] (0,1) -- (4,1) -- (4,0) -- (1,0) -- cycle;
+      \draw[thick,dashed] (1,0) -- (1,1);
+      \draw[decorate,decoration={brace,amplitude=5pt,mirror}]
+        (0,1.12) -- (1,1.12) node[midway,above=3pt] {$N_{px}$};
+      \draw[decorate,decoration={brace,amplitude=5pt,mirror}]
+        (1,1.12) -- (4,1.12) node[midway,above=3pt] {$N_y+1$};
+      \draw[decorate,decoration={brace,amplitude=5pt}]
+        (4.1,0) -- (4.1,1) node[midway,right=4pt] {$N_{px}+m$};
+      \draw[->] (-0.8,0.5) -- (0.5,0.5);
+      \node[left] at (-0.8,0.5) {$TS$};
+    \end{tikzpicture}
+  \end{gathered}
+\end{equation}
+where $T$ is orthogonal now follows:
+
+\emph{Remark:} For notational convenience we omit subscripts and write, for
+example, $Npx$ and $Ny$ instead of $N_{px}$ and $N_y$.
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}l@{\quad}r@{\quad}X@{}}
+  \textbf{Input} & $Npx$ & Number of stochastic and dynamic variables\\
+  & $Ny$ & Number of bias parameters\\
+  & $m$ & Number of measurements being processed\\
+  & $S(L,Ntot)$ & \textit{A priori} information array, $L = Npx + m$,
+    \newline $Ntot = Npx + Ny + 1$
+    \newline Lower part of $S$ contains measurements\\[1ex]
+  \textbf{Output} & & \\
+  & $S(L,Ntot)$ & \textit{A posteriori} information array, lower part of $S$
+    contains measurement data to be combined with $y$ \textit{a priori}
+\end{tabularx}
+
+\begin{fortran}
+   DO 4 J = 1, Npx
+   \(\sigma\) = Z                                @ Z = zero
+   DO 1 I = J, L
+   v(I) = S(I, J)                            @ v(Npx) is a work vector
+   S(I, J) = Z
+1  \(\sigma\) = \(\sigma\) + v(I) ** 2
+   IF (\(\sigma\) \(\le\) Z) GO TO 4
+\end{fortran}
+
+\emph{Comment:}\quad If $\sigma = Z$, column $J$ is zero and this step of the
+reduction is omitted.
+
+\begin{fortran}
+   \(\sigma\) = SQRT(\(\sigma\))
+   IF (v(J) \(>\) Z) \(\sigma\) = \(-\sigma\)
+   S(J, J) = \(\sigma\)
+   v(J) = v(J) - \(\sigma\)
+   \(\sigma\) = ONE/(\(\sigma\) * v(J))               @ ONE = 1.
+   DO 3 K = J + 1, Ntot
+   \(\alpha\) = Z
+   DO 2 I = J, L
+2  \(\alpha\) = \(\alpha\) + S(I, K) * v(I)
+   \(\alpha\) = \(\alpha\) * \(\sigma\)
+   DO 3 I = J, L
+3  S(I, K) = S(I, K) + \(\alpha\) * v(I)
+4  CONTINUE
+\end{fortran}
+
+The bottom $m$ rows of $S$, starting at column $N_{px} + 1$, are combined with
+$R_y$ (stored as a vector)
+\begin{equation}
+  \begin{gathered}
+    \begin{tikzpicture}[scale=0.85]
+      % outer brackets
+      \draw[line width=1.3pt] (-0.1,0) -- (-0.1,2) -- (0.1,2);
+      \draw[line width=1.3pt] (-0.1,0) -- (0.1,0);
+      \draw[line width=1.3pt] (1.8,0) -- (1.8,2) -- (1.6,2);
+      \draw[line width=1.3pt] (1.8,0) -- (1.6,0);
+      % upper triangular R_y
+      \draw[thick] (0,1.95) -- (1.55,1.95) -- (1.55,1.0)
+        -- (0.65,1.0) -- cycle;
+      \node at (1.05,1.45) {$R_y$};
+      % lower S_lp rectangle
+      \draw[thick] (0.1,0.1) rectangle (1.5,0.75);
+      \node at (0.8,0.42) {$S_{\mathrm{lp}}$};
+      % brace N_y + 1 above
+      \draw[decorate,decoration={brace,amplitude=4pt}]
+        (0,2.15) -- (1.55,2.15) node[midway,above=3pt] {$N_y+1$};
+      % row braces
+      \draw[decorate,decoration={brace,amplitude=4pt,mirror}]
+        (1.90,1.0) -- (1.90,1.95) node[midway,right=4pt] {$N_y$};
+      \draw[decorate,decoration={brace,amplitude=4pt,mirror}]
+        (1.90,0.1) -- (1.90,0.75) node[midway,right=4pt] {$m$};
+      \node[left] at (-0.2,1.1) {$T$};
+      % arrow
+      \draw[->,thick] (2.25,1.05) -- (2.85,1.05);
+      % second stage
+      \begin{scope}[xshift=3.0cm]
+        \draw[line width=1.3pt] (-0.1,0) -- (-0.1,2) -- (0.1,2);
+        \draw[line width=1.3pt] (-0.1,0) -- (0.1,0);
+        \draw[line width=1.3pt] (1.8,0) -- (1.8,2) -- (1.6,2);
+        \draw[line width=1.3pt] (1.8,0) -- (1.6,0);
+        \draw[thick] (0,1.95) -- (1.55,1.95) -- (1.55,1.0)
+          -- (0.65,1.0) -- cycle;
+        \node at (1.05,1.45) {$R_y$};
+        \draw[thick] (0.1,0.1) rectangle (1.5,0.75);
+        \node at (0.8,0.42) {$\bar S_{\mathrm{lp}}$};
+      \end{scope}
+    \end{tikzpicture}
+  \end{gathered}
+\end{equation}
+where $T$ is orthogonal, $S_{\mathrm{lp}}$ is the lower right portion of $S$,
+and $\bar S_{\mathrm{lp}}$ is theoretically zero (except for the last column).
+Computer code corresponding to (B.5) follows.
+
+\emph{Remark:} The main difference between (B.4) and (B.5) is that
+implementation of (B.5) utilizes $Ry$ stored as a vector. We continue to omit
+time subscripts in our quasi-FORTRAN implementation.
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}l@{\quad}r@{\quad}X@{}}
+  \textbf{Input} & $Ny$ & Number of bias parameters\\
+  & $m$ & Number of measurements being processed\\
+  & $Ry(NRY)$ & Triangular, vector stored, SRIF \textit{a priori} $y$
+    information array, $NRY = Ny(Ny + 3)/2$\\
+  & $\bar S(m,Ny+1)$ & Comprised of the bottom $m$ rows and the last $Ny + 1$
+    columns of $S$; this is the $y$ portion of the observation\\[1ex]
+  \textbf{Output} & & \\
+  & $Ry(NRY)$ & Triangular, vector stored, SRIF \textit{a posteriori} $y$
+    information array
+\end{tabularx}
+
+\begin{fortran}
+   KK = 0
+   DO 40 J = 1, Ny
+   KK = KK + J                            @ KK = (K, K)
+   \(\sigma\) = Z                              @ Z = zero
+   DO 10 I = 1, m
+10 \(\sigma\) = \(\sigma\) + \(\bar S\)(I, J) ** 2   @ \(\bar S\)(I, J) = S(Npx + I, Npx + J)
+   IF (\(\sigma\) = Z) GO TO 40
+\end{fortran}
+
+\emph{Comment:}\quad If column $J$ of observation is zero, this step of the
+reduction is omitted.
+
+\begin{fortran}
+   \(\sigma\) = SQRT(\(\sigma\) + Ry(KK)) ** 2
+   IF (Ry(KK) \(>\) Z) \(\sigma\) = \(-\sigma\)
+   \(\alpha\) = Ry(KK) - \(\sigma\)
+   Ry(KK) = \(\sigma\)
+   \(\beta\) = ONE/(\(\sigma\) * \(\alpha\))                @ ONE = 1.
+   JJ = KK
+   L = J
+   DO 30 K = J + 1, Ny1                    @ Ny1 = Ny + 1
+   JJ + JJ + L
+   L = L + 1
+   \(\sigma\) = \(\alpha\) * Ry(JJ)
+   DO 20 I = 1, m
+20 \(\sigma\) = \(\sigma\) + \(\bar S\)(I, J) * \(\bar S\)(I, K)   @ \(\bar S\)(I, K) = S(Npx + I, Npx + J)
+   \(\sigma\) = \(\sigma\) * \(\beta\)
+   Ry(JJ) = Ry(JJ) + \(\sigma\) * \(\alpha\)
+   DO 30 I = 1, m
+30 \(\bar S\)(I, K) = \(\bar S\)(I, K) + \(\sigma\) * \(\bar S\)(I, J)
+40 CONTINUE
+\end{fortran}
+
+Observe that both segments of the computer code, corresponding to (B.4) and
+(B.5), are of interest. Equation (B.4) can be applied (with $Ny = 0$) to
+triangularize a system of $N_{px} + m$ equations in $N_{px}$ variables; (B.5)
+can be used (with $N_{px} = 0$) for recursive triangularization of
+overdetermined systems where the results are stored in vector form (to
+economize on storage).
+
+\medskip
+\noindent\textbf{SRIF Propagation from T to T + DT (FORTRAN Code)}
+\medskip
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}l@{\quad}r@{\quad}X@{}}
+  \textbf{Input} & $DT$ & Propagation interval\\
+  & $Np$ & Number of colored noise variables\\
+  & $Nx$ & Number of dynamic variables\\
+  & $Ny$ & Number of bias parameters\\
+  & $Nd$ & Number of dynamically related colored noise variables\\
+  & $\tau(Np)$ & Time constants corresponding to colored noise variables\\
+  & $Vp(Nx,Nd)$ & The first $Nd$ columns of the $VP$ matrix correspond to the
+    dynamic parameters (cf.\ Eq.\ VII.B.3); the last $Np - Nd$ columns are
+    omitted because they are in theory zero\\
+  & $Rw(Np)$ & Process noise standard deviation reciprocals\\
+  & $S(Npx + Np,Ntot)$ & The top $Npx$ rows of $S$ contain the SRIF array
+    corresponding to the $p$ and $x$ variables; the bottom $p$ rows are used
+    to store smoothing-related terms\\[1ex]
+  \textbf{Output} & $SIG(np)$ & Smoothing-related coefficients\\
+  & $S(N_{px} + N_p,Ntot)$ & Time-updated array with smoothing-related terms
+    stored in the bottom portion of $S$
+\end{tabularx}
+
+\emph{Comment:}\quad Parameters needed for the propagation step are $Npx = Np
++ Nx$, $Ntot = Npx + Ny + 1$, and $DM(J) = \mathrm{EXP}(-DT/\tau(J))$,
+$J = 1,\ldots,Np$. If $\tau(J) = Z$, $DM(J) = Z$, where $Z = \text{zero}$.
+
+\begin{fortran}
+   DO 106 J1 = 1, Np
+   IF (J1 \(>\) Nd) GO TO 102
+   DO 101 I = 1, Npx
+   DO 101 K = 1, Nx
+101 S(I, 1) = S(I, 1) - S(I, Np + K) * Vp(K, J1)
+\end{fortran}
+
+\emph{Remark:}\quad Step 101 corresponds to Eq.\ (VII.3.2) with $Vx = I$ and
+$Vy = 0$.
+
+\begin{fortran}
+102 \(\alpha\) = -Rw(J1) * DM(J1)
+   \(\sigma\) = \(\alpha\) ** 2
+   DO 103 I = 1, Npx
+   v(I) = S(I, 1)                         @ v(Npx) is a work vector
+103 \(\sigma\) = \(\sigma\) + v(I) ** 2
+   \(\sigma\) = SQRT(\(\sigma\))
+   \(\alpha\) = \(\alpha\) - \(\sigma\)
+   SIG(J1) = \(\sigma\)                        @SMOOTH
+   \(\sigma\) = ONE/(\(\sigma\) * \(\alpha\))               @ ONE = 1.
+   DO 105 J2 = 2, Ntot
+   \(\delta\) = z
+c  IF (J2 = Ntot) \(\delta\) = \(\alpha\) * Zw(J1)
+\end{fortran}
+
+\emph{Comment:}\quad Colored noise is generally zero mean; thus $Zw$, zero in
+most cases, is not explicitly included in the code.
+
+\begin{fortran}
+   DO 104 I = 1, Npx
+104 \(\delta\) = \(\delta\) + S(I, J2) * v(I)
+   \(\delta\) = \(\delta\) * \(\sigma\)
+   L = J2 - 1
+   IF (J2 \(>\) Np) L = J2
+   S(Npx + J1, L) = \(\delta\) * \(\alpha\)                @SMOOTH
+   DO 105 I = 1, Npx
+105 S(I, L) = S(I, J2) + \(\delta\) * v(I)
+c  S(Npx + J1, Ntot) = S(Npx + J1, Ntot) + \(\delta\) * Zw(J1)
+                                               @SMOOTH
+   \(\delta\) = \(\alpha\) * Rw(1) * \(\sigma\)
+   S(Npx + J1, Np) = Rw(J1) + \(\delta\) * \(\alpha\)      @SMOOTH
+   DO 106 I = 1, Npx
+106 S(I, Np) = \(\delta\) * v(I)
+\end{fortran}
+
+\emph{Remark:} Terms with \texttt{@SMOOTH} are used only for smoothing.
+
+Figure VII.1 describes how the two key blocks, data processing and time
+propagation, are used in a filter mechanization.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[>=stealth,
+      box/.style={draw,thick,minimum width=3.3cm,minimum height=1.05cm,
+        align=center,font=\small,fill=white},
+      hbox/.style={draw,thick,pattern=north east lines,pattern color=black!75,
+        minimum width=3.3cm,minimum height=1.05cm,align=center,font=\small},
+      dec/.style={draw,thick,diamond,aspect=1.9,inner sep=1pt,
+        align=center,font=\small,fill=white},
+      line/.style={->,thick}]
+    \node[box] (init) at (0,0) {INPUTS AND\\INITIALIZATION};
+    \node[hbox] (proc) at (0,-2.0) {DATA\\PROCESSOR};
+    \node[dec] (out) at (0,-3.75) {OUTPUT\\?};
+    \node[hbox] (prop) at (0,-5.5) {TIME\\PROPAGATION};
+    \node[dec] (exit) at (0,-7.25) {EXIT\\?};
+    \node[draw,thick,rounded corners=6pt,minimum width=1.35cm,
+      minimum height=0.7cm,font=\small,fill=white] (end) at (3.35,-7.25) {END};
+    % DATA input shape (left-pointing triangle)
+    \draw[thick,fill=white] (2.15,-2.0) -- (4.25,-1.5) -- (4.25,-2.5)
+      -- cycle;
+    \node[font=\small] at (3.55,-2.0) {DATA};
+    % OUTPUT document shape
+    \draw[thick,fill=white] (2.55,-3.38) -- (4.75,-3.38)
+      .. controls (4.55,-3.55) and (4.55,-3.88) .. (4.75,-4.05)
+      -- (2.55,-4.05)
+      .. controls (2.75,-3.88) and (2.75,-3.55) .. (2.55,-3.38) -- cycle;
+    \node[font=\small] at (3.65,-3.72) {OUTPUT};
+    % Arrows
+    \draw[line] (init) -- (proc);
+    \draw[line] (proc) -- (out);
+    \draw[line] (out) -- (prop);
+    \draw[line] (prop) -- (exit);
+    \draw[line] (2.15,-2.0) -- (proc.east);
+    \draw[line] (out.east) -- node[above,font=\small] {Yes} (2.70,-3.73);
+    \draw[line] (exit.east) -- node[above,font=\small] {Yes} (end.west);
+    \draw[line] (exit.west) -- (-3.1,-7.25) -- (-3.1,-1.0) -- (0,-1.0);
+    \node[above,font=\small] at (-2.2,-7.2) {No};
+  \end{tikzpicture}
+  \caption{Filter operation flow chart.}
+\end{figure}
+
+\endgroup
+
+\clearpage
+\markright{References}
+\begin{chapterrefs}
+  \item Jazwinski, A. H., ``Stochastic Processes and Filtering Theory.''
+        Academic Press, New York (1970).
+        \par\smallskip\noindent\hspace*{1.5em}This is a good reference.
+        Chapters 7 and 8 contain many useful formulae and comments. They
+        reflect the author's extensive filtering experience.
+  \item Thornton, C. L., and Bierman, G. J., Gram--Schmidt algorithms for
+        covariance propagation, \textit{Proc. 1975 IEEE Conf. on Decision and
+        Control, Houston, Texas}, 489--498.
+        \par\smallskip\noindent\hspace*{1.5em}Our $U$--$D$ time updating of
+        Section VII.4 is based on the developments of this paper.
+        Computational efficiency of the $U$--$D$ factorization (using modified
+        Gram--Schmidt updating), the Potter and Carlson square root
+        factorizations (using Householder orthogonal transformation updating),
+        and the Kalman covariance time update are compared. Arithmetic
+        operation counts are included and the effects of bias parameters and
+        colored noise variables are distinguished.
+  \item Thornton, C. L., ``Triangular Covariance Factorizations for Kalman
+        Filtering,'' Ph.D. dissertation, UCLA School of Engineering, Department
+        of Systems Science (1976).
+        \par\smallskip\noindent\hspace*{1.5em}This dissertation goes into
+        greater detail than [2] concerning computational efficiency. It
+        includes a computer-simulated orbit determination case study that
+        highlights the effects of numerical errors on the Kalman filter and
+        demonstrates the efficiency and accuracy of the $U$--$D$ filter.
+\end{chapterrefs}
+
+\end{document}

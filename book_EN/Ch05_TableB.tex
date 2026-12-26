@@ -1,0 +1,331 @@
+% Appendix V.B tables
+\begin{center}
+\begin{minipage}{\textwidth}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\textbf{Table B.1}\\[0.3ex]
+Kalman Data Processing$^a$\\[0.3ex]
+$P := P - Ka^{\mathrm T}P$\\[1ex]
+\begin{tabular}{@{}p{4.0cm}p{3.5cm}lll@{}}
+\toprule
+Computation & Remarks
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ additions\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ multiplications\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number\\ of\\ divisions\end{tabular}\\
+\midrule
+$v=Pa$ & $v$ Temporary work vector & $n^2$ & $n^2$ &\\
+$s=1/(a^{\mathrm T}v+r)$ & $s^{-1}$ Predicted measurement residual variance
+ & $n$ & $n$ & 1\\
+$K=vs$ & $K$ Kalman gain & & $n$ &\\
+$\epsilon=z-a^{\mathrm T}\hat x$ & $\epsilon$ Predicted residual;
+ $\hat x$ \textit{A priori} estimate & $n$ & $n$ &\\
+$\hat x:=\hat x+K\epsilon$ & The state update is the new \textit{a priori}
+ estimate & $n$ & $n$ &\\
+$P:=P-Kv^{\mathrm T}$ & Covariance update (symmetric matrix)
+ & $0.5n^2+0.5n$ & $0.5n^2+0.5n$ &\\
+\midrule
+ & Total number of operations to process $m$ observations
+ & $(1.5n^2+3.5n)m$ & $(1.5n^2+4.5n)m$ & $m$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize $^a$This mechanization corresponds to
+Eqs.\ (II.6.4), (II.6.12), and (II.6.13), and is given for reference purposes,
+but is not recommended for use when there is any danger of numerical
+difficulty.}
+\end{minipage}
+\end{center}
+
+\begin{center}
+\begin{minipage}{\textwidth}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\textbf{Table B.2}\\[0.3ex]
+Kalman Stabilized Data Processing$^a$\\[0.3ex]
+$P := (I - Ka^{\mathrm T})P(I - Ka^{\mathrm T})^{\mathrm T} + KrK^{\mathrm T}$\\[1ex]
+\begin{tabular}{@{}p{4.2cm}p{3.3cm}lll@{}}
+\toprule
+Computation & Remarks
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ additions\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ multiplications\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number\\ of\\ divisions\end{tabular}\\
+\midrule
+$z:=zr_v$ & $r_v=1/\sqrt{r}$ & & $1$ &\\
+$a^{\mathrm T}:=a^{\mathrm T}r_v$ & Scaling measurement & & $n$ &\\
+$v=Pa$ & $v$ Temporary work vector & $n^2$ & $n^2$ &\\
+$s=1/(a^{\mathrm T}v+1)$ & $s^{-1}$ Predicted measurement residual variance
+ & $n$ & $n$ & 1\\
+$K=vs$ & $K$ Kalman gain & & $n$ &\\
+$\epsilon=z-a^{\mathrm T}\hat x$ & $\epsilon$ Predicted residual;
+ $\hat x$ \textit{A priori} estimate & $n$ & $n$ &\\
+$\hat x:=\hat x+K\epsilon$ & The state update is the new \textit{a priori}
+ estimate & $n$ & $n$ &\\
+$P:=P-Kv^{\mathrm T}$ & $P$ Used for temporary storage and computed as
+ symmetric & $0.5n^2+0.5n$ & $0.5n^2+0.5n$ &\\
+$v:=Pa$ & & $n^2$ & $n^2$ &\\
+$P:=(P-vK^{\mathrm T})+KK^{\mathrm T}$ & Updated, symmetric covariance,
+ off-diagonal elements averaged & $2n^2+2n$ & $2n^2+2n$ &\\
+\midrule
+ & Total number of operations to process $m$ observations
+ & $(4.5n^2+5.5n)m$ & $(4.5n^2+7.5n)m^b$ & $m$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize $^a$The FORTRAN mechanization is given in
+Appendix II.D. This algorithm (cf.\ Appendix II.D) has better numeric
+characteristics than the standard formula of Table B.1.\\
+$^b$Multiplies and adds are included only up to order $n$.}
+\end{minipage}
+\end{center}
+
+\begin{center}
+\begin{minipage}{\textwidth}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\textbf{Table B.3}\\[0.3ex]
+Potter Square Root Covariance Update$^a$\\[0.3ex]
+$S := S - \gamma Kv^{\mathrm T}$\\[1ex]
+\begin{tabular}{@{}p{4.8cm}p{2.4cm}llll@{}}
+\toprule
+Computation & Remarks
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ additions\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ multiplications\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number\\ of\\ divisions\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number\\ of square\\ roots\end{tabular}\\
+\midrule
+$v=S^{\mathrm T}a$ & & $n^2$ & $n^2$ & &\\
+$\lambda=1/(v^{\mathrm T}v+r)$ & $\lambda^{-1}$ Predicted measurement
+ residual variance & $n$ & $n$ & 1 &\\
+$\epsilon=(z-a^{\mathrm T}\hat x)\lambda$ & $\hat x$ \textit{A priori}
+ estimate; $\epsilon$ is $N(0,\lambda)$ & $n$ & $n$ & &\\
+$\bar K=Sv$ & Scaled Kalman gain & $n^2$ & $n^2$ & &\\
+$\hat x:=\hat x+\bar K\epsilon$ & State update & $n$ & $n$ & &\\
+$S:=S-\left(\dfrac{\lambda}{1+\sqrt{\lambda}}\bar K\right)v^{\mathrm T}$
+ & Square root covariance update & $n^2$ & $n^2+n$ & 1 & 1\\
+\midrule
+ & Total$^b$ number of operations to process $m$ observations
+ & $(3n^2+3n)m$ & $(3n^2+4n)m$ & $2m$ & $m$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize $^a$Potter's algorithm and its FORTRAN
+mechanization are given in Appendix II.E.\\
+$^b$Multiplies and adds are included only up to order $n$.}
+\end{minipage}
+\end{center}
+
+\begin{center}
+\begin{minipage}{\textwidth}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\textbf{Table B.4}\\[0.3ex]
+$U$--$D$ Factorization Covariance Update$^a$\\[1ex]
+\begin{tabular}{@{}p{3.2cm}p{4.1cm}lll@{}}
+\toprule
+Computation & Remarks
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ additions\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ multiplications\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number\\ of\\ divisions\end{tabular}\\
+\midrule
+$f=U^{\mathrm T}a$ & $U$ Unit upper triangular & $0.5n^2-0.5n$
+ & $0.5n^2-0.5n$ &\\
+$v=Df$ & $D$ Diagonal $(d_1,\ldots,d_n)$ & & $n$ &\\
+$\alpha_j=\alpha_{j-1}+v_jf_j$ & $\alpha_0=r$, $j=1,\ldots,n$, here
+ and in the two equations to follow & $n$ & $n$ &\\
+$\gamma_j=1/\alpha_j$ & & & & $n$\\
+$d_j:=d_j\alpha_{j-1}\gamma_j$ & Updated $d$ factors & & $2n$ &\\
+$\lambda_j=-f_j\gamma_j$ & $j=2,\ldots,n$ here and in the following three
+ equations & & $n$ &\\
+$\tilde u_j=u_j$ & $K_2^{\mathrm T}=(v_1,0,\ldots,0)$ & & &\\
+$u_j:=\tilde u_j+\lambda_jK_j$ & $u_j:=j$th column of $U$; only the first
+ $j-1$ elements need be set & $0.5n^2-0.5n$ & $0.5n^2-0.5n$ &\\
+$K_{j+1}=K_j+v_j\tilde u_j$ & Only the first $j$ components of $K_{j+1}$
+ are nonzero & $0.5n^2-0.5n$ & $0.5n^2-0.5n$ &\\
+$\epsilon=(z-a^{\mathrm T}\hat x)\gamma_n$ & Computed residual, scaled
+ & $n$ & $n$ &\\
+$\hat x:=\hat x+K_{n+1}\epsilon$ & Updated estimate & $n$ & $n$ &\\
+\midrule
+ & Total$^b$ number of operations to process $m$ observations
+ & $(1.5n^2+1.5n)m$ & $(1.5n^2+5.5n)m$ & $nm$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize $^a$The algorithm is given in Theorem
+V.3.1 and the FORTRAN mechanization is given in Appendix V.A.\\
+$^b$Multiplies and adds are included only up to order $n$.}
+\end{minipage}
+\end{center}
+
+\begin{center}
+\begin{minipage}{\textwidth}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\textbf{Table B.5}\\[0.3ex]
+Upper Triangular Covariance Square Root Update$^a$\\[1ex]
+\begin{tabular}{@{}p{3.2cm}p{4.0cm}llll@{}}
+\toprule
+Computation & Remarks
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ additions\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ multiplications\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number\\ of\\ divisions\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number\\ of square\\ roots\end{tabular}\\
+\midrule
+$\tilde f=S^{\mathrm T}a$ & $S$ Upper triangular & $0.5n^2+0.5n$
+ & $0.5n^2+0.5n$ & &\\
+$\alpha_j=\alpha_{j-1}+\tilde f_j^2$ & $\alpha_0=r$; $j=1,\ldots,n$ here
+ and in the equations to follow & $n$ & $n$ & &\\
+$\beta_j=(\alpha_{j-1}/\alpha_j)^{1/2}$ & $0<\beta_j<1$ & & & $n$ & $n$\\
+$S_{jj}:=S_{jj}\beta_j$ & Updated diagonals & & $n$ & &\\
+$\gamma_j=\tilde f_j/(\beta_j\alpha_j)$ & $j>1$ & & $n$ & $n-1$ &\\
+$\tilde S_{ij}=S_{ij}$ & & & & &\\
+$S_{ij}:=S_{ij}\beta_j-\gamma_jK_i$ & Updated off-diagonal terms
+ $i=1,\ldots,j-1$, and $j>1$ & $0.5n^2-0.5n$ & $n^2-n$ & &\\
+$K_i:=K_i+\tilde f_j\tilde S_{ij}$ & $i=1,\ldots,j$
+ & $0.5n^2+0.5n$ & $0.5n^2+0.5n$ & &\\
+$\epsilon=(z-a^{\mathrm T}\hat x)/\alpha_n$ & Computed residual, scaled
+ & $n$ & $n$ & 1 &\\
+$\hat x:=\hat x+K\epsilon$ & Updated state estimate & $n$ & $n$ & &\\
+\midrule
+ & Total$^b$ number of operations to process $m$ observations
+ & $(1.5n^2+3.5n)m$ & $(2n^2+5n)m$ & $2nm$ & $nm$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize $^a$The algorithm is given as Corollary
+V.3.1 and the FORTRAN mechanization is given in Appendix V.A.\\
+$^b$Multiplies and adds are included only up to order $n$.}
+\end{minipage}
+\end{center}
+
+\begin{center}
+\begin{minipage}{\textwidth}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\textbf{Table B.6}\\[0.3ex]
+Normal Equation Data Accumulation$^a$\\[1ex]
+\begin{tabular}{@{}p{3.1cm}p{4.3cm}llll@{}}
+\toprule
+Computation & Remarks
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ additions\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ multiplications\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number\\ of\\ divisions\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number\\ of square\\ roots\end{tabular}\\
+\midrule
+$z:=zr_v$ & Normalization of observation & & $1$ & &\\
+$a:=ar_v$ & $r_v=1/\sqrt{r}$ & & $n$ & &\\
+$\Lambda:=\Lambda+a^{\mathrm T}a$ & $\Lambda$ The information matrix is
+ symmetric & $0.5n^2+0.5n$ & $0.5n^2+0.5n$ & &\\
+$d:=d+a^{\mathrm T}z$ & $\hat x=\Lambda^{-1}d$ & $n$ & $n$ & &\\
+\midrule
+ & Total number of operations to accumulate $m$ observations
+ & $(0.5n^2+1.5n)m$ & $(0.5n^2+2.5n)m$ & &\\
+\midrule
+\multicolumn{6}{@{}l}{For estimates and/or variances}\\
+\midrule
+$R^{\mathrm T}R=\Lambda$ & Compute Cholesky factors (cf.\ Appendix III.A)
+ & $\frac{1}{6}n^3-\frac{1}{6}n$
+ & $\frac{1}{6}n^3+0.5n^2-\frac{2}{3}n$ & $n$ & $n$\\
+$R^{\mathrm T}y=d$, $\hat x=y$ & If estimates only wanted (cf.\ Eq.\ (IV.B.2))
+ & $n^2+n$ & $n^2+n$ & $n$ &\\
+\midrule
+ & Number of operations for estimates only
+ & $\frac{1}{6}n^3+n^2+\frac{5}{6}n$
+ & $\frac{1}{6}n^3+1.5n^2+\frac{1}{3}n$ & $2n$ & $n$\\
+\midrule
+$U=R^{-1}$ & cf.\ Appendix IV.B
+ & $\frac{1}{6}n^3-\frac{1}{2}n^2+\frac{1}{3}n$
+ & $\frac{1}{6}n^3+\frac{1}{2}n^2-\frac{2}{3}n$ & $n$ &\\
+$\hat P=R^{-\mathrm T}(R^{-1}d)$ & This option used if estimates and
+ covariance information are needed & $n^2+n$ & $n^2+n$ & &\\
+\midrule
+ & Number of operations for estimates and square root covariance
+ & $\frac{1}{3}n^3+\frac{1}{2}n^2+\frac{7}{6}n$
+ & $\frac{1}{3}n^3+2n^2-\frac{1}{3}n$ & $2n$ & $n$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize $^a$See Appendix II.C for a description
+of the algorithm. One could also use the $U$--$D$ factorization of $\Lambda$
+(cf.\ Section III.4) to compute estimates and variances.}
+\end{minipage}
+\end{center}
+
+\begin{sidewaystable}[p]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\textbf{Table B.7}\\[0.3ex]
+SRIF Data Processing Using the Householder Algorithm with $R$ Assumed
+Triangular$^a$\\[1ex]
+\begin{tabular}{@{}p{5.4cm}p{6.6cm}llll@{}}
+\toprule
+Computation & Remarks
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ additions\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number of\\ multiplications\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number\\ of\\ divisions\end{tabular}
+ & \begin{tabular}[b]{@{}c@{}}Number\\ of square\\ roots\end{tabular}\\
+\midrule
+$A:=A\operatorname{Diag}(r_v(1),\ldots,r_v(m))$
+ & \begin{tabular}[t]{@{}l@{}}Scale measurement matrix to form\\normalized
+ measurements\end{tabular}
+ & & $m(n+1)$ & &\\[1ex]
+$\sigma:=\operatorname{sgn}(R_{j,j})\left[R_{j,j}^2+
+ \sum_{k=1}^{m}a_{k,j}^2\right]^{1/2}$
+ & \begin{tabular}[t]{@{}l@{}}Equation cycled through $n$ times,\\$j=1,\ldots,n$\end{tabular}
+ & $n(m+1)$ & $n(m+1)$ & & $n$\\[1ex]
+\begin{tabular}[t]{@{}l@{}}%
+  $u:=R_{j,j}+\sigma$\\
+  $R_{j,j}:=\sigma$\\
+  $\beta:=1/(\sigma u)$
+\end{tabular}
+ & \begin{tabular}[t]{@{}l@{}}At the $j$th step the Householder\\$u$ vector
+ has in it $u$ and the $j$th\\column of the current $A$ matrix\end{tabular}
+ & $n$ & & $n$ &\\[2ex]
+\begin{tabular}[t]{@{}l@{}}%
+  $\gamma:=\beta\left(\sum_{k=1}^{m}a_{k,j}a_{k,l}
+    + uR_{j,l}\right)$\\[1ex]
+  $R_{j,l}:=R_{j,l}-\gamma u$\\[1ex]
+  $a_{i,l}:=a_{i,l}-\gamma a_{i,j},\quad i=1,\ldots,m$
+\end{tabular}
+ & \begin{tabular}[t]{@{}l@{}}%
+   $l=j+1,\ldots,n+1$ in the next three equations\\[1ex]
+   The $(n+1)$st column of $R$ is $\hat z$, and the\\
+   $(n+1)$st column of $A$ is $z$, i.e.,\\[1ex]
+   $\begin{bmatrix}\hat R & \hat z\\ A & z\end{bmatrix}
+    \longrightarrow
+    \begin{bmatrix}\hat R & \hat z\\ 0 & e\end{bmatrix}$
+ \end{tabular}
+ & $(m+1)(n^2+n)$ & $(2m+3)n(n+1)/2$ & &\\
+\midrule
+ & \begin{tabular}[t]{@{}l@{}}Total$^b$ number of operations for\\$m$
+ observations\end{tabular}
+ & $n^2+3n+(n^2+2n)m$
+ & $1.5n^2+3.5n+(n^2+3n)m$ & $n$ & $n$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize $^a$The FORTRAN mechanization of this
+algorithm is given in Appendix VII.B, and the algorithm is described in
+Appendix IV.A.\\
+$^b$Multiplies and adds are included only up to order $n$.}
+\end{sidewaystable}

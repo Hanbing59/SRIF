@@ -1,0 +1,910 @@
+% !LW recipe = latexmk
+\documentclass[./book_EN.tex]{subfiles}
+\begin{document}
+
+\section{Introduction}
+
+We begin our investigation of sequential least squares estimation with a
+review of the ``classical'' least squares problem, by which we mean the problem
+of determining parameter estimates from a system of linear equations.
+Analyzing the simple parameter estimation problem will prepare us for problems
+that involve stochastic variables. The results of the parameter estimation
+problem are important for pedagogical reasons and because ``classical''
+parameter estimation has enjoyed great popularity among orbit determination
+practitioners, economists, and statisticians. By relating classical parameter
+estimation techniques with the modern method of square root information
+estimation we hope to encourage greater utilization and understanding of this
+latter approach.
+
+In recent years a different estimation procedure, recursive minimum variance
+estimation (popularized by Kalman), has come into wide use. We shall develop
+the Kalman recursions and will discuss a square root formulation of the Kalman
+algorithm, due to Potter [2], which is more accurate and stable. FORTRAN
+mechanizations that highlight the similarities of the two algorithms are given
+in Appendices II.D and II.E. In Chapter V other parameter estimation
+algorithms will be developed and discussed. There we will compare the
+respective advantages, limitations, and numerical efficiencies of the various
+methods.
+
+\section{Linear Least Squares}
+
+Suppose that we are given the linear system
+\begin{equation}
+  z = Ax + v
+\end{equation}
+where $z$ is an $m$ vector of observations, $x$ is the $n$ vector of variables
+that are to be estimated, $A(m,n)$ is the coefficient matrix\footnote{We adopt
+the FORTRAN convention of dimensioning matrices, viz., $A(m,n)$ is a matrix
+with ``$m$'' rows and ``$n$'' columns. Although $A(m,n)$ is also used to
+describe an element of the matrix $A$ there is no danger of confusion; the
+context will make the meaning clear.} of ``\textit{observation partials},'' and
+$v$ is an $m$ vector of observation errors.
+
+The least squares solution $x_{\mathrm{ls}}$ to system (2.1) is chosen to
+minimize the mean square observation error:
+\[
+  J = \sum_{j=1}^{m} v(j)^2 = v^{\mathrm T}v
+\]
+i.e.,
+\begin{equation}
+  J(x) = (z - Ax)^{\mathrm T}(z - Ax)
+\end{equation}
+
+\emph{Remark:} When more than one $x$ minimizes the mean square error $J$, we
+choose $x_{\mathrm{ls}}$ as the minimizing $x$ of smallest Euclidean length
+\[
+  \|x\| = \left(\sum_{j=1}^{n} x(j)^2\right)^{1/2}
+\]
+One can show that this uniquely defines $x_{\mathrm{ls}}$.
+
+Thus $J(x)$ is nonnegative and quadratic in the components of $x$ so that a
+necessary and sufficient condition for a minimum is that the first variation,
+$\delta J(x)$, vanishes.
+
+\emph{Remark:} The first variation can be defined via the abbreviated
+expansion
+\[
+  J(x + \delta x) - J(x) = \delta J(x) + o(\delta x)
+\]
+where $o(\delta x)$ is such that
+\[
+  \lim_{\|\delta x\|\downarrow 0} (o(\delta x)/\|\delta x\|) = 0
+\]
+
+$\delta J(x)$ can be obtained by formally applying the rules of
+differentiation, noting that since these are matrix operations they do not
+commute. Thus from (2.2) we obtain
+\begin{align*}
+  \delta J(x) &= \delta[(z - Ax)^{\mathrm T}](z - Ax)
+                + (z - Ax)^{\mathrm T}\delta[z - Ax] \\
+              &= (-A\,\delta x)^{\mathrm T}(z - Ax)
+                + (z - Ax)^{\mathrm T}(-A\,\delta x) \\
+              &= \delta x^{\mathrm T}(A^{\mathrm T}Ax - A^{\mathrm T}z)
+                + [\delta x^{\mathrm T}(A^{\mathrm T}Ax - A^{\mathrm T}z)]^{\mathrm T}
+\end{align*}
+For $\delta J(x)$ to vanish for all variations $\delta x$, it is necessary that
+$x$ satisfy the \emph{normal equations}
+\begin{equation}
+  A^{\mathrm T}Ax = A^{\mathrm T}z
+\end{equation}
+
+\emph{Remark:} When $m > n$ and $A$ has rank $n$, then $A^{\mathrm T}A$ is
+(theoretically) nonsingular (see Appendix II.A) and the solution
+$x_{\mathrm{ls}}$ is unique, i.e.,
+\begin{equation}
+  x_{\mathrm{ls}} = (A^{\mathrm T}A)^{-1}A^{\mathrm T}z
+\end{equation}
+It will generally be assumed in what follows that $A$ has full rank.
+
+\section{Statistical Interpretation of the Least Squares Solution}
+
+Suppose that the observation errors $v$ of Eq. (2.1) are random variables with
+known (measurement) covariance. We assume the equations have been
+normalized\footnote{The assumption of a normalized measurement covariance
+simplifies many of our formulae, and except where noted, will be assumed
+throughout this work. Generality is not compromised because one can return to
+the unnormalized measurement by replacing $z$ and $A$ by $S_v z$ and $S_v A$,
+where $S_v$ is a square root of $P_v$, the covariance of $v$.} so that
+\begin{equation}
+  E(v) = 0 \qquad\text{and}\qquad E(vv^{\mathrm T}) = I_m
+\end{equation}
+with $I_m$ being the $m$ dimensional identity. Under these
+assumptions\footnote{The basic property of the expectation operator $E$ that
+we rely on is linearity, i.e., $E(AxB + CyD) = AE(x)B + CE(y)D$, where matrices
+$A$, $B$, $C$, and $D$ are deterministic and $x$ and $y$ are random matrices.}
+we find, from the normal equations (2.3), that
+\[
+  A^{\mathrm T}Ax_{\mathrm{ls}} = A^{\mathrm T}z
+  = A^{\mathrm T}Ax + A^{\mathrm T}v
+\]
+so that
+\begin{equation}
+  A^{\mathrm T}A(x_{\mathrm{ls}} - x) = A^{\mathrm T}v
+\end{equation}
+From this expression it is evident that
+\begin{equation}
+  x = E(x_{\mathrm{ls}})
+\end{equation}
+and
+\[
+  (A^{\mathrm T}A)E[(x_{\mathrm{ls}} - x)(x_{\mathrm{ls}} - x)^{\mathrm T}]
+  (A^{\mathrm T}A) = A^{\mathrm T}E(vv^{\mathrm T})A,
+\]
+which simplifies to
+\begin{equation}
+  P_{x_{\mathrm{ls}}} \triangleq
+  E[(x - x_{\mathrm{ls}})(x - x_{\mathrm{ls}})^{\mathrm T}]
+  = (A^{\mathrm T}A)^{-1}
+\end{equation}
+Thus $(A^{\mathrm T}A)^{-1}$ is the estimate error covariance, and
+$P_{x_{\mathrm{ls}}}^{-1}$, called the \emph{information matrix}, is
+$A^{\mathrm T}A$. Notation for the information matrix will be $\Lambda_x$.
+
+\emph{Remark:} Equation (3.2) shows that $x_{\mathrm{ls}}$ is an unbiased
+estimate.
+
+\section{Inclusion of a Priori Statistics}
+
+Suppose that in addition to the linear system (2.1), we have an \textit{a
+priori} unbiased estimate of $x$, $\tilde x$ and an \textit{a priori}
+information matrix $\tilde\Lambda$.\footnote{The reader is cautioned that in
+the estimation literature the \textasciitilde\ symbol is sometimes used to denote
+estimation errors.}
+
+One can include this information in the least squares context by considering
+the modified performance functional $J_1(x)$,
+\begin{align}
+  J_1(x) &= (x - \tilde x)^{\mathrm T}\tilde\Lambda(x - \tilde x)
+            + (z - Ax)^{\mathrm T}(z - Ax) \\
+         &= x^{\mathrm T}(\tilde\Lambda + A^{\mathrm T}A)x
+            - x^{\mathrm T}(\tilde\Lambda\tilde x + A^{\mathrm T}z)
+            - [x^{\mathrm T}(\tilde\Lambda\tilde x + A^{\mathrm T}z)]^{\mathrm T}
+            \notag\\
+         &\quad + \tilde x^{\mathrm T}\tilde\Lambda\tilde x + z^{\mathrm T}z
+\end{align}
+Comparing (4.2) with $J(x)$ expanded, it is easy to conclude that the
+minimizing argument of $J_1$, $\hat x_{\mathrm{ls}}$, must satisfy
+\begin{equation}
+  (\tilde\Lambda + A^{\mathrm T}A)\hat x_{\mathrm{ls}}
+  = \tilde\Lambda\tilde x + A^{\mathrm T}z
+\end{equation}
+
+A modest modification of our earlier arguments gives a statistical
+interpretation to $\hat x_{\mathrm{ls}}$, i.e.,
+\begin{align*}
+  \tilde\Lambda\tilde x + A^{\mathrm T}z
+  &= \tilde\Lambda x + \tilde\Lambda(\tilde x - x)
+     + A^{\mathrm T}Ax + A^{\mathrm T}v \\
+  &= (\tilde\Lambda + A^{\mathrm T}A)x
+     + [A^{\mathrm T}v + \tilde\Lambda(\tilde x - x)] \\
+  &= (\tilde\Lambda + A^{\mathrm T}A)\hat x_{\mathrm{ls}}
+\end{align*}
+Thus
+\begin{equation}
+  (\tilde\Lambda + A^{\mathrm T}A)(x - \hat x_{\mathrm{ls}})
+  = \tilde\Lambda(x - \tilde x) - A^{\mathrm T}v
+\end{equation}
+and since $x - \tilde x$ and $v$ are zero mean, this implies that
+\begin{equation}
+  x = E(\hat x_{\mathrm{ls}})
+\end{equation}
+i.e., $\hat x_{\mathrm{ls}}$ is also an unbiased estimate.
+
+Assuming that $E[(x - \tilde x)v^{\mathrm T}] = 0$ (that the observation noise
+and the \textit{a priori} estimate errors are independent), one can ``square
+up'' Eq. (4.4), i.e., multiply the equation by its transpose, and obtain
+\begin{equation}
+  P_{\hat x_{\mathrm{ls}}} \triangleq
+  E[(x - \hat x_{\mathrm{ls}})(x - \hat x_{\mathrm{ls}})^{\mathrm T}]
+  = (\tilde\Lambda + A^{\mathrm T}A)^{-1}
+\end{equation}
+
+\emph{Remark:} $\tilde\Lambda$ need not be nonsingular. Indeed, in many
+problems of interest certain components of $x$ are completely unknown so that
+corresponding rows and columns of $\tilde\Lambda$ are filled with zeros.
+Observe that (4.3) and (4.6) for $\hat x_{\mathrm{ls}}$ and
+$P_{\hat x_{\mathrm{ls}}}$ reduce to the previous results, (2.3) and (3.4),
+when $\tilde\Lambda = 0$, i.e., when there is no \textit{a priori}
+information.
+
+\section{Recursions for the Least Squares Information Processor}
+
+Let us suppose that the matrix $\tilde\Lambda$ is factored as
+\begin{equation}
+  \tilde\Lambda = \tilde R^{\mathrm T}\tilde R
+\end{equation}
+
+\emph{An Aside:} Factorization of a symmetric matrix with nonnegative
+eigenvalues (a positive semidefinite matrix) is always possible, and
+$\tilde R^{\mathrm T}$ is called a \emph{square root} of $\tilde\Lambda$. The
+notion of a square root matrix is a generalization of the square root of a
+number. As one might expect, square roots are nonunique. They are, however,
+related to one another by orthogonal transformations (i.e., if $S_1$ and $S_2$
+are square roots of positive semidefinite matrix $P$; $P = S_1S_1^{\mathrm T}
+= S_2S_2^{\mathrm T}$; then there exists a matrix $T$ such that $S_2 = S_1T$
+and $TT^{\mathrm T} = T^{\mathrm T}T = I$). By restricting ourselves to
+positive semidefinite matrices we are able to avoid the use of complex
+arithmetic.
+
+Square root matrices are very important for statistical analysis. They are
+useful both in theory and for algorithm implementation. Indeed, the use of
+square root matrices in linear estimation is one of the principal topics of
+this book. In Chapters III and IV we shall discuss the construction of square
+root matrices. \hfill$\blacksquare$
+
+The purpose of the square root factorization of $\Lambda$ is that it allows us
+to write
+\begin{equation}
+  (\tilde x - x)^{\mathrm T}\tilde\Lambda(\tilde x - x)
+  = (\tilde z - \tilde Rx)^{\mathrm T}(\tilde z - \tilde Rx)
+\end{equation}
+where
+\begin{equation}
+  \tilde z = \tilde R\tilde x
+\end{equation}
+Comparing this with the least squares performance functional $J(x)$ leads to
+the important observation that \textit{a priori} estimate--covariance
+information can be interpreted as additional observations. Thus $J_1(x)$ can
+be interpreted as simply applying the least squares performance functional to
+the augmented system
+\begin{equation}
+  \begin{bmatrix}\tilde z\\ z\end{bmatrix}
+  = \begin{bmatrix}\tilde R\\ A\end{bmatrix}x
+    + \begin{bmatrix}\tilde v\\ v\end{bmatrix}
+\end{equation}
+Substituting the partitioned matrices into (2.3) and (3.4) leads to the
+estimate--covariance recursions (4.3) and (4.6).
+
+\emph{Remarks:} (1)\quad The results are recursive because the current
+estimate and covariance become the \textit{a priori} and are combined with the
+new data to form an updated estimate and covariance.
+
+(2)\quad The interpretation of the \textit{a priori} as additional
+observations is the cornerstone of the square root information filter.
+
+(3)\quad It should be noted that the estimate--covariance results, (4.3) and
+(4.6), do not depend on which square root was used. Use of different square
+root matrices does not (theoretically) alter the results. This freedom will
+later be exploited to select square root matrices that are simple to compute
+and that enhance numerical accuracy.
+
+(4)\quad Recursive calculation using (4.3) suggests computation of an estimate
+at each step. If only the final estimate is desired it is best not to process
+data sequentially using (4.3), but instead to accumulate $\sum A_j^{\mathrm T}A_j$
+and $\sum A_j^{\mathrm T}z_j$, and then to use the estimate and covariance
+formulae for the final step (see Appendix II.C).
+
+\section{Kalman Filter Data Processing}
+
+The computational efficiency of Eqs. (4.3) and (4.6) diminishes when the
+dimension of the observation vector $m$ is less than $n$. The reason for this
+is that these equations imply the inversion of a matrix of dimension $n$, and
+it is possible to reformulate the result involving the inverse of an
+$m \times m$ matrix. Using the matrix inversion lemma of Appendix II.B and
+some matrix algebra, one can derive the Kalman data processing equations
+(Appendix II.D). We choose to derive these results using a somewhat more
+enlightening approach.
+
+The result, Eq. (4.3), shows that the least squares estimate\footnote{In this
+section we write $\hat x$ instead of $x_{\mathrm{ls}}$.} $\hat x$ is a linear
+combination of the \textit{a priori} estimate $\tilde x$ and the new data,
+\[
+  z = Ax + v
+\]
+i.e.,
+\begin{equation}
+  \hat x = L\tilde x + Kz
+\end{equation}
+Motivated by Eqs. (3.3) and (4.5) we require $\hat x$ to be unbiased, i.e.,
+\begin{equation}
+  x = E(\hat x) = LE(\tilde x) + KE(z) = (L + KA)x
+\end{equation}
+Therefore,
+\begin{equation}
+  I = L + KA
+\end{equation}
+and
+\begin{equation}
+  \hat x = \tilde x + K(z - A\tilde x)
+\end{equation}
+Since we are speaking of random variables (cf. (3.1)), it is natural to
+replace the performance functional $J_1$, Eq. (4.1), with a probabilistic one,
+i.e.,
+\begin{equation}
+  J_2(K) = E\left(\sum_{i=1}^{n}[\hat x(i) - x(i)]^2\right)
+  = E[(\hat x - x)^{\mathrm T}(\hat x - x)]
+\end{equation}
+
+\emph{Remark:} $\hat x$ depends on $K$ because of (6.4), and that is why we
+write $J_2(K)$. Also, the choice of (6.5) gives rise to the name \emph{minimum
+variance}.
+
+Let us express $J_2$ in terms of covariances
+\begin{align*}
+  J_2(K) &= E\left\{\operatorname{Tr}[(\hat x - x)^{\mathrm T}(\hat x - x)]\right\}
+            && \text{(the trace of a scalar is the scalar)} \\
+         &= E\left\{\operatorname{Tr}[(\hat x - x)(\hat x - x)^{\mathrm T}]\right\}
+            && (\operatorname{Tr}(AB) = \operatorname{Tr}(BA)) \\
+         &= \operatorname{Tr}\left(E\{(\hat x - x)(\hat x - x)^{\mathrm T}\}\right) \\
+         &\qquad\qquad \text{(linearity of the expectation operation)}
+\end{align*}
+Therefore
+\begin{equation}
+  J_2(K) = \operatorname{Tr}(\hat P)
+\end{equation}
+where $\hat P$ is the \textit{a posteriori} covariance, i.e., the error
+covariance of the estimate based on the \textit{a priori} information and the
+data. Thus minimizing $J_2$ corresponds to selecting the estimate to minimize
+the \textit{a posteriori} error covariance trace.
+
+\emph{Remark:} The trace of a square matrix (the algebraic sum of its diagonal
+elements) appears quite often in estimation and control problems. Derivations
+of many frequently occurring trace functions can be found in [6], and [7]
+contains a summary of important trace relationships.
+
+To continue further in the development of a $K$ which minimizes $J_2(K)$, we
+return to (6.4) and write
+\begin{align}
+  \hat x - x &= \tilde x - x + K(Ax + v - A\tilde x) \notag \\
+             &= (I - KA)(\tilde x - x) + Kv
+\end{align}
+so that
+\begin{align}
+  \hat P &= E\{(\hat x - x)(\hat x - x)^{\mathrm T}\} \notag \\
+         &= E\left\{[(I - KA)(\tilde x - x) + Kv]
+            [(\tilde x - x)^{\mathrm T}(I - KA)^{\mathrm T}
+             + v^{\mathrm T}K^{\mathrm T}]\right\} \notag \\
+         &= (I - KA)\tilde P(I - KA)^{\mathrm T} + KK^{\mathrm T} \\
+         &= K(A\tilde PA^{\mathrm T} + I)K^{\mathrm T}
+            - KA\tilde P - \tilde PA^{\mathrm T}K^{\mathrm T} + \tilde P \notag \\
+         &= (K - \tilde PA^{\mathrm T}D^{-1})D
+            (K - \tilde PA^{\mathrm T}D^{-1})^{\mathrm T} \notag \\
+         &\quad + \tilde P - \tilde PA^{\mathrm T}D^{-1}A\tilde P
+\end{align}
+where
+\begin{equation}
+  D = A\tilde PA^{\mathrm T} + I_m
+\end{equation}
+Substituting (6.9) into performance functional (6.6), and taking the first
+variation, we obtain
+\begin{align*}
+  \delta J_2(K) &= \operatorname{Tr}\left\{
+    \delta K(DK^{\mathrm T} - A\tilde P)
+    + [\delta K(DK^{\mathrm T} - A\tilde P)]^{\mathrm T}\right\} \\
+  &= 2\operatorname{Tr}\left\{\delta K(DK^{\mathrm T} - A\tilde P)\right\}
+\end{align*}
+Therefore, the first variation vanishes provided
+\begin{equation}
+  DK^{\mathrm T} = A\tilde P
+\end{equation}
+or
+\begin{equation}
+  K = \tilde PA^{\mathrm T}D^{-1}
+  = \tilde PA^{\mathrm T}(A\tilde PA^{\mathrm T} + I_m)^{-1}
+\end{equation}
+To obtain the covariance of the estimate, substitute (6.11) into (6.9) and
+obtain
+\begin{equation}
+  \hat P = \tilde P - KA\tilde P = \tilde P - KDK^{\mathrm T}
+\end{equation}
+
+\emph{Remarks:} (1)\quad It is easy to show that $K$ given by (6.12) is the
+same as the result implied by (4.3), viz., $K = (\tilde P^{-1} +
+A^{\mathrm T}A)^{-1}A^{\mathrm T}$. Thus minimizing the \textit{a posteriori}
+squared error is the same as minimizing the \textit{a posteriori} covariance
+trace, and this is equivalent to minimizing the measurement
+residual\footnote{In the literature one usually sees the minimum variance
+criterion compared with a weighted sum of residual errors. Although it may be
+more subtle, we too are doing this because our measurements are normalized to
+unit variance; and thus our residuals are also weighted.} \textit{a priori}
+weighted deterministic least squares problem.
+
+(2)\quad The algorithm starts with an estimate and covariance and computes an
+updated estimate and covariance. The information processor computes estimates
+and covariances only for output purposes.
+
+(3)\quad This algorithm is most efficiently and simply mechanized by
+processing vector measurements one component at a time. In this case the
+equations can be arranged (cf. Appendix II.D) to make maximal use of vector
+inner and outer products as well as to reduce computer storage requirements.
+
+(4)\quad By its construction the Kalman estimate is minimum variance,
+unbiased, and linear.
+
+(5)\quad The matrix $K$ is called the \emph{Kalman gain}; it weights the
+predicted residual $\tilde v = z - A\tilde x$. The matrix $D$ is the
+covariance of the predicted residual, i.e., $D = E(\tilde v\tilde v^{\mathrm T})$.
+
+\section{Potter's Mechanization of the Kalman Algorithm}
+
+Numerical experience with the Kalman algorithm, Eq. (6.13), indicates that it
+is sensitive to the effects of computer roundoff and is susceptible to an
+accuracy degradation due to the differencing of positive terms.\footnote{For
+example, suppose that two numbers that agree to four digits are differenced.
+If the original numbers were only known to, say, six-digit accuracy, then the
+difference will have only two-digit accuracy.} Potter [2] recognized that
+numerical accuracy degradation is often accompanied by a computed covariance
+matrix that loses its positive definiteness (cf. Chapter III). By
+reformulating the Kalman algorithm in terms of a square root covariance matrix
+he thought to preserve nonnegativity of the computed covariance (which is only
+an implicit quantity in his algorithm). It turns out that introduction of the
+covariance square root does indeed improve numeric accuracy and stability.
+When using Potter's algorithm, however, one can no longer use the
+nonnegativity property of the covariance matrix to detect the onset of numeric
+degeneracy. Thus accuracy degradation, when it occurs, is harder to detect.
+
+\emph{An Aside:} One test for algorithm numeric sensitivity is to redundantly
+solve the same problem using permuted lists of variables. A more reliable, but
+off-line, technique for determining whether in a given problem there is
+numeric accuracy deterioration due to computer roundoff is to solve the
+problem twice using single and double precision arithmetic. (These tests are
+suggested in Wampler (1970).) A subtlety to be aware of when making the single
+precision/double precision comparison is that one must be careful to use only
+single precision input values; otherwise we may only be exposing a numeric
+sensitivity of the problem and not of the algorithm. Examples illustrating
+algorithm numeric deterioration are discussed in Section V.5.
+\hfill$\blacksquare$
+
+To obtain the Potter mechanization of the Kalman algorithm we set
+\[
+  \tilde P = \tilde S\tilde S^{\mathrm T},\qquad
+  \hat P = \hat S\hat S^{\mathrm T}
+\]
+and rearrange (6.13) as
+\begin{align}
+  \hat P = \hat S\hat S^{\mathrm T}
+  &= \tilde S\tilde S^{\mathrm T}
+     - \tilde S\tilde S^{\mathrm T}A^{\mathrm T}D^{-1}A
+       \tilde S\tilde S^{\mathrm T} \notag \\
+  &= \tilde S[I - vD^{-1}v^{\mathrm T}]\tilde S^{\mathrm T}
+\end{align}
+where
+\[
+  v = (A\tilde S)^{\mathrm T} \qquad\text{and}\qquad D = v^{\mathrm T}v + I
+\]
+From (7.1) it is easy to conclude that one could define
+\begin{equation}
+  \hat S = \tilde S(I - vD^{-1}v^{\mathrm T})^{1/2}
+\end{equation}
+Potter noted that when the measurement was a scalar, $I - vD^{-1}v^{\mathrm T}$
+could be factored as
+\begin{equation}
+  I - D^{-1}vv^{\mathrm T} = (I - \alpha vv^{\mathrm T})^2
+\end{equation}
+where $\alpha$ is a root of the quadratic equation
+\begin{equation}
+  (v^{\mathrm T}v)\alpha^2 - 2\alpha + D^{-1} = 0
+\end{equation}
+
+\emph{Remark:} This factorization is a key ingredient of Potter's algorithm.
+It can, however, be traced back to much earlier work. Householder [3] calls
+such matrices \emph{elementary} and defines them as $\bar E(u,v;\sigma) =
+I - \sigma uv^{\mathrm T}$, where $\sigma$ is a scalar and $u$ and $v$ are
+vectors. He points out that
+\[
+  \bar E(u,v;\sigma)\bar E(u,v;\alpha)
+  = \bar E(u,v;\sigma + \alpha - \sigma\alpha v^{\mathrm T}u)
+\]
+Evidently taking $u = v$ and $\sigma = \alpha$ corresponds to (7.3) and
+(7.4). Householder mentions that these elementary matrices go back at least to
+Turnbull and Aitken (1930) and Wedderburn (1934). Our observation at this
+point should in no way detract from the credit due Potter because it is his
+application of the result that is important.
+
+The roots of (7.3) are $\alpha = 1/[\sqrt D(\sqrt D \pm 1)]$, and to avoid
+cancellation problems we choose
+\begin{equation}
+  \alpha = 1/[\sqrt D(\sqrt D + 1)]
+\end{equation}
+When (7.3) is substituted into (7.2) one obtains
+\begin{equation}
+  \hat S = \tilde S - \left[\sqrt D/(\sqrt D + 1)\right]Kv^{\mathrm T};
+  \qquad K = \tilde Sv/D
+\end{equation}
+Equation (7.6) is the key ingredient for Potter's recursive data processing
+algorithm. The algorithm is obtained from Eqs. (6.4), (6.12), and (7.6); a
+mechanization and FORTRAN realization are given in Appendix II.E.
+
+Unlike the covariance matrix, $\hat S$ contains $n^2$ distinct elements. One
+could reduce computer storage requirements and transform $\hat S$ to a
+triangular form that involved fewer elements. The computation of a triangular
+covariance square root, however, involves $n$ scalar square roots instead of
+the one appearing in Eq. (7.6). There is a concern about this because
+computation of scalar square roots is very time consuming (compared with other
+arithmetic operations); and this can, under certain conditions,\footnote{Viz.,
+when there are many measurements of a large-dimensional parameter vector.}
+result in a very expensive algorithm. On the other hand, Carlson [4] has
+constructed a triangular covariance square root algorithm and has shown that,
+except for extreme cases, its computational requirements are not excessive.
+Carlson's work will be discussed in Chapter V.
+
+It is of interest to note that one can avoid involving any square roots if one
+uses a covariance factorization of the form $P = UDU^{\mathrm T}$, where $U$
+is triangular and $D$ diagonal. Agee and Turner (1972) seem to be the first to
+have combined this factorization with the Kalman filtering problem. In
+Chapter V we will modify Carlson's development to accommodate this
+factorization and will derive $U$--$D$ recursions that are numerically stable
+and very nearly as efficient as the conventional, but numerically unstable,
+Kalman covariance update (6.13).
+
+\section{Computational Considerations Associated with Covariance Data Processing}
+
+If the Kalman algorithm is to be used [Eqs. (6.4), (6.12), and (6.13)], one
+should process the observations one at a time. This reduces computation
+because vector operations replace matrix operations and storage requirements
+can be reduced by having the \textit{a posteriori} estimate and covariance
+displace the \textit{a priori} estimate and covariance. This point is
+illustrated in the FORTRAN mechanizations appearing in Appendices II.D and
+II.E. We further note that Eq. (6.8) should be used to update the
+covariance\footnote{A more stable form of this result, which was determined
+empirically, is given in Appendix II.E.} instead of (6.13), because the latter
+is known to contribute numerical instabilities in various poorly conditioned
+systems (such as those occurring, for example, in orbit determination). When
+the Potter mechanization is used there seems to be no need for the
+introduction of numerical stabilization.
+
+Appendices II.C--II.E present the information data processing, Kalman data
+processing, and Potter algorithms that were discussed in this chapter. It is
+interesting to note that although the Kalman algorithm and the Potter
+mechanization appear quite similar, the latter algorithm enjoys
+significantly greater numeric stability. This is somewhat surprising since
+both algorithms have essentially equal computational requirements (cf. Section
+V.4). Thus, of the two, the Potter method is the better data processing
+algorithm.
+
+\begingroup
+\setcounter{equation}{0}
+\renewcommand{\theequation}{A.\arabic{equation}}
+\appendixsection{Appendix II.A\quad Nonsingular Normal Matrix}{II.A}{Proof that an Overdetermined System with Full Rank Has a Nonsingular Normal Matrix}
+
+A necessary condition for a minimum to the least squares problem
+\[
+  J = \|Ax - z\|^2
+\]
+is that $x$ satisfy the normal equations
+\[
+  A^{\mathrm T}Ax = A^{\mathrm T}z, \qquad A(m,n)
+\]
+We now demonstrate that if $m \ge n$ and $A$ has full rank $n$, then the
+normal matrix is nonsingular.
+
+Let us write
+\[
+  A = \begin{bmatrix}
+        a_1^{\mathrm T}\\
+        \vdots\\
+        a_m^{\mathrm T}
+      \end{bmatrix}
+\]
+where the $a_j$ are $n$ vectors. Then
+\begin{equation}
+  A^{\mathrm T}A = \sum_{j=1}^{m} a_j a_j^{\mathrm T}
+\end{equation}
+By assumption $A$ has rank $n$ so that $n$ of the $a_j$ are linearly
+independent. Because (A.1) shows that $A^{\mathrm T}A$ is independent of how
+the rows of $A$ are ordered, we can assume with no loss of generality that the
+first $n$ rows are linearly independent. We will prove that $A^{\mathrm T}A$
+is nonsingular by showing that the only solution of $A^{\mathrm T}Ax = 0$ is
+$x = 0$.
+
+Write
+\[
+  A = \left[\begin{array}{c} A_1\\ A_2\end{array}\right]
+      \begin{array}{l} \} n\\ \} m - n\end{array}
+\]
+where $A_1$ is composed of the first $n$ linearly independent $a_j^{\mathrm T}$.
+Then $A_1$ is nonsingular. Now, if $x$ is a solution of $A^{\mathrm T}Ax = 0$,
+then
+\[
+  0 = x^{\mathrm T}A^{\mathrm T}Ax = \|Ax\|^2
+  = \|A_1x\|^2 + \|A_2x\|^2
+\]
+and this implies $A_1x = 0$, and since $A_1$ is nonsingular, $x = 0$.
+
+\setcounter{equation}{0}
+\appendixsection{Appendix II.B\quad Matrix Inversion Lemma}{II.B}{A Matrix Inversion Lemma}
+\textbf{Lemma}
+\[
+  [\Lambda_1 - \Lambda_{12}\Lambda_2^{-1}\Lambda_{21}]^{-1}
+  = \Lambda_1^{-1}
+    + \Lambda_1^{-1}\Lambda_{12}
+      [\Lambda_2 - \Lambda_{21}\Lambda_1^{-1}\Lambda_{12}]^{-1}
+      \Lambda_{21}\Lambda_1^{-1},
+\]
+where it is assumed that the matrices are consistently dimensioned and that
+the required matrix inverses exist.
+
+\emph{Proof:} Consider
+\[
+  \begin{bmatrix}
+    \Lambda_1 & \Lambda_{12}\\
+    \Lambda_{21} & \Lambda_2
+  \end{bmatrix}^{-1}
+  = \begin{bmatrix}
+    P_1 & P_{12}\\
+    P_{21} & P_2
+  \end{bmatrix}
+\]
+Expansion of $\Lambda P = I$ results in
+\begin{align*}
+  \Lambda_1P_1 + \Lambda_{12}P_{21} &= I,
+  & \Lambda_1P_{12} + \Lambda_{12}P_2 &= 0\\
+  \Lambda_{21}P_1 + \Lambda_2P_{21} &= 0,
+  & \Lambda_{21}P_{12} + \Lambda_2P_2 &= I
+\end{align*}
+Since $\Lambda_1$ and $\Lambda_2$ are assumed nonsingular, we can write
+\begin{align*}
+  P_{21} &= -\Lambda_2^{-1}\Lambda_{21}P_1,
+  & P_{12} &= -\Lambda_1^{-1}\Lambda_{12}P_2 \tag{a}\\
+  P_1 &= [\Lambda_1 - \Lambda_{12}\Lambda_2^{-1}\Lambda_{21}]^{-1},
+  & P_2 &= [\Lambda_2 - \Lambda_{21}\Lambda_1^{-1}\Lambda_{12}]^{-1} \tag{b}
+\end{align*}
+Now operate on the right side and expand $P\Lambda = I$ to obtain
+\begin{equation*}
+  P_1\Lambda_1 + P_{12}\Lambda_{21} = I
+  \quad\Rightarrow\quad
+  P_1 = \Lambda_1^{-1} - P_{12}\Lambda_{21}\Lambda_1^{-1} \tag{c}
+\end{equation*}
+Equations (a)--(c) together give the desired result.
+
+The general identity of this matrix lemma is useful in relating the least
+squares (normal equation) solution with the Kalman filter (cf. Ho (1963)).
+
+Further, results (a) and (b) are useful in themselves. In the application of
+information filtering, one frequently is interested in the covariance of only
+a subset of the parameters of the problem. Equations (a) and (b) show how such
+covariances can be computed. For example, $P_1$ could be the covariance of the
+position and velocity components of a spacecraft, and $P_2$ could be the
+covariance of various other parameters which affect the spacecraft state.
+
+\emph{Remark:} Householder [3] attributes this matrix inversion identity to
+Woodbury (1950). It is Ho (1963), however, who introduced it to the estimation
+community. Because of its utility, this relation or some derivative of it is
+frequently rediscovered, and it is suspected that the result goes back even
+further than Woodbury.
+
+\setcounter{equation}{0}
+\appendixsection{Appendix II.C\quad Data Processing Using the Information Matrix}{II.C}{Data Processing Using the Information Matrix}
+
+In this appendix we indicate how, using the information matrix, one can
+recursively addend data, i.e., we show how the array $(\Lambda_j, d_j)$, with
+$d_j = \Lambda_j x_j$, is to be combined with the data $(A_{j+1}z_{j+1})$,
+where $z_{j+1} = A_{j+1}x + v_{j+1}$.
+
+\textbf{Initialization}
+\[
+  \Lambda_0,\quad d_0 = \Lambda_0x_0;\qquad (\Lambda_0 \quad d_0)
+\]
+
+\textbf{Observation Processing}\quad $(z_j = A_jx + v_j)$
+\begin{align*}
+  \left.\begin{aligned}
+    \Lambda_j &= \Lambda_{j-1} + A_j^{\mathrm T}A_j\\
+    d_j &= d_{j-1} + A_j^{\mathrm T}z_j
+  \end{aligned}\right\}
+  \qquad
+  (\Lambda_j\quad d_j) = (\Lambda_{j-1}\quad d_{j-1})
+  + A_j^{\mathrm T}(A_j\quad z_j)
+\end{align*}
+
+When required, the estimate and covariance are obtained from the array
+$(\Lambda\ d)$ via
+\[
+  x_{\mathrm{est}} = \Lambda^{-1}d,\qquad
+  \operatorname{cov}(x_{\mathrm{est}}) = \Lambda^{-1}
+\]
+The recursive information matrix processing algorithm given here is
+computationally efficient and requires relatively little storage space;
+essentially only $\Lambda$ (symmetric) and $d$ are required. It is ideally
+suited to problems that involve large numbers of observations and where
+estimates and/or covariances are needed relatively infrequently. Problems in
+which numeric accuracy is critical require more sophisticated algorithms (cf.
+Chapters IV and V and the references therein).
+
+\setcounter{equation}{0}
+\appendixsection{Appendix II.D\quad Data Processing Using the Kalman Algorithm}{II.D}{Data Processing Using the Kalman Algorithm}
+
+The Kalman data processing algorithm is designed to modify an estimate
+covariance pair to include the effect of an additional scalar observation. The
+recursive structure of the algorithm is indicated below and is then FORTRAN
+mechanized.
+
+\textbf{Initialization}
+\[
+  x_0,\ P_0 \qquad
+  \text{(initial estimate and estimate error covariance, respectively)}
+\]
+
+\textbf{Observation Processing}\footnote{Scalar observation processing.}
+\quad $(z_j = A_jx + v_j)$
+\begin{align*}
+  v_j &= P_jA_j^{\mathrm T}\\
+  \sigma_j &= A_jv_j + 1
+    && \text{(predicted residual variance)}\\
+  K_j &= v_j/\sigma_j
+    && \text{(Kalman gain)}\\
+  \tilde v_j &= z_j - A_jx_j
+    && \text{(predicted residual)}\\
+  x_{j+1} &= x_j + K_j\tilde v_j
+    && \text{(state update)}\\
+  \bar P_{j+1} &= P_j - K_jv_j^{\mathrm T}
+    && \text{(optimal covariance update)}\\
+  \bar v_j &= \bar P_{j+1}A_j^{\mathrm T}\\
+  P_{j+1} &= (\bar P_{j+1} - \bar v_jK_j^{\mathrm T}) + K_jK_j^{\mathrm T}
+    && \text{(stabilized covariance update)}\footnotemark
+\end{align*}
+\footnotetext{This equation arrangement enhances numerical stability.}
+where $x_j$ and $P_j$ are the estimate and estimate error covariance after
+processing $j$ observations.
+
+\begin{tabbing}
+\textbf{Input}\quad \= $x, P$ \quad \= \textit{A priori} estimate and covariance\\
+                \> $z, A$ \> Measurement and measurement coefficients\\[0.5ex]
+\textbf{Output}\quad \> $x, P$ \> Updated estimate and covariance\\
+                 \> $K$ \> Kalman gain vector
+\end{tabbing}
+
+\emph{Remark:} The symbol @ precedes internal FORTRAN comments.
+
+\begin{fortran}
+   \(\sigma\) = 1.                          @ \(\sigma = E(v^2) = 1.\)
+   \(\delta\) = z
+   DO 10 I = 1, N
+   v(I) = 0.
+   DO 5 J = 1, N
+ 5 v(I) = v(I) + P(I, J) * A(J)
+   \(\delta\) = \(\delta\) - A(I) * x(I)
+10 \(\sigma\) = \(\sigma\) + A(I) * v(I)
+\end{fortran}
+
+\emph{Comment:} $v = PA^{\mathrm T}$, $\sigma = APA^{\mathrm T} + 1$, and
+$\delta = z - Ax$ have been computed.
+
+\begin{fortran}
+   \(\sigma\) = 1./\(\sigma\)
+   DO 20 I = 1, N
+   K(I) = v(I) * \(\sigma\)                @ Kalman gain
+   x(I) = x(I) + K(I) * \(\delta\)         @ state update
+   DO 20 J = I, N
+   P(I, J) = P(I, J) - K(I) * v(J)   @ conventional update
+20 P(J, I) = P(I, J)                    @ utilize symmetry
+\end{fortran}
+
+\emph{Comment:} Kalman gain, updated estimate and optimal covariance have been
+computed.
+
+\begin{fortran}
+   DO 30 I = 1, N
+   v(I) = 0.
+   DO 30 J = 1, N
+30 v(I) = v(I) + P(I, J) * A(J)
+   DO 40 J = 1, N
+   DO 40 I = 1, J
+   s = .5 * (P(I, J) - v(I) * K(J) + P(I, J) - v(J) * K(I))
+   P(I, J) = s + K(I) * K(J)         @ stabilized update
+40 P(J, I) = P(I, J)                    @ utilize symmetry
+\end{fortran}
+
+\emph{Comment:} $P$ is the updated covariance.
+
+\emph{Remarks:} (1)\quad Observe how the variables are redundantly used.
+Writing over old variables economizes on storage and results in a more
+compact implementation.
+
+(2)\quad Note that our FORTRAN implementation is purposely not strict. We
+freely use Greek letters and Latin lowercase letters because FORTRAN
+multisymbol names obfuscate the code and lowercase letters are often
+associated with vector terminology. The reader who is familiar with FORTRAN
+will have no difficulty implementing our codes.
+
+(3)\quad This mechanization has proven to be numerically better conditioned
+than the usual Joseph stabilized formula.
+
+\setcounter{equation}{0}
+\appendixsection{Appendix II.E\quad Data Processing Using the Potter Algorithm}{II.E}{Data Processing Using the Potter Algorithm}
+
+In this appendix we order the equations that are necessary for implementation
+of Potter's data processing method. A FORTRAN mechanization is included for
+the convenience of the reader interested in implementing this algorithm.
+
+\textbf{Initialization}
+\[
+  x_0,\ S_0 \qquad
+  \text{(initial estimate and square root error covariance,\footnotemark\ respectively)}
+\]
+\footnotetext{$P_0 = S_0S_0^{\mathrm T}$. If $P_0$ is diagonal, then one can
+take $S_0 = \operatorname{Diag}((P(1,1))^{1/2},\ldots,(P(n,n))^{1/2})$,
+otherwise one can use the Cholesky algorithm (cf. Appendix III.B) to compute
+$S_0$.}
+
+\textbf{Observation Processing}\footnote{Scalar observation processing.}
+\quad $(z_j = A_jx + v_j)$
+\begin{align*}
+  v_j^{\mathrm T} &= A_jS_j\\
+  \bar\sigma_j &= 1/(v_j^{\mathrm T}v_j + 1)
+    && \text{(predicted residual variance inverse)}\\
+  \bar K_j &= S_jv_j
+    && \text{(unweighted Kalman gain)}\\
+  \delta_j &= z_j - A_jx_j
+    && \text{(predicted residuals)}\\
+  x_{j+1} &= x_j + \bar K_j(\delta_j\bar\sigma_j)
+    && \text{(updated state estimate)}\\
+  \gamma_j &= \bar\sigma_j/(1 + \sqrt{\bar\sigma_j})\\
+  S_{j+1} &= S_j - (\gamma_j\bar K_j)v_j^{\mathrm T}
+    && \text{(square root covariance update)}
+\end{align*}
+
+\begin{tabbing}
+\textbf{Input}\quad \= $x, S$ \quad \= \textit{A priori} estimate and square root covariance\\
+                \> $z, A$ \> Measurement and measurement coefficients\\[0.5ex]
+\textbf{Output}\quad \> $x, S$ \> Updated estimate and square root covariance
+\end{tabbing}
+
+\begin{fortran}
+   \(\sigma\) = 1.                          @ \(\sigma = E(v^2) = 1.\)
+   \(\delta\) = z
+   DO 10 I = 1, N
+   v(I) = 0.
+   DO 5 J = 1, N
+ 5 v(I) = v(I) + S(J, I) * A(J)
+   \(\delta\) = \(\delta\) - A(I) * x(I)
+10 \(\sigma\) = \(\sigma\) + v(I) ** 2
+\end{fortran}
+
+\emph{Comment:} $v = S^{\mathrm T}A^{\mathrm T}$, $\sigma = 1 + v^{\mathrm T}v$,
+and $\delta = z - Ax$ have been computed.
+
+\begin{fortran}
+   \(\sigma\) = 1./\(\sigma\)                 @ \(\bar\sigma\), reciprocal of the innovations variance
+   \(\delta\) = \(\delta\) * \(\sigma\)         @ scaled computed residual
+   \(\gamma\) = \(\sigma\)/(1. + SQRT(\(\sigma\)))
+   DO 20 I = 1, N
+   \(\alpha\) = 0.
+   DO 15 J = 1, N
+15 \(\alpha\) = \(\alpha\) + S(I, J) * v(J)   @ \(\alpha = \bar K(I)\), the unweighted gain
+   x(I) = x(I) + \(\alpha\) * \(\delta\)      @ updated estimate
+   \(\alpha\) = \(\alpha\) * \(\gamma\)
+   DO 20 J = 1, N
+20 S(I, J) = S(I, J) - \(\alpha\) * v(J)    @ updated square root covariance
+\end{fortran}
+
+\endgroup
+
+\begin{chapterrefs}
+  \item Deutsch, R., ``Estimation Theory.'' Prentice-Hall, Englewood Cliffs,
+        New Jersey (1965).
+        \par\smallskip\noindent\hspace*{1.5em}This text, one of the first
+        books on this subject, contains excellent historical background.
+        Chapters 4, 5, and 8 contain supplementary material on least squares.
+  \item Battin, R. H., ``Astronautical Guidance,'' pp. 338--339. McGraw-Hill,
+        New York (1964).
+  \item Householder, A. S., ``The Theory of Matrices in Numerical Analysis.''
+        Ginn (Blaisdell), Waltham, Massachusetts (1964).
+        \par\smallskip\noindent\hspace*{1.5em}This classic text on numerical
+        linear algebra is tersely written but contains much to recommend it to
+        the computationally oriented estimation practitioner.
+  \item Carlson, N. A., Fast triangular factorization of the square root
+        filter, \textit{AIAA J.} 11, No. 9, 1259--1265 (1973).
+        \par\smallskip\noindent\hspace*{1.5em}The triangular factorization
+        reported here is clever and promising. Unfortunately the paper
+        contains several exaggerated and unsubstantiated claims, and these
+        cast aspersions on the paper's overall credibility.
+  \item Gill, P. E., Golub, G. H., Murray, W., and Saunders, M. A., Methods
+        for modifying matrix factorizations, \textit{Math. Comp.} 28, No.
+        126, 505--535 (1974).
+        \par\smallskip\noindent\hspace*{1.5em}This paper surveys some of the
+        lesser known methods of updating square root matrices. In particular
+        it contains an elegant, practical method for updating Cholesky factors
+        of $LDL^{\mathrm T} + aa^{\mathrm T}$, with $L$ unit lower
+        triangular, $D$ diagonal, and $a$ a vector. It also gives a stable and
+        efficient construction based on Householder orthogonal
+        transformations.
+  \item Athans, M., and Schweppe, F. C., Gradient matrices and matrix
+        calculations. MIT Lincoln Lab. Tech. Note 1965-53 (November 1965).
+        Available from the Clearinghouse for Federal Scientific and Technical
+        Information, No. AD 624426.
+  \item Athans, M., The matrix minimum principle. \textit{Information and
+        Control} 11, 592--606 (1968).
+\end{chapterrefs}
+
+\end{document}

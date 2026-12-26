@@ -1,0 +1,252 @@
+% !LW recipe = latexmk
+\documentclass[a4paper,11pt,twoside,openright]{report}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{mathtools}
+\usepackage{makeidx}
+\usepackage{fancyhdr}
+\usepackage{abraces}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{titlesec}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{alltt}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing,patterns,shapes.geometric}
+\usepackage{rotating}
+\usepackage{tocloft}
+\usepackage[perpage]{footmisc}
+\interfootnotelinepenalty=10000
+
+\makeindex
+
+\pagestyle{fancy}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter\quad #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+\fancyhead{}
+%Headers of Left-Even and Right-Odd pages
+\fancyhead[LE,RO]{\bfseries\thepage}
+%Headers of Left-Odd pages
+\fancyhead[LO]{\bfseries\rightmark}
+%Headers of Right-Even pages
+\fancyhead[RE]{\bfseries\leftmark}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[R]{\bfseries\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+\setlength{\headheight}{14pt}
+
+%Leave verso blank pages truly empty (no running head, no page number)
+\makeatletter
+\renewcommand{\cleardoublepage}{%
+  \clearpage
+  \if@twoside
+    \ifodd\c@page\else
+      \hbox{}\thispagestyle{empty}\newpage
+      \if@twocolumn\hbox{}\newpage\fi
+    \fi
+  \fi}
+\makeatother
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+%Give Roman chapter numbers enough room in the table of contents
+\setlength{\cftchapnumwidth}{3.5em}
+%Widen section-number column so VII.1, VIII.1, ... are separated from titles
+\setlength{\cftsecnumwidth}{3.5em}
+\setlength{\cftsubsecindent}{\dimexpr\cftsecindent+\cftsecnumwidth\relax}
+\setcounter{tocdepth}{3}
+
+%Original numbering: Roman chapters, sections I.1,
+%equations numbered by section as (3.1), (5.2), ...
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\thechapter.\arabic{section}}
+\makeatletter
+\@addtoreset{equation}{section}
+\makeatother
+\renewcommand{\theequation}{\arabic{section}.\arabic{equation}}
+
+%Unnumbered appendix heading at subsection level with TOC entry
+\newcommand{\appendixsection}[3]{%
+  \phantomsection
+  \subsection*{\centering\MakeUppercase{Appendix} #2\quad #3}%
+  \addcontentsline{toc}{subsection}{\texorpdfstring{Appendix #2\quad #3}{Appendix #2 #3}}%
+  \markright{#1}}
+
+%Monospaced FORTRAN listing (alltt allows math symbols in the code)
+\newenvironment{fortran}
+  {\par\small\begin{alltt}\catcode`\_=8 \catcode`\^=7 }
+  {\end{alltt}\par}
+
+\titleformat{\chapter}[display]
+  {\normalfont\Huge\bfseries\raggedright}
+  {\thechapter}{0.5ex}{\Huge\bfseries}
+\titlespacing*{\chapter}{0pt}{0pt}{2\baselineskip}
+
+%Footnote symbols as in the original: dagger, double dagger, ...
+\renewcommand{\thefootnote}{%
+  \ifcase\value{footnote}%
+  \or\dag\or\ddag\or\S\or\P\or\textbar\else\arabic{footnote}\fi}
+
+%References at the end of each chapter: unnumbered centred heading,
+%entries labelled [1], [2], ...
+\newenvironment{chapterrefs}
+  {\par\vspace{1.5\baselineskip}%
+   \phantomsection
+   \addcontentsline{toc}{section}{\texorpdfstring{\textit{References}}{References}}%
+   \begin{center}\textbf{References}\end{center}%
+   \begin{list}{[\arabic{enumi}]}%
+     {\usecounter{enumi}%
+      \setlength{\labelwidth}{2.2em}%
+      \setlength{\leftmargin}{2.4em}%
+      \setlength{\labelsep}{0.35em}%
+      \setlength{\topsep}{0.5em}%
+      \setlength{\itemsep}{0pt}%
+      \setlength{\parsep}{0pt}%
+      \setlength{\partopsep}{0pt}}}
+  {\end{list}}
+
+%Unnumbered front-matter chapter (Preface, Acknowledgments, ...)
+\newcommand{\frontchapter}[1]{%
+  \cleardoublepage
+  \chapter*{#1}%
+  \addcontentsline{toc}{chapter}{\texorpdfstring{\textit{#1}}{#1}}%
+  \markboth{#1}{}}
+
+%Fixed-format FORTRAN listings (1970s style)
+\lstdefinestyle{fortran77}{
+  language=Fortran,
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  extendedchars=true,
+  breaklines=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny,
+  xleftmargin=2em,
+  frame=none,
+  aboveskip=1\baselineskip,
+  belowskip=1\baselineskip
+}
+
+\title{Factorization Methods for Discrete Sequential Estimation}
+\author{Gerald J. Bierman}
+\date{1977}
+
+\bibliographystyle{plain}
+
+%Packages that are required to be loaded as late as possible according to their documentations
+\usepackage{subfiles}
+\usepackage[colorlinks=true]{hyperref}
+
+\begin{document}
+
+\pagenumbering{roman}
+
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\Huge\bfseries Factorization Methods\\[0.3em]
+   for Discrete Sequential\\[0.3em]
+   Estimation\par}
+  \vspace{2cm}
+  {\Large Gerald J. Bierman\par}
+  \vspace{1cm}
+  {\large \textbf{Reproduced by Hanbing PENG}\par}
+  \textbf{\today}
+  \vfill
+  {\large Dover Publications, Inc.\\
+   Mineola, New York\par}
+\end{titlepage}
+
+\thispagestyle{empty}
+\vspace*{6cm}
+\begin{center}
+  \textit{Copyright}\\[0.5em]
+  Copyright \copyright\ 1977 by Gerald J. Bierman\\
+  All rights reserved.\\[2em]
+  \textit{Bibliographical Note}\\[0.5em]
+  This Dover edition, first published in 2006, is an unabridged republication of
+  the work originally published in 1977 by Academic Press, Inc., New York.\\[2em]
+  \textit{International Standard Book Number: 0-486-44981-5}\\[2em]
+  Manufactured in the United States of America\\
+  Dover Publications, Inc., 31 East 2nd Street, Mineola, N.Y. 11501
+\end{center}
+\clearpage
+
+\thispagestyle{empty}
+\vspace*{8cm}
+\noindent To my colleagues\\
+whose interest in square root estimation\\
+motivated this monograph.
+\clearpage
+
+\tableofcontents
+
+\subfile{./Preface.tex}
+\subfile{./Acknowledgments.tex}
+\subfile{./Symbols.tex}
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+\chapter{Introduction}
+\markboth{I\quad Introduction}{}
+\subfile{./Ch01.tex}
+
+\chapter{Review of Least Squares Data Processing and the Kalman Filter Algorithm}
+\markboth{II\quad Least Squares and the Kalman Filter}{}
+\subfile{./Ch02.tex}
+
+\chapter{Positive Definite Matrices, the Cholesky Decomposition, and Some Applications}
+\markboth{III\quad PD Matrices and the Cholesky Factorization}{}
+\subfile{./Ch03.tex}
+
+\chapter{Householder Orthogonal Transformations}
+\markboth{IV\quad Householder Transformations}{}
+\subfile{./Ch04.tex}
+
+\chapter{Sequential Square Root Data Processing}
+\markboth{V\quad Sequential Square Root Data Processing}{}
+\subfile{./Ch05.tex}
+
+\chapter{Inclusion of Mapping Effects and Process Noise}
+\markboth{VI\quad Mapping Effects and Process Noise}{}
+\subfile{./Ch06.tex}
+
+\chapter{Treatment of Biases and Correlated Process Noise}
+\markboth{VII\quad Biases and Correlated Process Noise}{}
+\subfile{./Ch07.tex}
+
+\chapter{Covariance Analysis of Effects Due to Mismodeled Variables and Incorrect Filter \textit{a Priori} Statistics}
+\markboth{VIII\quad Covariance Analysis of Mismodeled Effects}{}
+\subfile{./Ch08.tex}
+
+\chapter{SRIF Error Analysis of Effects Due to Mismodeled Variables and Incorrect Filter \textit{a Priori} Statistics}
+\markboth{IX\quad SRIF Analysis of Mismodeled Effects}{}
+\subfile{./Ch09.tex}
+
+\chapter{Square Root Information Smoothing}
+\markboth{X\quad Square Root Information Smoothing}{}
+\subfile{./Ch10.tex}
+
+\subfile{./Bibliography.tex}
+\subfile{./Index.tex}
+
+\end{document}

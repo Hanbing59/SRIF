@@ -1,0 +1,530 @@
+% !LW recipe = latexmk
+\documentclass[./book_EN.tex]{subfiles}
+\begin{document}
+
+Square root information filtering is one of the principal topics of our
+estimation studies. Our SRIF mechanization depends on the Householder
+orthogonal transformation. In this chapter the Householder transformation will
+be defined and certain of its properties developed.
+
+\section{Review of Orthogonal Transformations}
+
+In this section we review the concept of an orthogonal transformation and how
+it can be applied to the least squares problem.
+
+\textbf{Definition}\quad Matrix $T$, $T(m,m)$ is an \emph{orthogonal matrix}
+iff $TT^{\mathrm T} = I$.
+
+Properties of orthogonal matrices that are useful to know are
+
+\textbf{Property A}\quad If $T_1$ and $T_2$ are orthogonal matrices, then so
+is $T_1T_2$.
+
+\textbf{Property B}\quad $T^{-1} = T^{\mathrm T}$ and $T^{\mathrm T}T = I$.
+
+\textbf{Property C}\quad For any $m$ vector $y$,
+\begin{equation}
+  \|Ty\| = \|y\|
+\end{equation}
+where $\|\cdot\|$ is the Euclidean norm ($\|y\| = (y^{\mathrm T}y)^{1/2}$).
+
+\textbf{Property D}\quad If $v$ is an $m$ vector of random variables with
+$E(v) = 0$, $E(vv^{\mathrm T}) = I$, then $\bar v = Tv$ has the same
+properties, i.e.,
+\begin{equation}
+  E(\bar v) = 0,\qquad E(\bar v\bar v^{\mathrm T}) = I
+\end{equation}
+While this property is trivial to verify, it is a little surprising that the
+components of the transformed noise vector remain uncorrelated.
+
+Properties C and D play an essential role in square root estimation.
+
+\section{Application of Orthogonal Matrices to the Least Squares Problem}
+
+Recall the least squares performance functional from Chapter
+II\footnote{For example $m$ is larger than $n$ when the \textit{a priori} is
+included as $n$ additional equations (cf. Eq. (II.5.4)).}:
+\[
+  J(x) = \|z - Ax\|^2,\quad A(m,n),\quad m \ge n
+\]
+and let $T$, $T(m,m)$ be an orthogonal matrix. Because of Property C, we can
+write
+\begin{equation}
+  J(x) = \|T(z - Ax)\|^2 = \|(Tz) - (TA)x\|^2
+\end{equation}
+Now the minimum of $J(x)$, $J(x_{\mathrm{ls}})$ is independent of $T$ and this
+can be exploited, i.e., $T$ can be chosen so that $(TA)$ has a
+computationally attractive form. Indeed, we shall show in Section IV.3 how $T$
+can be chosen so that
+\begin{equation}
+  TA = \begin{bmatrix} R\\ 0\end{bmatrix}
+  \begin{array}{l} \} n\\ \} m - n\end{array}
+\end{equation}
+where $R$ is an upper triangular matrix.
+
+If $Tz$ is partitioned,
+\begin{equation}
+  Tz = \begin{bmatrix} z_1\\ z_2\end{bmatrix}
+  \begin{array}{l} \} n\\ \} m - n\end{array}
+\end{equation}
+then $J(x)$ can be written
+as\footnote{Appendix IV.B contains the back substitution method for solving a
+triangular system $Rx = z_1$ (cf. (2.5)) and inverting a triangular matrix.}
+\begin{equation}
+  J(x) = \|z_1 - Rx\|^2 + \|z_2\|^2
+\end{equation}
+By reducing the least squares performance functional to the form (2.4), one
+can see by inspection that the minimizing $x_{\mathrm{ls}}$ must satisfy
+\begin{equation}
+  Rx = z_1
+\end{equation}
+and that
+\begin{equation}
+  J(x_{\mathrm{ls}}) = \|z_2\|^2
+\end{equation}
+These results are more elegant than is the brute force construction via the
+normal equations. More importantly, the solution using orthogonal
+transformations (Eqs. (2.2), (2.3), (2.5), and (2.6)) is less susceptible to
+errors due to computer roundoff. Proof of this assertion is beyond the scope
+of our studies, and the reader is referred to Lawson and Hanson [4] and
+Wilkinson [5] for details. We do, however, provide in Section V.5 examples
+illustrating numerical failures that arise in data processing problems.
+
+\section{The Householder Transformation}
+
+The Householder transformations to be discussed in this section are matrix
+representations corresponding to the geometric notion of a reflection. Let $u$
+be a nonzero vector and let $U_\perp$ be the plane perpendicular to $u$, i.e.,
+$u$ is the normal to the plane $U_\perp$. If $y$ is an arbitrary vector, then
+referring to Fig. IV.1 we can write an analytical expression for $y_r$, the
+\emph{reflection} of $y$ in the plane $U_\perp$. Thus if
+\begin{equation}
+  y = (y^{\mathrm T}\hat u)\hat u + v
+\end{equation}
+where $\hat u$ is a unit vector in the direction of $u$,
+$\hat u = u/\|u\|$, and $v$ is that part of $y$ that is orthogonal to $u$;
+then
+\begin{equation}
+  y_r = -(y^{\mathrm T}\hat u)\hat u + v
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.0]
+    \draw[->] (-3,0) -- (3,0) node[right] {$u$};
+    \draw[->] (0,-0.2) -- (0,2.2) node[above] {$U_\perp$};
+    \coordinate (O) at (0,0);
+    \coordinate (Y) at (2,1.5);
+    \coordinate (Yr) at (-2,1.5);
+    \coordinate (Top) at (0,1.5);
+    \draw[->,thick] (O) -- (Y) node[pos=0.7,below right] {$y$};
+    \draw[->,thick] (O) -- (Yr) node[pos=0.7,below left] {$y_r$};
+    \draw[->] (O) -- (Top) node[pos=0.4,left] {$v$};
+    \draw[->] (Y) -- (Yr) node[midway,above] {$y_r - y$};
+    \draw[dashed] (Y) -- (2,0);
+    \draw[dashed] (Yr) -- (-2,0);
+    \draw[decorate,decoration={brace,amplitude=4pt}] (2,0.1) -- (2,1.5)
+      node[midway,right=4pt] {$\|v\|$};
+    \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (-2,0) -- (0,0)
+      node[midway,below=3pt] {$T_u y$};
+    \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0,0) -- (2,0)
+      node[midway,below=3pt] {$T_u y$};
+  \end{tikzpicture}
+  \caption{Geometry of the Householder transformation.}
+\end{figure}
+
+Eliminating $v$ from these two equations gives
+\begin{equation}
+  y_r = y - 2(y^{\mathrm T}\hat u)\hat u
+  = (I - \beta uu^{\mathrm T})y
+\end{equation}
+where $\beta = 2/\|u\|^2 = 2/u^{\mathrm T}u$. The matrix
+$T_u = I - \beta uu^{\mathrm T}$ is fundamental for our applications. We now
+enumerate properties of the \emph{elementary Householder transformation} $T_u$
+that are useful for our estimation applications.
+
+\textbf{Property 1}\quad $T_u = T_u^{\mathrm T}$, $T_u$ is symmetric.
+
+\textbf{Property 2}\quad $T_u^2 = I$, $T_u$ is idempotent. This property and
+Property 1 show that $T_u$ is an orthogonal transformation.
+
+\emph{Remark:} One can demonstrate Property 2 algebraically by expanding
+$T_u^2$, or geometrically by referring to Fig. IV.1.
+
+\textbf{Property 3}\quad If $u(j) = 0$, then $(T_uy)(j) = y(j)$, i.e., if the
+$j$th component of $u$ is zero, then $T_u$ leaves the $j$th component of $y$
+unchanged.
+
+\textbf{Property 4}\quad If $u \perp y$, then $T_uy = y$.
+
+\textbf{Property 5}
+\begin{equation}
+  T_uy = y - \gamma u,\qquad \gamma = 2y^{\mathrm T}u/u^{\mathrm T}u
+\end{equation}
+Property 5 is pragmatically important. Formation of $T_u$ as a precursor to
+computing $T_uy$ requires an order of magnitude more computation than does
+the direct evaluation of $T_uy$ using Property 5. Further, this property shows
+that storage of the matrix $T_u$ is not necessary. This point is especially
+important when $m$ is large.
+
+\textbf{Triangularizing a Matrix Using Householder Transformations}
+
+We turn now to the development of a property that is basic for matrix
+triangularization. Given $y$, let us choose the direction of $u$ so that
+$y_r = T_uy$ lies along $e_1$, i.e., $T_uy = (\sigma,0,\ldots,0)^{\mathrm T}$.
+From Property C, Eq. (1.1), the length of $y$ is invariant, therefore
+\[
+  \|T_uy\| = |\sigma| = (y^{\mathrm T}y)^{1/2}
+\]
+The direction of $u$ can be obtained from Property 5, Eq. (3.4),
+\begin{equation}
+  u = \operatorname{const}(y - \sigma e_1)
+\end{equation}
+This result leads us to:
+
+\textbf{Property 6}\quad Let $\sigma = \mathrm{sgn}(y(1))(y^{\mathrm T}y)^{1/2}$
+and define $u(1) = y(1) + \sigma$, $u(j) = y(j)$, $j > 1$. Then
+$T_uy = -\sigma e_1$ and $2/u^{\mathrm T}u = 1/(\sigma u(1))$.
+
+\emph{Remark:} The geometric significance of (3.5) is apparent from Fig. IV.1
+where it is shown that $y_r - y$ is orthogonal to $U_\perp$ and so is parallel
+to $u$.
+
+A direct expansion of $u^{\mathrm T}u$ shows that $u^{\mathrm T}u = 2\sigma u(1)$,
+and the sign of $\sigma$ is chosen to maximize $|u(1)|$. In the application of
+$T_u$ to other vectors the term $1/(\sigma u(1))$ appears, and maximizing
+$|u(1)|$ avoids numerical problems. If Property 6 is applied to a matrix $A$
+(with $y$ as the first column of $A$), the step that is fundamental to matrix
+triangularization results.
+
+\noindent\textbf{Lemma 3.1}\quad Let $A(m,n)$ be given. Then there exists an
+orthogonal transformation $T_u$ such that
+\begin{equation}
+  T_uA = \begin{array}{cc}
+    \overbrace{\phantom{s}}^{1}\ \overbrace{\phantom{\tilde A}}^{n-1} & \\[-1ex]
+    \left[\begin{array}{c|c}
+      s & \\ \hline
+      \mathbf{0} & \tilde A
+    \end{array}\right]
+    & \begin{array}{l} \} 1\\ \} m - 1\end{array}
+  \end{array}
+\end{equation}
+\emph{Remark:} $s$ and $\tilde A$ are computed directly from $A$ (cf. Appendix
+IV.A), and the matrix $T_u$ is only implicit. Computer mechanization of the
+basic result (3.6) requires no additional computer storage other than that used
+for $A$, because $A$ and $\tilde A$ share common storage and $T_u$ is not
+explicitly computed.
+
+Repeated application of Property 3 and the lemma gives the matrix
+triangularization algorithm:
+
+\noindent\textbf{Theorem 3.1 (Matrix Triangularization)}\quad Let
+$A(m,n) = A_1$, and for each $j$ choose an elementary Householder matrix $T_j$
+so that
+\begin{equation}
+  T_jA_j = \left[\begin{array}{cc}
+      s_j & a_j^{\mathrm T}\\
+      0 & A_{j+1}
+    \end{array}\right]
+  \begin{array}{l} \} 1\\ \} m - j\end{array}
+  \qquad j = 1,\ldots,k\quad (k \le n)
+\end{equation}
+Then
+\begin{equation}
+  T = \begin{bmatrix} I_{k-1} & 0\\ 0 & T_k\end{bmatrix}
+      \cdots
+      \begin{bmatrix} I_1 & 0\\ 0 & T_2\end{bmatrix}T_1
+\end{equation}
+is an orthogonal transformation and
+\begin{equation}
+  TA = \left[\begin{array}{cccccc}
+      s_1 & & & & & a_1^{\mathrm T}\\
+      & s_2 & & & & a_2^{\mathrm T}\\
+      & & \ddots & & & \vdots\\
+      & & & s_k & & a_k^{\mathrm T}\\ \hline
+      & & \mathbf{0} & & & A_{k+1}
+    \end{array}\right]
+\end{equation}
+It is important to note that the triangularization algorithm (3.7) does not
+require computation or storage of the orthogonal matrix $T$. None of our
+intended estimation applications requires $T$ and for this reason computer
+implementation involves only (3.7). This process is developed in greater
+detail in Appendix IV.A.
+
+This theorem is the cornerstone of the square root information algorithms that
+are developed in this book. Observe how the $A_j$ are implicitly defined by
+recursion (3.7). Note also that the $j$th step of this recursion also defines
+the scalar $s_j$ and the $n-j$ component row vector $a_j^{\mathrm T}$. In
+Appendix IV.A the implicit relations for $s_j$, $a_j^{\mathrm T}$, and
+$A_{j+1}$ are made explicit and a FORTRAN mechanization is given in Appendix
+VII.B.
+
+Turning our attention to Eq. (3.9), we observe that the $j$th transformation
+zeros the $j$th column of $A$, below row $j$; determines the elements of the
+$j$th row that are to the right of the $j$th column, with $s_j$ as the $j$th
+diagonal element; and does not alter, in any way, the rows above the $j$th.
+Thus the algorithm of the theorem can be used to orthogonally transform a
+matrix to a partially triangular form.
+
+In our investigations we will have occasion to use this theorem (cf. Fig.
+IV.2) with
+\begin{enumerate}[label=(\alph*),leftmargin=2.5em]
+  \item $k = m < n$; in which case the lower triangular portion of the
+        transformed matrix will contain zeros.
+  \item $m = n = k$; which corresponds to the transformation of $A$ to an
+        upper triangular form.
+  \item $m > n = k$; in this case $A$ is transformed to an upper triangular
+        form, but the block of zeros below the diagonal is not a triangular
+        array.
+  \item $m > n > k$; corresponds to the partial triangularization depicted
+        in (3.9).
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.9]
+    % (a)
+    \begin{scope}
+      \draw (0,0) rectangle (3,1.5);
+      \draw (0,1.5) -- (1.5,0);
+      \node at (0.55,0.4) {\large$\mathbf{0}$};
+      \draw[decorate,decoration={brace,amplitude=3pt}] (0,1.55) -- (3,1.55)
+        node[midway,above=3pt] {$n$};
+      \draw[decorate,decoration={brace,amplitude=3pt,mirror}] (-0.05,0) -- (-0.05,1.5)
+        node[midway,left=3pt] {$m$};
+      \draw[decorate,decoration={brace,amplitude=3pt,mirror}] (0,-0.05) -- (3,-0.05)
+        node[midway,below=3pt] {$m$};
+      \node at (1.5,-0.9) {(a)};
+    \end{scope}
+    % (b)
+    \begin{scope}[xshift=4.2cm]
+      \draw (0,0) rectangle (1.5,1.5);
+      \draw (0,1.5) -- (1.5,0);
+      \node at (0.5,0.45) {\large$\mathbf{0}$};
+      \draw[decorate,decoration={brace,amplitude=3pt}] (0,1.55) -- (1.5,1.55)
+        node[midway,above=3pt] {$n$};
+      \draw[decorate,decoration={brace,amplitude=3pt,mirror}] (-0.05,0) -- (-0.05,1.5)
+        node[midway,left=3pt] {$n$};
+      \node at (0.75,-0.9) {(b)};
+    \end{scope}
+    % (c)
+    \begin{scope}[xshift=7cm]
+      \draw (0,0) rectangle (1.5,2.4);
+      \draw (0,2.4) -- (1.5,0.9);
+      \node at (0.55,0.7) {\large$\mathbf{0}$};
+      \draw[decorate,decoration={brace,amplitude=3pt}] (0,2.45) -- (1.5,2.45)
+        node[midway,above=3pt] {$n$};
+      \draw[decorate,decoration={brace,amplitude=3pt,mirror}] (-0.05,0) -- (-0.05,2.4)
+        node[midway,left=3pt] {$m$};
+      \draw[decorate,decoration={brace,amplitude=3pt}] (1.55,0.9) -- (1.55,2.4)
+        node[midway,right=3pt] {$n$};
+      \node at (0.75,-0.9) {(c)};
+    \end{scope}
+    % (d)
+    \begin{scope}[xshift=10cm]
+      \draw (0,0) rectangle (2.5,2.4);
+      \draw (0,2.4) -- (0.8,1.6);
+      \draw (0.8,1.6) -- (0.8,0);
+      \node at (0.3,0.9) {\large$\mathbf{0}$};
+      \draw[decorate,decoration={brace,amplitude=3pt}] (0,2.45) -- (2.5,2.45)
+        node[midway,above=3pt] {$n$};
+      \draw[decorate,decoration={brace,amplitude=3pt,mirror}] (-0.05,0) -- (-0.05,2.4)
+        node[midway,left=3pt] {$m$};
+      \draw[decorate,decoration={brace,amplitude=3pt,mirror}] (0,-0.05) -- (0.8,-0.05)
+        node[midway,below=3pt] {$k$};
+      \node at (1.25,-0.9) {(d)};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Schematic visualization of the various matrix triangularization
+  applications.}
+\end{figure}
+
+\begingroup
+\setcounter{equation}{0}
+\renewcommand{\theequation}{A.\arabic{equation}}
+\appendixsection{Appendix IV.A\quad Householder Transformation Triangularization}{IV.A}{Annihilating the First Column of a Matrix Using the Householder Transformation}
+
+Let $A(m,n)$ be given. Then the basic operation of the triangularization
+process is the construction of the scalar $s$ and $\tilde A(m,n-1)$ so that
+\begin{equation}
+  T_uA = \left[\begin{array}{cc}
+      s & \\
+      \mathbf{0} & \tilde A
+    \end{array}\right]
+\end{equation}
+The algorithms for computing $s$ and $\tilde A$ are direct applications of
+Property 6 and Lemma 3.1:
+\begin{align}
+  s &= -\mathrm{sgn}(A(1,1))
+    \left(\sum_{i=1}^{m}[A(i,1)]^2\right)^{1/2}\\
+  u(1) &= A(1,1) - s\\
+  u(i) &= A(i,1),\qquad i = 2,\ldots,m\\
+  \beta &= 1/(su(1))
+\end{align}
+For $j = 2,\ldots,n$, evaluate Eqs. (A.6)--(A.7) (apply $T$ to the successive
+columns of $A$):
+\begin{align}
+  \gamma &:= \beta\cdot\sum_{i=1}^{m} u(i)A(i,j)\\
+  \tilde A(i,j-1) &= A(i,j) + \gamma u(i),\qquad i = 1,\ldots,m
+\end{align}
+Appendix VII.B contains a FORTRAN mechanization of the orthogonal reduction of
+a rectangular matrix to a triangular form; there we omit $\tilde A$ and
+replace (A.7) by
+\[
+  A(i,j) := A(i,j) + \gamma u(i)
+\]
+
+\setcounter{equation}{0}
+\renewcommand{\theequation}{B.\arabic{equation}}
+\appendixsection{Appendix IV.B\quad Solution of Triangular Systems}{IV.B}{Solution of the Triangular System $Rx = y$ and Inversion of a Triangular Matrix}
+
+In our applications of square root estimation we shall frequently be
+interested in solving
+\begin{equation}
+  Rx = z
+\end{equation}
+where $R(n,n)$ is upper triangular (and assumed nonsingular). If only the
+solution $x$ is needed, one should not circuitously compute $R^{-1}$, and then
+$R^{-1}z$. The following back substitution algorithm computes $x$ directly.
+
+For $j = n,n-1,\ldots,1$, compute
+\begin{equation}
+  x(j) = \left(z(j) - \sum_{k=j+1}^{n} R(j,k)x(k)\right)/R(j,j)
+\end{equation}
+Note that the algorithm is about as complicated as a matrix multiplication.
+One can, if desired, write the $x(j)$ over the $z(j)$. This is convenient for
+some applications.
+
+If one has specific need for the inverse $R^{-1} = U$, it can be computed using
+a bordering algorithm that is in keeping with the spirit of recursive
+computation, which is the theme of this text. The following identity for
+triangular matrices is easily verified:
+\begin{equation}
+  \begin{bmatrix}
+    R_j & y\\
+    0 & \sigma_{j+1}
+  \end{bmatrix}^{-1}
+  = \begin{bmatrix}
+    R_j^{-1} & -R_j^{-1}y\sigma_{j+1}^{-1}\\
+    0 & \sigma_{j+1}^{-1}
+  \end{bmatrix}
+  = R_{j+1}^{-1}
+\end{equation}
+This relation (cf. Householder (1964), pp. 125--126) enables one to compute
+recursively the inverse of an ever larger matrix, i.e., if
+$R_j^{-1} = U_j$, where $R_j$ is the upper left $j\times j$ partition of $R$,
+then
+\begin{equation}
+  U_{j+1} = \begin{bmatrix}
+    U_j & -U_j(R(1,j+1),\ldots,R(j,j+1))^{\mathrm T}\sigma_{j+1}\\
+    0 & \sigma_{j+1}
+  \end{bmatrix}
+\end{equation}
+where $\sigma_{j+1} = 1/R(j+1,j+1)$.
+
+This result is readily transformed into algorithmic form by setting
+$U = R^{-1}$,
+\begin{equation}
+  U(1,1) = 1/R(1,1)
+\end{equation}
+For $j = 2,\ldots,n$ evaluate (B.6) and (B.7),
+\begin{equation}
+  U(j,j) = 1/R(j,j)
+\end{equation}
+\begin{equation}
+  U(k,j) = -\left(\sum_{l=k}^{j-1} U(k,l)R(l,j)\right)U(j,j),
+  \qquad k = 1,\ldots,j-1
+\end{equation}
+
+\emph{Remarks:} (1)\quad $R^{-1}$ is computed a column at a time so that it can
+be expanded if one wants to consider augmenting the list of parameters.
+
+(2)\quad The inversion is such that if desired one can store the inverse in the
+locations previously assigned to $R$.
+
+A FORTRAN mechanization of Eqs. (B.5)--(B.7) follows.
+
+\emph{Comment:} $U = R^{-1}$, where $R$ is upper triangular, and $U$ can
+replace $R$ if desired.
+
+\begin{fortran}
+   U(1, 1) = 1./R(1, 1)
+   DO 20 J = 2, N
+   U(J, J) = 1./R(J, J)
+   JM1 = J - 1
+   DO 20 K = 1, JM1
+   SUM = 0.
+   DO 10 I = K, JM1
+10 SUM = SUM - U(K, I) * R(I, J)
+20 U(K, J) = SUM * U(J, J)
+\end{fortran}
+
+In applications where computer storage is at a premium and/or where storage of
+the triangular matrix as a doubly dimensioned array is not feasible, one may
+store the upper triangular portions of $R$ and $U$ as vectors (cf. Appendix
+VII.B and Section III.2). It is still possible to compute $R^{-1}$ based on
+Eqs. (B.5)--(B.7), but now one also calculates a variety of indices (matrix
+subscripts). Since computers generally add and subtract more rapidly than they
+multiply and divide there is a strong motivation to arrange the index
+computations in a recursive incremental form. To illustrate our point, and
+because matrix inversion of triangular, vector-stored matrices is not uncommon
+in SRIF applications (cf. Chapter VII) we include a FORTRAN mechanization of
+this algorithm.
+
+\emph{Comments:} $U = R^{-1}$, where $R$ is an upper triangular matrix; $U$
+and $R$ are stored as vectors of dimension $N(N+1)/2$; and $U$ can replace $R$
+if desired.
+
+\begin{fortran}
+   U(1) = 1./R(1)                    @ R(1) = R(1, 1)
+   JJ = 1
+   DO 20 J = 2, N
+   \(\overline{J\!J}\) = JJ                        @ \(\overline{J\!J} = J(J-1)/2 = (J-1, J-1)\)
+   JJ = JJ + J                       @ JJ = J(J+1)/2 = (J, J)
+   U(JJ) = 1./R(JJ)
+   JM1 = J - 1
+   KK = 0
+   DO 20 K = 1, JM1
+   KK = KK + K                       @ KK = K(K+1)/2
+   KI = KK
+   SUM = 0.
+   DO 10 I = K, JM1
+   SUM = SUM - U(KI) * R(\(\overline{J\!J}\) + I)
+                                     @ KI = (K, I), \(\overline{J\!J}+I=(I,J)\)
+10 KI = KI + I                       @ KI = (K, I+1)
+20 U(\(\overline{J\!J}\) + K) = SUM * U(JJ)   @ \(\overline{J\!J}+K=(K,J)\)
+\end{fortran}
+
+This mechanization is a direct consequence of the previous one. The conversion
+to triangular form is accomplished by identifying $J(J-1)/2 + I$ with $(I,J)$
+(cf. Section III.3). Note that recursively incrementing $KK$, $JJ$, and $KI$
+saves computation.
+
+\endgroup
+
+\begin{chapterrefs}
+  \item Golub, G. H., Numerical methods for solving linear least squares
+        problems, \textit{Num. Math.} 7, 206--216 (1965).
+        \par\smallskip\noindent\hspace*{1.5em}Tutorial, well written, and
+        full of useful information.
+  \item Businger, P., and Golub, G. H., Linear least squares solutions by
+        Householder transformations, \textit{Num. Math.} 7, 269--276 (1965).
+        \par\smallskip\noindent\hspace*{1.5em}This reference is a computer
+        program.
+  \item Lawson, C. L., and Hanson, R. J., Extensions and applications of the
+        Householder algorithm for solving linear least squares problems,
+        \textit{Math. Comp.} 23, No. 108, 787--812 (1969).
+        \par\smallskip\noindent\hspace*{1.5em}Well written and full of useful
+        information.
+  \item Lawson, C. L., and Hanson, R. J., ``Solving Least Squares
+        Problems.'' Prentice-Hall, Englewood Cliffs, New Jersey (1974).
+        \par\smallskip\noindent\hspace*{1.5em}This book gives an in-depth,
+        comprehensive treatment of the numerical techniques that apply to
+        ill-conditioned least squares problems.
+  \item Wilkinson, J., Error analysis of transformations based on the use of
+        matrices of the form $I - 2ww^{\mathrm T}$, in ``Errors in Digital
+        Computation'' (L. B. Rall, ed.), Volume II, pp. 77--101. Wiley, New
+        York (1965).
+\end{chapterrefs}
+
+\end{document}

@@ -1,0 +1,377 @@
+% !LW recipe = latexmk
+\documentclass[./book_EN.tex]{subfiles}
+\begin{document}
+
+\frontchapter{Index}
+\markboth{Index}{Index}
+
+\newcommand{\idxletter}[1]{%
+  \par\addvspace{0.8\baselineskip}%
+  {\centering\textbf{\large #1}\par}%
+  \addvspace{0.4\baselineskip}%
+  \nopagebreak}
+
+\newcommand{\idxitem}[1]{%
+  \par\begingroup
+  \leftskip=0pt\hangindent=1.5em\hangafter=1
+  \noindent #1\par
+  \endgroup}
+
+\newcommand{\idxsub}[1]{%
+  \par\begingroup
+  \leftskip=1.2em\hangindent=1.5em\hangafter=1
+  \noindent #1\par
+  \endgroup}
+
+\newcommand{\idxsubsub}[1]{%
+  \par\begingroup
+  \leftskip=2.4em\hangindent=1.5em\hangafter=1
+  \noindent #1\par
+  \endgroup}
+
+\small
+\setlength{\columnsep}{1.8em}
+
+\begin{multicols}{2}
+\raggedcolumns
+
+\idxletter{A}
+
+\idxitem{Accuracy analysis, 184}
+\idxitem{Actual covariance, \textit{see} Covariance, actual}
+\idxitem{Actual information array, 185}
+\idxitem{Agee, W. S., \textit{see} Agee--Turner}
+\idxitem{Agee--Turner, 24, 44--47, \textit{see also} $U$--$D$ factorization}
+
+\idxletter{B}
+
+\idxitem{Batches of observations, 75--76, 113}
+\idxitem{Bias-free estimate, 198}
+\idxitem{Biases, treatment of, 13--32, 68--112, 171--178, 217--219}
+\idxitem{Bierman, G. J., 9, 76--81, 161, 216, 223, 232}
+\idxitem{Bryson--Frazier smoother, modified, 223--225}
+
+\idxletter{C}
+
+\idxitem{Carlson, N. A., 68, 81, 112, \textit{see also} Measurement
+  updating algorithms}
+\idxitem{Cholesky matrix factorization, \textit{see} Matrix factorization}
+\idxitem{Coefficient mismodeling, 188--189}
+\idxitem{Colored noise, 150, 166, \textit{see also} Correlated process noise}
+\idxsub{consider variables, 172--173, 202, 204--209}
+\idxsub{mismodeling, 165, 178--181}
+\idxitem{Computational efficiency}
+\idxsub{filter, 82--90, 149--150, 153--154, 161}
+\idxsub{smoother, 154, 225, 232}
+\idxitem{Computed covariance, \textit{see} Covariance, computed}
+\idxitem{Computed estimate, \textit{see} Estimate}
+\idxitem{Condition number, 90}
+\idxitem{Consider}
+\idxsub{covariance, \textit{see} Covariance, consider}
+\idxsub{filter, 163, 165, 166, 170--171, 182}
+\idxsub{parameters, 164, 166, 171--178}
+\idxsub{smoothed covariance, \textit{see} Covariance, smoothed}
+\idxitem{Correlated observation errors, 49--50, \textit{see also} Normalized
+  measurements}
+\idxitem{Correlated process noise, 135--136, 150--152, 171--178,
+  \textit{see also} Colored noise}
+\idxitem{Correlation coefficients, 34, 37}
+\idxitem{Covariance, 17, 114}
+\idxsub{actual, 163, 167, 169, 201}
+\idxsub{\textit{a posteriori}, 20}
+\idxsub{computed, 140, 144, 148, 163}
+\idxsub{consider, 11, 140, 164, 165, 201}
+\idxsubsub{Curkendall generalized consider, 170}
+\idxsubsub{general batch filter consider, 168}
+\idxsubsub{generalized consider, 164, 170}
+\idxsub{filter, 144}
+\idxsub{information filter computed, 27}
+\idxsub{numerical deterioration, 96--100}
+\idxsub{optimistic, 162--163}
+\idxsub{predicted, 119}
+\idxsub{smoothed, 216, 218, 221, 224, 229--230}
+\idxsub{smoothed computed, 219, 204--209}
+\idxsub{smoothed consider, 219}
+\idxsub{SRIF computed, 70, 144}
+\idxsub{standard consider, 170}
+\idxsub{true, \textit{see} Covariance, actual}
+
+\idxletter{D}
+
+\idxitem{Data equation, 5, 9, 69, 70, 115--122, 136, 141--142, 186,
+  214--220}
+\idxitem{Data normalization, \textit{see} Normalized measurements}
+\idxitem{Data processing, \textit{see} Measurement updating algorithms}
+\idxitem{Data whitening, 47--51}
+\idxitem{Duality}
+\idxsub{between information and covariance algorithms, 129--131, 134}
+\idxsub{between Kalman filter and mB-F smoother, 224}
+\idxitem{Dyer--McReynolds, 8--9, 121, 134}
+\idxitem{Dynamic model, 136, 145, 191}
+
+\idxletter{E}
+
+\idxitem{Elementary Householder transformation, 60}
+\idxitem{Epoch state}
+\idxsub{DMCS mechanization, 225--230}
+\idxsub{SRIF mechanization, 152--161, 213}
+\idxitem{Equivalence}
+\idxsub{of Kalman covariance filter and the SRIF, 19--22, 123--124}
+\idxsub{of RTS covariance smoother and the SRIS, 220--222}
+\idxitem{Error analysis, 184, 210}
+\idxitem{Error analysis algorithms, 165--181, 185--202, 204--209,
+  \textit{see also} Covariance}
+\idxitem{Error equations, 118, 122, 168, 200}
+\idxitem{Estimate}
+\idxsub{bias-free, 198}
+\idxsub{filter, 114}
+\idxsub{filter computed, 139, 144, 188, 199}
+\idxsub{information filter, 27}
+\idxsub{least squares, 15, 17}
+\idxsub{minimum variance, 19}
+\idxsub{notation for, 115}
+\idxsub{predicted, 114, 119, 122, 211}
+\idxsub{smoothed, 114, 215, 218, 222, 224}
+\idxsub{smoothed computed, 219, 225--231}
+\idxsub{SRIF, 138, 144, 198--200}
+\idxsub{unbiased, 16, 17, 19, 21, 122}
+\idxitem{Euclidean norm, 14, 57}
+\idxitem{Expectation operator, 15}
+\idxitem{Exponentially correlated noise, 152, \textit{see also} Correlated
+  process noise}
+\idxitem{Extra precision, 96}
+
+\idxletter{F}
+
+\idxitem{Filter, algorithms, \textit{see} Measurement updating algorithms,
+  Time updating algorithms}
+\idxitem{Filter divergence, 6, 162}
+\idxitem{Filter estimate, 114}
+\idxitem{Filter model, \textit{see} Dynamic model}
+\idxitem{First variation, 14, 21, 35}
+\idxitem{FORTRAN algorithm mechanization, \textit{see also} Measurement
+  updating algorithms; Time updating algorithms}
+\idxsub{Kalman data processing, 29}
+\idxsub{lower triangular Cholesky factorization, 54--55}
+\idxsub{Potter data processing, 31}
+\idxsub{SRIF epoch state time update, 158--160}
+\idxsub{SRIF measurement update, 156--158}
+\idxsub{triangular covariance square root measurement update, 102}
+\idxsub{triangular matrix inversion, 65, 66}
+\idxsub{$U$--$D$ factorization, 53, 54}
+\idxsub{$U$--$D$ measurement update, 100--101}
+\idxsub{$U$--$D$ rank 1 matrix update, 55}
+\idxsub{$U$--$D$ time update, 132--133}
+\idxsub{upper triangular Cholesky factorization, 53}
+
+\idxletter{G}
+
+\idxitem{Gain}
+\idxsub{Kalman filter, 21}
+\idxsub{RTS smoother, 218, 221--222}
+\idxitem{Generalized consider covariance, \textit{see} Covariance,
+  generalized consider}
+\idxitem{Golub, G., 8, 69, 91}
+\idxitem{Gram--Schmidt orthogonalization, 124--129}
+
+\idxletter{H}
+
+\idxitem{Householder transformations, 59--63}
+
+\idxletter{I}
+
+\idxitem{Information}
+\idxsub{data processing algorithm, 27}
+\idxsub{filter, 27}
+\idxsub{matrix, 16}
+\idxitem{Information array, 27, 69, 71, 121, 136, 143, 185,
+  \textit{see also} Error analysis algorithms}
+\idxsub{augmented, 71}
+
+\idxletter{K}
+
+\idxitem{Kalman}
+\idxsub{data processing mechanization, 28, 104}
+\idxsub{gain, 21}
+\idxsub{measurement update formula, 22}
+\idxsub{time update formula, 122}
+\idxitem{Kalman filter}
+\idxsub{extended, 5--6}
+\idxsub{linearized, 5--6}
+\idxitem{Kaminski, P. G., 111, 130, 216}
+\idxitem{Kronecker delta, 114}
+
+\idxletter{L}
+
+\idxitem{Least squares, weighted, 21, 48, \textit{see also} Normalized
+  measurements}
+\idxitem{Least squares filter, 169}
+\idxitem{Least squares performance functional, 14, 16, 19, 58--59, 74, 116,
+  121, 212, 214}
+\idxitem{Likelihood functional, 116, 121, \textit{see also} Least squares
+  performance functional}
+
+\idxletter{M}
+
+\idxitem{Matrix factorization}
+\idxsub{lower triangular, 40}
+\idxsub{square root free, 42, 52, \textit{see also} $U$--$D$ factorization}
+\idxsub{upper triangular, 51--54}
+\idxitem{Matrix inversion lemma, 26}
+\idxitem{Matrix square root, \textit{see} Square root matrix}
+\idxitem{Matrix trace, 20}
+\idxitem{Matrix triangularization, 60--63, 93--96}
+\idxsub{Lass method, 76, 93--94}
+\idxsub{partial triangularization, 62, 120}
+\idxitem{Mean square observation error, 14, \textit{see also} Least squares
+  performance functional}
+\idxitem{Measurement updating algorithms}
+\idxsub{arithmetic operation counts, 82--90}
+\idxsub{Bierman $U$--$D$ factorization, 77--78, 107}
+\idxsub{conventional Kalman, 22, 104}
+\idxsub{Joseph, \textit{see} Measurement updating algorithm, stabilized
+  Kalman}
+\idxsub{normal equation, 27, 109}
+\idxsub{Potter square root covariance, 31, 106}
+\idxsub{square root information, \textit{see} SRIF}
+\idxsub{SRIF, 71, 110--111, 156--158, 190}
+\idxsub{stabilized Kalman, 7, 28, 82, 105}
+\idxsub{triangular square root covariance, 81, 108}
+\idxitem{Minimum variance}
+\idxsub{estimate, 19, \textit{see also} Estimate}
+\idxsub{filter criterion, 19, 162, \textit{see also} Least squares
+  performance functional}
+\idxsub{smoother criterion, 213}
+\idxitem{Mismodeling, 164--165}
+\idxitem{Model decomposition, 174--178, 217--219, 228}
+\idxitem{MWG--S matrix factorization, 127, 148}
+
+\idxletter{N}
+
+\idxitem{Nishimura, T., 122, 183--184, 210}
+\idxitem{Normal equations, 15, \textit{see also} Information}
+\idxitem{Normalized measurements, 15, 21, 48, 167, 169}
+\idxitem{Numerical failure, examples of, 92--100}
+
+\idxletter{O}
+
+\idxitem{Observation partials, 14, \textit{see also} Kalman, filter,
+  linearized}
+\idxitem{One-at-a-time processing}
+\idxsub{DMCS, 228--229}
+\idxsub{SRIF, 153--154, 158--160, 226--227}
+\idxsub{$U$--$D$, 147--148}
+\idxitem{Optimistic covariance, 162--163}
+\idxitem{Orthogonal matrix, 57}
+\idxitem{Orthogonal transformations, 57--58}
+
+\idxletter{P}
+
+\idxitem{Perturbation matrix, 139, 199}
+\idxitem{Positive definite (PD) matrix, 33, 163}
+\idxsub{properties of, 34--37}
+\idxitem{Potter, J. E., 7--8, 22--25, 31, 84--89, \textit{see also}
+  Measurement updating algorithms}
+\idxitem{Predicted covariance, 119}
+\idxitem{Predicted estimate, 114, 119, 122, 211}
+\idxitem{Predicted measurement residual, 21--22, 28, \textit{see also} Least
+  squares performance functional; SOS}
+\idxitem{Prediction, 211}
+\idxitem{Process noise, 113--114, 122, \textit{see also} Time updating
+  algorithms; Correlated process noise}
+\idxitem{Pseudoepoch state variables, \textit{see} Pseudoinitial condition
+  state variables}
+\idxitem{Pseudoinitial condition state variables, 153, 213,
+  \textit{see also} Epoch state}
+\idxitem{Pseudoinverse, 92--93}
+
+\idxletter{Q}
+
+\idxitem{Quadratic form, 33}
+
+\idxletter{R}
+
+\idxitem{Random samples, 51}
+\idxitem{Rauch--Tung--Striebel (RTS) smoothing algorithm, 220--222, 231,
+  \textit{see also} Smoothing}
+\idxitem{Rectangular square root matrix, 195, \textit{see also} Square root
+  matrix}
+\idxitem{Reflection, 59, \textit{see also} Householder transformations}
+
+\idxletter{S}
+
+\idxitem{Schmidt, S., 5--7}
+\idxitem{Schmidt consider filter, \textit{see} Consider, filter}
+\idxitem{Sensitivity matrix}
+\idxsub{coefficient mismodeling, 189}
+\idxsub{filter, 139, 144, 148, 170, 177--178, 199}
+\idxsub{smoother, 217--219, 229}
+\idxitem{Smoothed covariance, \textit{see} Covariance, smoothed}
+\idxitem{Smoothed estimate, \textit{see} Estimate, smoothed}
+\idxitem{Smoothed sensitivity, \textit{see} Sensitivity matrix, smoother}
+\idxitem{Smoothed state}\nopagebreak
+\idxsub{estimate, 216, 218, 222, 224}
+\idxsub{recursion, 215}
+\idxsub{sensitivity, 217--219, 229}
+\idxitem{Smoothing, 211--232}
+\idxsub{DMCS, 214, 216, 225--231}
+\idxsub{fixed interval, 212}
+\idxsub{gain, \textit{see} Gain}
+\idxsub{mBF, 223--225}
+\idxsub{SRIF input, 142, 154, 159--160}
+\idxsub{SRIS algorithm, 216, 228--229}
+\idxitem{SOS (Sum of Squares), 71, 73--75}
+\idxitem{Square root covariance, 202, \textit{see also} Measurement updating
+  algorithms}
+\idxitem{Square root information filter (SRIF), \textit{see} SRIF}
+\idxitem{Square root information smoother (SRIS), \textit{see} Smoothing}
+\idxitem{Square root matrix, 17--18, 37, \textit{see also} Matrix
+  factorization}
+\idxitem{SRIF, 4, 69--76, 84--88, 90, 110, 111, 115--120, 136--141,
+  183--210}
+\idxsub{colored noise update, 143, 157--160, 226--227}
+\idxsub{covariance, \textit{see} Covariance}
+\idxsub{data processing recursion, 71, 185--191}
+\idxsub{error analysis algorithms, 188, 190, 194, 197--198, 204--209}
+\idxsub{estimate, 138, 144, 198--200}
+\idxsub{example, 94--96}
+
+\idxletter{T}
+
+\idxitem{Time updating algorithms}
+\idxsub{Kalman covariance filter, 122}
+\idxsub{squaring up, 124, 150}
+\idxsub{SRIF, 121, 189, 190}
+\idxsub{SRIF correlated process noise, 143, 157--160, 226--227}
+\idxsub{$U$--$D$, 127, 132--133, 150}
+\idxsub{$U$--$D$ correlated process noise, 147--148}
+\idxsub{using orthogonal transformations and, 131}
+\idxitem{Trace (of matrix), 20}
+\idxitem{Transition matrix, 113, 141, 146}
+\idxitem{Triangular matrix inversion, 64--65}
+\idxitem{True covariance, \textit{see} Covariance, actual}
+\idxitem{Turner, R. H., \textit{see} Agee--Turner}
+
+\idxletter{U}
+
+\idxitem{$U$--$D$ factorization, 10}
+\idxsub{matrix factorization algorithm, 52}
+\idxsub{measurement update algorithm, 77--78, 107}
+\idxsub{time update algorithms, 127, 132--133, 147--148, 150}
+\idxitem{Unbiased estimate, \textit{see} Estimate, unbiased}
+\idxitem{Unmodeled biases, 191--202}
+
+\idxletter{V}
+
+\idxitem{Variable model analyses, 139--141, 148}
+\idxitem{Vector subscripting, 43, 54, 66, 154, 157--158,
+  \textit{see also} FORTRAN algorithm mechanization}
+
+\idxletter{W}
+
+\idxitem{WG--S orthogonalization, 125--126}
+\idxitem{WLS, \textit{see} Least square, weighted}
+
+\end{multicols}
+
+\end{document}

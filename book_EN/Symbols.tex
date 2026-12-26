@@ -1,0 +1,85 @@
+% !LW recipe = latexmk
+\documentclass[./book_EN.tex]{subfiles}
+\begin{document}
+
+\frontchapter{List of Symbols}
+
+Certain of the symbols defined here are used elsewhere in the text as
+temporary symbols; their appearance in such a context should cause no
+confusion.
+
+\renewcommand{\arraystretch}{1.1}
+\noindent
+\begin{tabularx}{\textwidth}{@{}p{3cm}p{1.1cm}X@{}}
+  \textit{Symbol} & \textit{Page} & \textit{Remarks} \\[0.5ex]
+  $\bm{z}$ & 14 & Observation $m$ vector \\
+  $A(m,n)$ & 14 & Observation coefficient matrix; sometimes subscripted (cf.\ p.\ 13) \\
+  $J$ & 14 & Least squares performance functional; sometimes subscripted \\
+  $\|\cdot\|$ & 14 & Euclidean length; in Section VI.4 this is a weighted Euclidean length (p.\ 125) \\
+  \textit{ls} & 14 & Least squares subscript symbol \\
+  $\nu$ & 14 & Data equation error; generally normalized \\
+  $E(\cdot)$ & 15 & Expectation operator \\
+  $I$ & 15 & Identity matrix, sometimes subscripted \\
+  $P$ & 16 & Covariance matrix; generally subscripted \\
+  $P$ & 139 & Perturbation matrix \\
+  $\Lambda$ & 16 & Information matrix; generally subscripted \\
+  $\tilde{\phantom{x}}$ & 17 & Tilde, used to signify \textit{a priori}; also represents one-step prediction (p.\ 114) \\
+  $\hat{\phantom{x}}$ & 17 & Caret, used to represent optimal and filter results \\
+  $R$ & 17 & Square root information matrix; often subscripted \\
+  $T$ & 18 & Orthogonal transformation matrix \\
+  $K$ & 19 & Gain \\
+  $\mathrm{Tr}$ & 20 & Matrix trace \\
+  $U$--$D$ & 24 & Covariance matrix factors; $U$ upper triangular and $D$ diagonal \\
+  @ & 29 & Symbol used to indicate a FORTRAN comment \\
+  ** & 31 & FORTRAN symbol for exponentiation \\
+  PD & 33 & Positive definite abbreviation \\
+  $>$ & 34 & ``Greater than symbol''; to partially order PD matrices \\
+  $\rho$ & 34 & Correlation coefficient \\
+\end{tabularx}
+
+\clearpage
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}p{3cm}p{1.1cm}X@{}}
+  \textit{Symbol} & \textit{Page} & \textit{Remarks} \\[0.5ex]
+  $\bm{e}_j$ & 35 & $j$th coordinate basis vector \\
+  $e_j$ & 71 & A posteriori measurement residual; usually subscripted \\
+  $\det(\cdot)$ & 36 & Determinant symbol \\
+  $L$ & 38 & Lower triangular matrix \\
+  $:=$ & 41 & ``Is replaced by'' symbol \\
+  $\rightleftarrows$ & 43 & ``Is equivalent to'' symbol \\
+  $\sigma$ & 48 & Standard deviation (generally); often subscripted \\
+  $\perp$ & 59 & Perpendicular (orthogonal) symbol \\
+  $\mathrm{sgn}(\cdot)$ & 63 & Signum (sign) function \\
+  $K_j(\cdot)$ & 78 & Notation for the components of a subscripted vector \\
+  $\tau_+,\tau_\times,\tau_\div,\tau_{\surd}$ & 84 & UNIVAC 1108 arithmetic execution times \\
+  $G$ & 113 & Process noise related matrix \\
+  $\Phi$ & 113 & State transition matrix; generally subscripted \\
+  $w$ & 113 & White process noise; a notable exception occurs in Section VI.4 \\
+  $Q$ & 114 & Process noise covariance; generally diagonal \\
+  $\delta$ & 114 & Kronecker delta \\
+  $k/N$ & 114 & Subscript notation denoting conditional estimation \\
+  $*$ & 114 & Asterisk used to indicate fixed interval smoothing \\
+  $N(0,I)$ & 114 & Statistical distribution that is unbiased and normalized \\
+  $\tilde{\phantom{x}}$, $\hat{\phantom{x}}$, $*$ & 115 & Ornaments used to relate terms to one step prediction, filtering, and smoothing, respectively \\
+  $p$ & 135 & Colored process noise vector, generally subscripted \\
+  $y$ & 135 & Constant (bias) parameter vector \\
+  $M$ & 136 & Colored noise transition matrix \\
+  c & 139 & Superscript used to denote ``computed'', viz.\ $x^c$, $P^c$ \\
+  $P_{\mathrm{con}}$ & 140 & Consider covariance \\
+  $S$ & 144 & Augmented column information array, generally subscripted \\
+  $\mathrm{Sen}$ & 144 & Sensitivity matrix; $S$ is used on p.\ 139 \\
+  $\ge$ & 163 & Ordering symbols for positive definite matrices \\
+  $P_v^a$ & 165 & Actual measurement noise covariance; superscript a represents \textit{actual} \\
+  $y_c$ & 165 & Consider parameters; subscript c represents \textit{consider} \\
+  $\bar{\phantom{x}}$ & 167 & Overbar; dummy symbol representing either $\tilde{\phantom{x}}$ (prediction) or $\hat{\phantom{x}}$ (filtering) \\
+  $\bar{P}_v^a$ & 167 & Prescaled actual measurement covariance \\
+  $X$ & 172 & Augmented state model \\
+  $X^{y_c}$ & 174 & System response due to the $y_c$ consider parameters \\
+  $\Delta X$ & 175 & State error; $\Delta$ represents a difference, i.e.\ actual minus estimated \\
+  $\mathrm{cov}(\cdot)$ & 178 & Covariance function \\
+  SR & 186 & Square root of the data equation noise covariance \\
+  sr & 192 & Component submatrices of SR \\
+\end{tabularx}
+
+\end{document}

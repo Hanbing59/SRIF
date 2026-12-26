@@ -5,6 +5,7 @@
 
 ## Visual Studio (hidden) cache/options directory
 .vs/
+*.pdf
 
 ## For each FORTRAN project
 # Project build directory
@@ -14,28 +15,11 @@
 /*/*.vfproj.*.user
 /*/*.u2d
 
-## For LaTex in 'doc'
-doc/*.aux
-doc/*.fdb_latexmk
-doc/*.fls
-doc/*.idx
-doc/*.ilg
-doc/*.ind
-doc/*.log
-doc/*.out
-doc/*.synctex.gz
-doc/*.toc
-doc/*.pdf
+## For LaTex in 'book_CN'
+book_CN/build/
 
-## For LaTex in 'book'
-book/*.aux
-book/*.fdb_latexmk
-book/*.fls
-book/*.idx
-book/*.ilg
-book/*.ind
-book/*.log
-book/*.out
-book/*.synctex.gz
-book/*.toc
-book/*.pdf
+## For LaTex in 'book_EN'
+book_EN/build/
+
+## For LaTex in 'doc'
+doc/build/

@@ -1,0 +1,1491 @@
+% !LW recipe = latexmk
+\documentclass[./book_EN.tex]{subfiles}
+\begin{document}
+
+\section{Introduction}
+
+The mathematical machinery developed in the last chapter on Householder
+orthogonal transformations makes it a simple task to develop the \textit{SRIF}
+(square root information filter) data processing algorithm. In Chapter II we
+derived the classical information filter algorithm (sequential processing of
+the normal equations), the Kalman filter data processing algorithm, and the
+square root mechanization introduced by Potter. The SRIF algorithm, to be
+developed in Section V.2, is an alternative to these other algorithms, and
+like the Potter covariance square root it is reputed to be more
+accurate\footnote{Theoretically, all these algorithms give identical results
+when ``perfect'' arithmetic is performed. More accurate, here, means less
+susceptible to the effects of computer roundoff errors.} and
+stable\footnote{By stable we mean that accumulated roundoff errors will not
+cause the algorithm to diverge.} than the conventional non-square root
+algorithms. It is of interest to note that although the Potter and the SRIF
+square root methods have been observed to give comparable accuracy, only the
+SRIF, mechanized with Householder orthogonal transformations, has been
+rigorously analyzed (cf.\ Lawson and Hanson (1974)). We note, however, that
+Bierman's work [4] shows that Potter's algorithm is in fact numerically sound.
+There it is shown that the Potter result can be derived by applying an
+elementary Householder orthogonal transformation to an augmented matrix.
+
+To round out our study of data processing algorithms we will, in Section V.3,
+develop our $U$--$D$ factorization of the Kalman update algorithm
+($P = UDU^{\mathrm T}$, with $U$ unit upper triangular and $D$ diagonal). This
+algorithm is considered to be of square root type since $UD^{1/2}$ is a
+covariance square root that has been studied by Carlson [1]. The $U$--$D$
+updating algorithm has much to recommend it, viz., it appears to have the
+accuracy characteristic of square root algorithms (cf.\ Section V.5), it does
+not involve scalar square roots and thus qualifies for use in real-time
+applications that involve minicomputers with limited capability, it is
+considerably more efficient than are the Potter and Carlson square root
+covariance algorithms and is in fact almost as efficient as the (unstable)
+Kalman algorithm (cf.\ Section V.4), and lastly the triangular structure of
+the algorithm enables one to consider simultaneously parameter estimation
+models of various dimensions.
+
+The topics to be discussed in this chapter are as follows. In Section V.2,
+Golub's SRIF data processing algorithm\footnote{The sequential SRIF
+formulation which is crucial for our estimation applications is, however, due
+to Hanson and Lawson (1969).} is derived and some of its properties are
+highlighted. Section V.3 is devoted to the development and discussion of our
+$U$--$D$ algorithm. Detailed arithmetic operation counts of the factorization
+algorithms are tabulated, in Section V.4, along with those of the conventional
+covariance and information algorithms. Extensive comparisons are made, and it
+is shown that there is no algorithm that is best under all circumstances. The
+effects of computer roundoff are analyzed, by example, in Section V.5.
+Prototype examples are considered that demonstrate how the conventional
+algorithms can fail and how the factorization algorithms overcome these
+problems.
+
+\section{The SRIF Data Processing Algorithm}
+
+The SRIF data processing algorithm to be developed in this section appears to
+be complicated and cumbersome to implement because it uses orthogonal
+transformations that are only implicitly defined. The complexity is only
+apparent and is due, in the main, to the representation of the algorithm using
+matrix operations. FORTRAN realization of $[R^{\mathrm T}\ 0]^{\mathrm T} =
+\pi_j(I - \beta_j u_j u_j^{\mathrm T})A$ (cf.\ Chapter IV) requires little
+more storage and code (cf.\ Appendix VII.A) than do the Kalman, Potter, and
+$U$--$D$ algorithms.
+
+To begin our development suppose that we have an \textit{a priori}
+information array $[\tilde R\ \tilde z]$, which corresponds to the
+\emph{data equation} $\tilde z = \tilde Rx + \tilde v$, where $\tilde v$ is
+assumed to have zero mean and unity covariance, and $\tilde R$ is square. In
+the case where $\tilde R$ is nonsingular the \textit{a priori} covariance and
+estimate $[\tilde P\ \tilde x]$ are related to $\tilde R$ and $\tilde z$ by
+\begin{equation}
+  \tilde x = \tilde R^{-1}\tilde z,\qquad
+  \tilde P = \tilde R^{-1}\tilde R^{-\mathrm T}
+\end{equation}
+Equation (2.1) is a direct consequence of the data equation. This follows from
+the least squares estimate and covariance results of Chapter II, i.e.,
+\begin{align*}
+  \tilde x &= (\tilde R^{\mathrm T}\tilde R)^{-1}
+    \tilde R^{\mathrm T}\tilde z
+    = \tilde R^{-1}\tilde z
+    && \text{(cf.\ Eq.\ (II.2.4))}\\
+  \tilde P &= (\tilde R^{\mathrm T}\tilde R)^{-1}
+    = \tilde R^{-1}\tilde R^{-\mathrm T}
+    && \text{(cf.\ Eq.\ (II.3.4))}
+\end{align*}
+Conversely, as was pointed out in Chapter II, one can construct a data
+equation from the covariance--estimate pair $[\tilde P\ \tilde x]$, i.e.,
+\[
+  \tilde P^{-1/2}\tilde x
+  = \tilde P^{-1/2}x + \tilde P^{-1/2}(\tilde x - x)
+\]
+where $\tilde P^{-1/2}$ is a square root of $\tilde P^{-1}$.
+
+\emph{Remarks:} (1)\quad The name ``square root information filter'' (SRIF) is
+due to the observation (cf.\ (II.3.4)) that the information matrix $P^{-1}$
+equals $R^{\mathrm T}R$ and thus $R^{\mathrm T}$ is a square root of
+$P^{-1}$.
+
+(2)\quad The data equation corresponding to the covariance--estimate pair is
+not unique, because if $Rx = z - v$ with $v$ having unity covariance and $T$
+is an orthogonal matrix, then $(TR)x = Tz - Tv$, and $Tv$ still has unity
+covariance (cf.\ Chapter IV). Thus the information array $[R\ z]$ is
+equivalent to the information array $[TR\ Tz]$. We shall make use of this
+property in Chapter VI by choosing the transformation so that $TR$ is
+partially triangular.
+
+We are interested here in constructing the least squares solution to the
+\textit{a priori} data equation $\tilde z = \tilde Rx + \tilde v$, and the
+new measurements $z = Ax + v$. In Chapter II it was shown that the least
+squares solution could be obtained by forming the normal equations; here we
+construct the least squares solution by applying the method of orthogonal
+transformations described in Section IV.2.
+
+Finding the least squares solutions to
+\begin{equation}
+  \begin{bmatrix}\tilde R\\ A\end{bmatrix}x
+  = \begin{bmatrix}\tilde z\\ z\end{bmatrix}
+  - \begin{bmatrix}\tilde v\\ v\end{bmatrix}
+\end{equation}
+was seen to be equivalent to finding the least squares solution to
+\begin{equation}
+  T\begin{bmatrix}\tilde R\\ A\end{bmatrix}x
+  = T\begin{bmatrix}\tilde z\\ z\end{bmatrix}
+  - T\begin{bmatrix}\tilde v\\ v\end{bmatrix}
+\end{equation}
+where $T$ is an orthogonal transformation. In Chapter IV it was shown that $T$
+can be chosen so that
+\begin{equation}
+  T\begin{bmatrix}\tilde R\\ A\end{bmatrix}
+  = \begin{bmatrix}\hat R\\ 0\end{bmatrix}
+\end{equation}
+where $\hat R$ is an upper triangular matrix. If we set
+\[
+  T\begin{bmatrix}\tilde z\\ z\end{bmatrix}
+  = \begin{bmatrix}\hat z\\ e\end{bmatrix};\qquad
+  T\begin{bmatrix}\tilde v\\ v\end{bmatrix}
+  = \begin{bmatrix}\hat v\\ v_e\end{bmatrix}
+\]
+then (2.3) reduces to
+\begin{equation}
+  \hat Rx = \hat z - \hat v
+\end{equation}
+\begin{equation}
+  0 = e - v_e
+\end{equation}
+Equation (2.5) is in the form of a data equation. This is important because
+this equation can now act as the \textit{a priori} data equation that is to be
+combined with the next set of observations and the procedure repeated. In this
+way we have developed a recursive algorithm to process observations
+sequentially.
+
+The $e$ in Eq.\ (2.6) has an interpretation. It is the error in the least
+squares fit. To see this recall that
+\begin{align}
+  J(x) &= \left\|\begin{bmatrix}\tilde R\\ A\end{bmatrix}x
+           - \begin{bmatrix}\tilde z\\ z\end{bmatrix}\right\|^2 \notag\\
+       &= \|\hat Rx - \hat z\|^2 + \|e\|^2
+         \qquad\text{(cf.\ Eq.\ (IV.2.4))}
+\end{align}
+Thus $\|e\|^2$ is the SOS (sum of squares) residual error corresponding to the
+least squares solution of (II.2.1).
+
+To arrange results (2.2)--(2.6) in the form of a recursive algorithm we note
+that the key operation explicitly involves only the augmented information
+array
+\[
+  \begin{bmatrix}\tilde R & \tilde z\\ A & z\end{bmatrix}
+\]
+and the resultant information array $[\hat R\ \hat z]$. Thus the algorithm can
+be succinctly expressed as the
+
+\noindent\textbf{SRIF Data Processing Algorithm}
+
+Let the \textit{a priori} information array be $[\tilde R_0\ \tilde z_0]$, and
+let the measurements be $\{z_i = A_ix + v_i\}_{i=1}^{m}$, where each $z_i$ is
+a vector. Then the least squares estimate can be generated recursively via
+\begin{equation}
+  T_j\begin{bmatrix}
+    \hat R_{j-1} & \hat z_{j-1}\\
+    A_j & z_j
+  \end{bmatrix}
+  = \begin{bmatrix}
+    \hat R_j & \hat z_j\\
+    0 & e_j
+  \end{bmatrix},
+  \qquad j = 1,\ldots,m
+\end{equation}
+where $[\hat R_0\ \hat z_0] = [\tilde R_0\ \tilde z_0]$ and $T_j$,
+orthogonal, is chosen to triangularize the augmented matrix
+\[
+  \begin{bmatrix}\hat R_{j-1}\\ A_j\end{bmatrix}
+\]
+Note that $\hat x_j = \hat R_j^{-1}\hat z_j$ is the least squares estimate
+corresponding to the \textit{a priori} information and the measurement set
+$\{z_i\}_{i=1}^{j}$, and that $\hat P_j = \hat R_j^{-1}\hat R_j^{-\mathrm T}$
+is the covariance of this estimate (cf.\ Eq.\ (2.1)). Because $\hat R_j$ is
+triangular, the calculation of $\hat x_j$ and/or $\hat P_j$ is easily
+accomplished using back substitution methods (cf.\ Chapter IV). The vector
+$\begin{bmatrix}\hat z_j\\ e_j\end{bmatrix}$ is the result of applying $T_j$
+to the vector $\begin{bmatrix}\hat z_{j-1}\\ z_j\end{bmatrix}$; $e_j$ is an
+error term whose significance will soon be discussed (cf.\ Eq.\ (2.14)).
+
+One might ask whether a different answer might result if, instead of (2.8),
+one considered the entire system
+\begin{equation}
+  \begin{bmatrix}
+    \hat R_0 & \hat z_0\\
+    A_1 & z_1\\
+    \vdots & \vdots\\
+    A_m & z_m
+  \end{bmatrix}
+\end{equation}
+The answer is no; that is, the same answer would result. To see this, we show
+that a sequence of orthogonal transformations and equation permutations can be
+chosen, which when applied to the total system (2.9), gives the result (2.8).
+The sequence of transformations and permutations starts with
+\begin{equation}
+  \begin{bmatrix}
+    T_1 & 0\\ \hline
+    0 & I
+  \end{bmatrix}
+  \begin{bmatrix}
+    \hat R_0 & \hat z_0\\ \hline
+    A_1 & z_1\\
+    A_2 & z_2\\
+    \vdots & \vdots\\
+    A_m & z_m
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    \hat R_1 & \hat z_1\\ \hline
+    0 & e_1\\
+    A_2 & z_2\\
+    \vdots & \vdots\\
+    A_m & z_m
+  \end{bmatrix}
+\end{equation}
+Notice that the elements with subscripts greater than or equal to two remain
+unchanged. The matrix row $[0\ e_1]$ can be moved to the bottom because this
+corresponds to permuting the associated equations. Next, apply an orthogonal
+transformation to the permuted right side of (2.10):
+\begin{equation}
+  \begin{bmatrix}
+    T_2 & 0\\ \hline
+    0 & I
+  \end{bmatrix}
+  \begin{bmatrix}
+    \hat R_1 & \hat z_1\\ \hline
+    A_2 & z_2\\
+    A_3 & z_3\\
+    \vdots & \vdots\\
+    A_m & z_m\\
+    0 & e_1
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    \hat R_2 & \hat z_2\\ \hline
+    0 & e_2\\
+    A_3 & z_3\\
+    \vdots & \vdots\\
+    A_m & z_m\\
+    0 & e_1
+  \end{bmatrix}
+\end{equation}
+The row matrix $[0\ e_2]$ is moved to the bottom and the procedure repeated, a
+total of $m$ times, the final result being
+\begin{equation}
+  \begin{bmatrix}
+    T_m & 0\\ \hline
+    0 & I
+  \end{bmatrix}
+  \begin{bmatrix}
+    \hat R_{m-1} & \hat z_{m-1}\\ \hline
+    A_m & z_m\\
+    0 & e_1\\
+    \vdots & \vdots\\
+    0 & e_{m-1}
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    \hat R_m & \hat z_m\\ \hline
+    0 & e_m\\
+    0 & e_1\\
+    \vdots & \vdots\\
+    0 & e_{m-1}
+  \end{bmatrix}
+\end{equation}
+Equations (2.10)--(2.12) prove that we obtain the same result whether or not
+the observations are segmented into batches.
+
+A by-product of the orthogonal matrix method depicted by (2.9)--(2.12) is the
+observation that one can compute the accumulated residual SOS without
+explicitly computing the estimate. This is useful because when new data
+$z_{j+1} = A_{j+1}x + v_{j+1}$ are incorporated the estimate changes, and one
+would otherwise have to recalculate the past residuals, i.e.,
+\[
+  \sum_{i=1}^{j}\|z_i - A_i\hat x_j\|^2
+\]
+would have to be replaced by
+\[
+  \sum_{i=1}^{j}\|z_i - A_i\hat x_{j+1}\|^2
+\]
+One can obtain this conclusion, as well as recursion (2.8), from the following
+self-explanatory string of representations for the least squares functional:
+\begin{align}
+  J_1(x) &\triangleq \|\hat R_0x - \hat z_0\|^2
+    + \sum_{j=1}^{m}\|A_jx - z_j\|^2 \notag\\
+  &= \left\|\begin{bmatrix}\hat R_0\\ A_1\end{bmatrix}x
+      - \begin{bmatrix}\hat z_0\\ z_1\end{bmatrix}\right\|^2
+    + \sum_{j=2}^{m}\|A_jx - z_j\|^2 \notag\\
+  &= \|e_0\|^2 + \|\hat R_1x - \hat z_1\|^2
+    + \sum_{j=2}^{m}\|A_jx - z_j\|^2
+    \qquad\text{(cf.\ Eq.\ (2.8))}\notag\\
+  &= \|e_0\|^2
+    + \left\|\begin{bmatrix}\hat R_1\\ A_2\end{bmatrix}x
+      - \begin{bmatrix}\hat z_1\\ z_2\end{bmatrix}\right\|^2
+    + \sum_{j=3}^{m}\|A_jx - z_j\|^2 \notag\\
+  &= \|e_0\|^2 + \|e_1\|^2 + \|\hat R_2x - \hat z_2\|^2
+    + \sum_{j=3}^{m}\|A_jx - z_j\|^2 \notag\\
+  &\ \ \vdots \notag\\
+  &= \sum_{i=0}^{k}\|e_i\|^2 + \|\hat R_{k+1}x - \hat z_{k+1}\|^2
+    + \sum_{j=k+2}^{m}\|A_jx - z_j\|^2 \notag\\
+  &= \sum_{i=0}^{k}\|e_i\|^2
+    + \left\|\begin{bmatrix}\hat R_{k+1}\\ A_{k+2}\end{bmatrix}x
+      - \begin{bmatrix}\hat z_{k+1}\\ z_{k+2}\end{bmatrix}\right\|^2
+    + \sum_{j=k+3}^{m}\|A_jx - z_j\|^2 \notag\\
+  &\ \ \vdots \notag\\
+  &= \sum_{i=0}^{m-1}\|e_i\|^2 + \|\hat R_mx - \hat z_m\|^2
+\end{align}
+The reader would be well advised to study this string of equations; they are
+the essence of the SRIF. From these fundamental relations we obtain the useful
+result
+\begin{equation}
+  \sum_{j=0}^{k-1}\|e_j\|^2
+  = \|\hat R_0\hat x_k - \hat z_0\|^2
+    + \sum_{j=1}^{k}\|A_j\hat x_k - z_j\|^2
+\end{equation}
+Note specifically that none of the $e_j$ on the left of (2.14) are changed
+when data at time $k+1$ are added. The significance of this point is that one
+does not need to use the past data ($z$'s and $A$'s) to compute the residual
+SOS corresponding to the most recent estimate.
+
+The Kalman data processing algorithms and the normal equation method, which
+were discussed in Chapter II, do not share this property. In problems involving
+data fitting it is therefore often necessary to recompute all the residuals
+each time a new batch of observations is included. Such residual recomputation
+may involve reading stored observation matrices, and in the case of the normal
+equation processor it requires generation of solutions. Our discussion
+indicates that engineers and scientists involved in residual analysis of large
+sets of data can exploit this aspect of the SRIF algorithm.\footnote{For
+example, Jet Propulsion Laboratory personnel have included this capability into
+the JPL Orbit Determination Program.}
+
+The derivation leading to (2.13) is very attractive because it makes clear why
+we deal with information arrays of the form $[R\ z]$, how recursion (2.8)
+comes about; and why $\sum\|e_j\|^2$ represents the sum of squares of the
+residuals.
+
+\emph{Remark:} As mentioned in the introduction, the recursive algorithm (2.8)
+is numerically stable, and is more accurate than the method of normal
+equations described in Chapter II (Appendix II.C).
+
+One should not infer from (2.10)--(2.12) that processing all the observations
+simultaneously involves the same amount of computation as processing the
+observations sequentially. Indeed, the contrary is true; triangularizing the
+total system (2.9) requires less computation than sequentially triangularizing
+the $m$ smaller matrices. For example, one needs $N_x$ scalar square roots and
+$N_x$ divisions for \emph{each} batch, $N_x$ being the dimension of $x$. It is
+interesting to observe that there is no penalty for subdividing the
+measurement vector when the method of normal equations is used.\footnote{Note
+that both the SRIF and information filter only implicitly produce estimates,
+and we are not at this moment discussing the computation of estimates and/or
+covariances at the subdivision points.} Indeed, it should be noted that of all
+the data processing algorithms that are considered, only the SRIF is penalized
+(computationally) for subdividing the measurement vector. There is thus a
+tendency not to partition the measurement vector and to set aside a block of
+computer storage, of maximum dimension, to accommodate incoming measurements
+of the largest possible size.
+
+\emph{An Aside:} A word of caution regarding the choice of batch size is in
+order. The penalty for using smaller batches should be balanced against the
+storage required to handle large-dimensioned observation batches. For example,
+in orbit determination problems, (involving from 6 to 100 parameters) there is
+rarely a significant computational savings achieved by using batch sizes
+greater than 20; on the other hand, dimensioning software programs to
+accommodate very large observation batches sometimes leads to severe ``core
+time product'' penalties. When $N_x$ is small, say $N_x \le 10$, computing
+costs are generally insignificant. In such cases one might even include vector
+data one component at a time with a negligible cost penalty. For example,
+scalar processing 1000 measurements of a six-parameter system, using double
+precision arithmetic, requires less than five seconds of CPU time on JPL's
+UNIVAC 1108 computer. \hfill$\blacksquare$
+
+As mentioned earlier the orthogonal transformation $T_j$ in (2.8) is not
+explicitly needed; only the result of applying the transformation is needed.
+This point is exploited in the construction of the triangularized matrices
+(cf.\ Chapter IV and Appendix VII.A). Dr.\ H.\ Lass, of the Jet Propulsion
+Laboratory, carried this idea a step further and proposed\footnote{Private
+communication.} calculating the triangular matrix directly (a row at a time)
+without explicitly involving any orthogonal transformations. His idea
+corresponds to computing the rows of the upper triangular $R$ matrix such that
+$A^{\mathrm T}A = R^{\mathrm T}R$, i.e., $R$ is a Cholesky factor of
+$A^{\mathrm T}A$ (cf.\ Chapter III). Although the method is more efficient and
+amenable to hand computation than the method using Householder
+transformations, it is less accurate.\footnote{This method, and its numerical
+pitfalls, are discussed in Section V.5.} The method of direct triangularization
+was not included in the comparison of algorithms to be discussed in Section
+V.4 even though it may be more accurate and numerically stable than are the
+Kalman filter algorithms.
+
+The SRIF algorithm derived in this section plays a central role in our
+treatment of filtering and smoothing in the presence of process noise, and in
+the error analysis of the effects of various types of mismodeling.
+
+\section{Data Processing Using the $U$--$D$ Covariance Factorization}
+
+As mentioned earlier, problems that involve frequent estimates are more
+efficiently handled using Kalman's sequential covariance estimation
+formulation (cf.\ Chapter II). In that chapter we described Potter's square
+root formulation of the Kalman algorithm, and here we discuss an alternative,
+triangular factorization (cf.\ Bierman (1975)). The formulation we have in
+mind is of interest because, compared with Potter's algorithm, it offers both
+computational savings and reductions in computer storage requirements.
+Specifically, we develop recursions for $U$ and $D$, where $P = UDU^{\mathrm T}$
+with $U$ unit upper triangular and $D$ diagonal. Computing with triangular
+matrices involves fewer arithmetic operations, and this factorization avoids
+time-consuming scalar square roots. The algorithm to be presented was
+motivated by the work of Agee and Turner (1972) but has been modified, using
+an observation made by Carlson [1], that avoids potentially unstable numerical
+differencing.
+
+Carlson's work is based on a triangular square root of $P$, and is related in
+an obvious way to the $U$--$D$ decomposition which is discussed here. The
+recursions to be derived for $U$ and $D$ are equivalent to Carlson's result for
+the matrix square root $P^{1/2} = U^{1/2} = U\operatorname{Diag}(\sqrt{d_1},
+\ldots,\sqrt{d_n})$, $n = N_x$. Indeed, perusal of the computer
+implementations of the $U$--$D$ and $P^{1/2}$ algorithms\footnote{Our FORTRAN
+mechanization is slightly more efficient than that proposed by Carlson.} (cf.\
+Appendix V.A) shows that they are almost identical, except that the latter
+algorithm requires $n$ scalar square roots and $n$ extra divisions for each
+scalar observation that is to be processed. These differences are minor unless
+(a) $n$ is very large, (b) there are many measurements, or (c) the algorithm
+is being applied in real time and the computer used is primitive, having slow
+divide and square root operations. In such cases the $U$--$D$ result is
+certainly to be preferred.
+
+It turns out that the measurement-updating algorithm for the $U$--$D$ factors,
+to be given in Theorem V.3.1, is related to the Givens orthogonal
+transformation, which is famous for its numerical stability (cf.\ Gentleman
+(1973)). Gentleman's analyses show that the $U$--$D$ measurement-updating
+process has numeric accuracy and stability that compares with that obtained
+using Householder orthogonal transformations. Extensive computer simulations,
+documented in the Ph.D.\ thesis of C.\ Thornton (1976), corroborate the
+outstanding numeric characteristics of the algorithm.
+
+The results of Chapter II indicate how one can combine an \textit{a priori}
+estimate and error covariance $\tilde x$ and $\tilde P$, respectively, with a
+scalar observation $z = a^{\mathrm T}x + v$ to construct an updated estimate
+and error covariance $\hat x$ and $\hat P$. The relevant equations are
+\begin{align*}
+  K &= \tilde Pa/\alpha,\qquad \alpha = a^{\mathrm T}\tilde Pa + r
+    && \text{(cf.\ Eq.\ (II.6.12))}\\
+  \hat x &= \tilde x + K(z - a^{\mathrm T}\tilde x)
+    && \text{(cf.\ Eq.\ (II.6.4))}\\
+  \hat P &= \tilde P - Ka^{\mathrm T}\tilde P
+    && \text{(cf.\ Eq.\ (II.6.13))}
+\end{align*}
+The main result of this section is the following alternative representation of
+this result.
+
+\noindent\textbf{Theorem V.3.1 ($UDU^{\mathrm T}$ Estimate--Covariance
+Updating Algorithm)}\quad Suppose that an \textit{a priori} estimate and
+covariance given by $\tilde x$ and $\tilde P = \tilde U\tilde D\tilde U^{\mathrm T}$,
+with $\tilde U$ unit upper triangular and $\tilde D$ diagonal, is to be
+combined with the scalar observation $z = a^{\mathrm T}x + v$, $E(v) = 0$,
+$E(v^2) = r$. The Kalman gain $K$ and the updated covariance factors $U$ and
+$D$ can be obtained from the following algorithm:
+\begin{equation}
+  \left.
+  \begin{aligned}
+    f &= \tilde U^{\mathrm T}a,\qquad
+      f^{\mathrm T} = (f_1\cdots f_n)\\
+    v &= \tilde Df,\qquad v_i = \tilde d_if_i,\quad i = 1\ldots n
+  \end{aligned}
+  \right\}
+\end{equation}
+\begin{equation}
+  \hat d_1 = \tilde d_1r/\alpha_1,\qquad
+  \alpha_1 = r + v_1f_1;\qquad
+  K_2^{\mathrm T} = (v_1\ \overbrace{0\cdots 0}^{n-1})
+\end{equation}
+For $j = 2,\ldots,n$ recursively cycle through Eqs.\ (3.3)--(3.6):
+\begin{equation}
+  \alpha_j = \alpha_{j-1} + v_jf_j
+\end{equation}
+\begin{equation}
+  \hat d_j = \tilde d_j\alpha_{j-1}/\alpha_j
+\end{equation}
+\begin{equation}
+  \hat u_j = \tilde u_j + \lambda_jK_j,\qquad
+  \lambda_j = -f_j/\alpha_{j-1}
+\end{equation}
+\begin{equation}
+  K_{j+1} = K_j + v_j\hat u_j
+\end{equation}
+where
+\[
+  \tilde U = [\tilde u_1\cdots\tilde u_n],\qquad
+  \hat U = [\hat u_1\cdots\hat u_n]
+\]
+and the Kalman gain is given by
+\begin{equation}
+  K = K_{n+1}/\alpha_n
+\end{equation}
+
+\emph{Notation:} The components of subscripted vectors are given as
+parenthetical arguments, viz.,
+\[
+  K_j^{\mathrm T} = (K_j(1)\cdots K_j(n)),\qquad
+  u_j^{\mathrm T} = (u_j(1)\cdots u_j(n))
+\]
+To be consistent with the notation used elsewhere in this chapter we subscript
+the components of those vectors that do not themselves have subscripts, viz.,
+$f^{\mathrm T} = (f_1\cdots f_n)$ and
+$v^{\mathrm T} = (v_1\cdots v_n)$. $\tilde u_j$ and $\hat u_j$ are the $j$th
+columns of matrices $\tilde U$ and $\hat U$, respectively.
+
+\emph{Remarks:} Before going on to the proof of this result we point out that
+despite its somewhat awkward appearance, when compared with, say, the simpler
+representations (II.6.12) and (II.6.13), our $U$--$D$ algorithm is ideally
+suited to computer implementation (cf.\ Appendix V.A). Furthermore, the
+algorithm involves very nearly the same number of operations as the
+conventional covariance update (II.6.13) (cf.\ Section V.4) and is numerically
+stable (cf.\ Section V.5). The stability is due to the avoidance of numerical
+differencing in the computation of $D$ (compare Eqs.\ (3.4) and the
+Agee--Turner result (III.4.2)). This latter equation has numerical stability
+properties that are similar to those of the conventional covariance update
+(II.6.13).
+
+\emph{Proof:} We begin by expressing the Kalman update equation (II.6.13) in
+terms of the vectors $f$ and $v$:
+\begin{equation}
+  \hat U\hat D\hat U^{\mathrm T}
+  = \tilde U\left[\tilde D
+    - \alpha^{-1}(\tilde D\tilde U^{\mathrm T}a)
+      (\tilde D\tilde U^{\mathrm T}a)^{\mathrm T}\right]
+    \tilde U^{\mathrm T}
+  = \tilde U[\tilde D - \alpha^{-1}vv^{\mathrm T}]\tilde U^{\mathrm T}
+\end{equation}
+and
+\begin{equation}
+  \alpha = r + \sum_{i=1}^{n}\tilde d_if_i^2
+  = r + \sum_{i=1}^{n}f_iv_i
+\end{equation}
+Incidentally, note that the components of $v$ are simply
+\begin{equation}
+  v_i = \tilde d_if_i,\qquad i = 1,\ldots,n
+\end{equation}
+Now observe that if the bracketed term of (3.8) is factored as
+$\bar U\bar D\bar U^{\mathrm T}$, then (since the product of unit upper
+triangular matrices is again unit upper triangular) it follows that
+\begin{equation}
+  \hat U = \tilde U\bar U\qquad\text{and}\qquad \hat D = \bar D
+\end{equation}
+Thus the construction of the updated $U$--$D$ factors depends on the simpler
+factorization
+\begin{equation}
+  \bar U\bar D\bar U^{\mathrm T} = \tilde D - \alpha^{-1}vv^{\mathrm T}
+\end{equation}
+The Agee--Turner factorization update theorem (cf.\ Chapter III) applied to
+this problem results in the following rather simple representation for $\bar U$
+and $\bar D$:
+\begin{equation}
+  \hat d_j = \tilde d_j + c_jv_j^2
+\end{equation}
+\begin{equation}
+  c_{j-1} = c_j\tilde d_j/\hat d_j
+\end{equation}
+\begin{equation}
+  \bar U_{ij} = c_jv_jv_i/\hat d_j,\qquad i = 1,\ldots,j-1
+\end{equation}
+Equations (3.13)--(3.15) are backwards recursive, for $j = n$ down to $j = 1$
+and
+\[
+  c_n = -1/\alpha
+\]
+\emph{Remark:} Since all the $\tilde d$'s are theoretically positive it follows
+from (3.14) that all the $c_j$ will have the same sign, and because $c_n$ is
+negative they will all be negative. The result of this observation is that the
+updated diagonals $\hat d_j$ are computed as differences. Such calculations
+are susceptible to a loss of accuracy due to cancellation and this might even
+result in negative $\hat d$ terms being computed. For this reason we seek a
+different representation for $\hat d_j$, i.e., Eq.\ (3.4).
+
+To obtain the desired result (3.4), we rearrange (3.13) and (3.14) as
+\begin{equation}
+  \hat d_j = \tilde d_j + c_j(\tilde d_jf_j)^2
+  = \tilde d_j(1 + c_j\tilde d_jf_j^2)
+\end{equation}
+\begin{equation}
+  1/c_{j-1} = (1/c_j)(\hat d_j/\tilde d_j) = 1/c_j + \tilde d_jf_j^2
+\end{equation}
+But since $1/c_n = -\alpha = -(r + \sum_{i=1}^{n}\tilde d_if_i^2)$, it follows
+that
+\begin{equation}
+  1/c_j = -\alpha_j
+\end{equation}
+and when this result is substituted into (3.15), the result (3.4) follows.
+
+Turning our attention to the construction of $U$, we recall from (3.11) that
+$\hat U = \tilde U\bar U$, and note that $\bar U$ can be written as
+\begin{equation}
+  \bar U = I + [0\ \lambda_2v^{(1)}\ \lambda_3v^{(2)}\ \cdots\
+  \lambda_nv^{(n-1)}]
+\end{equation}
+where
+\[
+  \lambda_j = -v_j/(\alpha_j\tilde d_j)
+\]
+and
+\begin{equation}
+  (v^{(j)})^{\mathrm T} = (v_1\cdots v_j\ 0\cdots 0)
+\end{equation}
+From (3.1) and (3.4) it follows that $\lambda_j$ can also be represented as in
+(3.5).
+
+Gill \textit{et al.} (1972) call triangular matrices of form (3.19) ``special''
+and point out, as we shall show, that matrix products involving such matrices
+are easily and efficiently evaluated. A direct computation of $\tilde U\bar U$
+using representation (3.19) gives
+\begin{equation}
+  \hat U = \tilde U
+  + [0\ \lambda_2\tilde Uv^{(1)}\ \lambda_3\tilde Uv^{(2)}
+    \ \cdots\ \lambda_n\tilde Uv^{(n-1)}]
+\end{equation}
+The construction claimed in the theorem follows by appropriately labeling the
+columns of $\hat U$ and $\tilde U$ and exhibiting the recursion inherent in
+$K_j = \tilde Uv^{(j)}$, which can be obtained by exploiting the special
+structure of $v^{(j)}$, i.e.,
+\begin{equation}
+  K_{j+1} = \tilde Uv^{(j+1)} = K_j + v_j\tilde u_j
+\end{equation}
+The significance of our $\hat U$ computation is twofold; the need for storing
+the intermediate matrix $\bar U$ is circumvented, and computation is reduced
+by a factor of $n$ (viz., computation of $\bar U$, as well as our computation
+of $\hat U$, requires $0.5n(n-1)$ additions and multiplications, and direct
+computation of $\tilde U\bar U$ requires $0.5n(n-1)(n-2)$ such operations).
+
+The last assertion of the theorem, Eq.\ (3.7), is obtained from
+\begin{align*}
+  K &= \tilde U\tilde D\tilde U^{\mathrm T}a/\alpha
+    && \text{(cf.\ Eq.\ (II.6.12))}\\
+  &= \tilde Uv/\alpha_n\\
+  &= K_{n+1}/\alpha_n
+    && \text{(cf.\ Eq.\ (3.22))}
+\end{align*}
+Carlson's upper triangular square root factorization is an easy consequence of
+our result; and we state it as a corollary.
+
+\noindent\textbf{Corollary V.3.1 (Square Root Covariance Update Algorithm)}\quad
+Let $\tilde P = \tilde S\tilde S^{\mathrm T}$, where $\tilde S$ is upper
+triangular. An updated upper triangular covariance square root factor $\hat S$,
+and the Kalman gain $K$ can be obtained from the following algorithm:
+\begin{equation}
+  \tilde f = \tilde S^{\mathrm T}a,\qquad
+  \tilde f^{\mathrm T} = (\tilde f_1\cdots\tilde f_n)
+\end{equation}
+\begin{equation}
+  \alpha_0 = r,\qquad
+  K_2^{\mathrm T} = (\tilde S_{11}\tilde f_1\
+    \overbrace{0\cdots 0}^{n-1})
+\end{equation}
+For $j = 1,\ldots,n$ recursively cycle through the ordered equations
+(3.25)--(3.29):
+\begin{equation}
+  \alpha_j = \alpha_{j-1} + \tilde f_j^2
+\end{equation}
+\begin{equation}
+  \beta_j = (\alpha_{j-1}/\alpha_j)^{1/2},\qquad
+  \gamma_j = \tilde f_j/(\beta_j\alpha_j)
+\end{equation}
+\begin{equation}
+  \hat S_{jj} = \tilde S_{jj}\beta_j
+\end{equation}
+\begin{equation}
+  \hat S_{ij} = \tilde S_{ij}\beta_j - \gamma_jK_j(i),
+  \qquad i = 1,\ldots,j-1
+\end{equation}
+\begin{equation}
+  K_{j+1}(i) = K_j(i) + \tilde f_j\hat S_{ij},
+  \qquad i = 1,\ldots,j
+\end{equation}
+and
+\begin{equation*}
+  K = K_{n+1}/\alpha_n \tag{3.7}
+\end{equation*}
+The proof of this result is readily obtained from the theorem by noting that
+$\tilde S = \tilde U\tilde D^{1/2}$ is an upper triangular square root of
+$\tilde P$.
+\footnote{When $j = 1$, Eq.\ (3.28) is omitted.}
+
+\emph{Remark:} Our arrangement of this algorithm differs from that proposed by
+Carlson in that we use $(\alpha_{j-1}/\alpha_j)^{1/2}$, with
+$0 < \alpha_{j-1}/\alpha_j \le 1$, while Carlson uses
+$(\alpha_{j-1}\alpha_j)^{1/2}$, with $0 < \alpha_{j-1}\alpha_j \le \alpha_j^2$.
+The $\alpha$'s can be large in problems involving large \textit{a priori}
+estimate uncertainties, and they can be small in problems involving near
+perfect measurements and small \textit{a priori} uncertainties. When
+$\alpha_{j-1}\alpha_j$ is computed in such cases there is a danger of computer
+overflow and underflow.
+
+FORTRAN mechanizations for both the $U$--$D$ and the triangular square root
+covariance algorithms are included in Appendix V.A.
+
+\section[Sequential Data Processing Algorithm Computation Counts and Comparisons]{Sequential Data Processing Algorithm Computation Counts\\ and Comparisons}
+\markright{V.4 Sequential Data Processing Computation Counts and Comparisons}
+
+In this section we compare computation counts for the covariance related and
+information related data processing algorithms, i.e., the Kalman, Potter,
+$U$--$D$, and triangular square root algorithms and the recursive normal
+equation and SRIF algorithms. It is important to note that the computational
+requirements are dependent on the algorithm mechanization so that if one uses a
+different equation mechanization different conclusions will result. An
+infamous illustration of this statement is the Kalman filter mechanization.
+Let $K$ and $a$ be $n$ vectors and consider the following equivalent
+mechanizations of the Kalman covariance update equation
+$P = (I - Ka^{\mathrm T})P(I - Ka^{\mathrm T})^{\mathrm T} + KK^{\mathrm T}$:
+\begin{align}
+  W_1 &= I - Ka^{\mathrm T},\qquad W_1(n,n)\\
+  W_2 &= W_1P,\qquad W_2(n,n)\\
+  \hat P &= W_2W_1^{\mathrm T} + KK^{\mathrm T}
+\end{align}
+or, equivalently,
+\begin{align}
+  v_1 &= Pa,\qquad (v_1\text{ an }n\text{ vector})\\
+  P_1 &= P - Kv_1^{\mathrm T},\qquad P_1(n,n)\\
+  v_2 &= P_1a,\qquad (v_2\text{ an }n\text{ vector})\\
+  \hat P &= (P_1 - v_2K^{\mathrm T}) + KK^{\mathrm T}
+\end{align}
+Both sets (4.1)--(4.3) and (4.4)--(4.7) give the same result, and both can save
+computation in the final step, (4.3) and (4.7), respectively, by exploiting the
+symmetry of $\hat P$. The second method, however, requires an order of
+magnitude less computation than the first. The first method requires
+$1.5n^3 + 2n^2 + n$ multiplications, while the second method requires only
+$4n^2 + n$ multiplications.
+
+\emph{Remark:} The first mechanization is frequently used, probably because
+estimation practitioners have often been unaware of the difference in
+computational requirements. Another reason for its use may be that this
+mechanization can be used in conjunction with a matrix multiplication computer
+subroutine and thus \emph{appears} easier to implement.
+
+To avoid operation count ambiguities we tabulated, in Appendix V.B, operation
+counts corresponding to our suggested FORTRAN mechanizations. Characteristics
+of particular problems may require additional complexities. For example, in
+numerically ill-conditioned problems where accuracy and numeric stability are
+of prime concern, one often normalizes variables and scales observation
+coefficients. In the SRIF case row and column permutations are employed to
+enhance accuracy (cf.\ Lawson and Hanson [2]) and in the Kalman filter case,
+diagonal bounding and correlation testing are sometimes employed in an effort
+to preserve positivity of the computed covariance matrix. The analyst must, of
+course, augment our operation counts by whatever auxiliary operations he
+includes.
+
+There are several different computational comparisons that can be made, and we
+restrict our attention to the following two important cases:
+
+(a)\quad The objective of the problem is to produce parameter estimates after
+processing $m$ measurements.
+
+(b)\quad The problem requires parameter estimates and parameter error
+variances after $m$ measurements.
+
+\emph{Remark:} For problems of high dimension one may be interested in only a
+certain subset of parameters, and may want estimates, variances, and/or
+covariances corresponding to this subset of parameters. We leave it to the
+reader to modify appropriately the Potter, $U$--$D$, triangular covariance
+square root, information (normal equations), and SRIF formulations to
+accommodate these other important situations.
+
+Arithmetic operation counts are summarized in Tables 1 and 2, respectively,
+which summarize the tabulations of Appendix V.B. Computations related to the
+measurement terms $z$ and $a$ are not included because they are common to all
+the algorithms and because they are problem dependent. It is assumed that the
+information related algorithms, entries 6--8, scale the measurements (an extra
+$nm$ multiplications are included in the tables) while the covariance
+algorithms do not normalize the measurements (cf.\ the footnote on page 77).
+
+Although Tables 1 and 2 are the basis of our comparisons they do not include
+means for comparing computational times for the various algorithms. Carlson
+suggests lumping all arithmetic operations together and then comparing
+algorithms in terms of their sum total of operation counts. This strategy for
+comparison is unrealistic, since, for example, square roots can take more than
+40 times as long as addition. We prefer instead to assign relative weights to
+the arithmetic operations and use as a model the UNIVAC 1108 single precision
+operation times:
+\begin{align*}
+  \tau_+ &= 1.875\ \mu\text{sec},\qquad
+  \tau_\div = 8.375\ \mu\text{sec},\\
+  \tau_\times &= 2.625\ \mu\text{sec},\qquad
+  \tau_{\surd} = 40.1\ \mu\text{sec}
+\end{align*}
+Thus we take
+\begin{equation}
+  \tau_\times = 1.4\tau_+,\qquad
+  \tau_\div = 4.5\tau_+,\qquad
+  \tau_{\surd} = 21.4\tau_+
+\end{equation}
+These relative weightings are used to consolidate the columns of Tables 1 and
+2. The results, Tables 3 and 4 and 5 and 6 which are derived from them, are
+thus oriented toward the UNIVAC 1108 computer. The reader involved with a
+computer with different relative characteristics can easily modify our
+tabulations to suit his problem. (It will be pointed out shortly, however, that
+our conclusions depend mostly on $\tau_\times$, and that $\tau_+$ and
+$\tau_\div$ generally influence the results only for moderately small $n$.)
+
+\emph{Remark:} The decision not to parametrize the comparisons in terms of
+$\tau_+$, $\tau_\times$, $\tau_\div$, and $\tau_{\surd}$ was the complexity of
+the ensuing results. By assuming nominal values for these parameters we were
+able to construct Tables 5 and 6, which make relative comparisons transparent.
+
+Other factors that influence computer timing (such as the operations involved
+with computer logic, indexing of variables, data transferals, and input/output),
+while certainly important, were omitted. Our reasons for not including items
+of this nature are that most of these expenditures are common\footnote{The
+information-related algorithms are more complicated than are their
+covariance-related counterparts because of the additional code and logic
+required for estimate and variance computations. These items are not generally
+significant, except in minicomputer-related applications.} to all of the
+algorithms and moreover such timing expenditures are not only machine
+dependent, they are installation dependent, and thus are extremely difficult
+to quantify.
+
+We normalized the operation counts in Tables 5 and 6 (i.e., the entries in
+rows 3--8 are ratios of the corresponding operation times divided by the Kalman
+optimal operation times) because the main purpose of the algorithm tabulations
+is for comparison. Choosing the conventional Kalman algorithm
+$P - Ka^{\mathrm T}P$ as a reference\footnote{Comparisons of the other
+algorithms with the conventional Kalman are made so that one can assess the
+relative cost of using the more accurate and stable algorithms. Incidentally,
+we do not mean to suggest that the stabilized Kalman filter (algorithm 5) or
+the normal equation filter (algorithm 7) have accuracy or stability
+characteristics akin to the square root algorithms.} facilitates comparisons.
+Tables 5 and 6 give rise to some interesting observations and conclusions.
+
+The covariance-related and information-related algorithms are separated; and
+each set is ordered in terms of relative efficiency. These orderings are not
+dependent on the relative arithmetic weights $\tau_+$ and $\tau_\div$. The
+reason for this is that the orderings were determined by examining only the
+highest powers of $n$ (asymptotic behavior) and these terms only involve the
+relative arithmetic weight $\tau_\times$. Note that for $n = 10$ the triangular
+square root covariance algorithm which requires $n$ square roots and $2n$
+divides per measurement differs from its asymptotic value by 65\% (cf.\ Table
+5). This variation points up the significance of accounting for the lower order
+terms in our arithmetic operation counts. For $n$ small these lower order terms
+can significantly influence relative computational efficiency.
+
+The $U$--$D$ computational efficiency (cf.\ Table 5) is, however, virtually
+indistinguishable from that of the conventional Kalman (when other common
+computer costs are included). This statement holds for $n$ both small and
+large. When variance computations are included (cf.\ Table 6), the results
+become $m$ dependent, and relative efficiency is penalized by an additive
+factor of approximately $(50/m)\%$. For $m > 4$ the variance computation is
+negligible.\footnote{Algorithms having operation counts that agree to within
+20\% are generally indistinguishable when implemented on a digital computer.}
+
+The triangular covariance square root algorithm (cf.\ Table 5) is except for
+the case $n = 10$, consistently more efficient than Potter's covariance square
+root. For $n$ small the relative difference is negligible, but for $n$ large
+the relative difference approaches 70\%. This conclusion remains the same when
+variance computations are included (cf.\ Table 6).
+
+It is well known that when $m$ is ``sufficiently'' large the
+information-related algorithms are more efficient than are the
+covariance-related algorithms (even the conventional Kalman algorithm); and
+Tables 5 and 6 indicate how large $m$ must be for this to happen. For example,
+when only estimates are needed, the SRIF with $R$ triangular is more efficient
+than the conventional Kalman algorithm when $m > 4$; and this result holds for
+all $n$. The normal equation result is $n$ dependent, which is the general
+state of affairs, and is more efficient (cf.\ Table 5) when $m > n/6$ (approx).
+The information-related algorithms perform markedly more computation when
+variances are required because they then involve explicit matrix
+inversion.\footnote{When only estimates are required one can solve linear
+equations of the form $Bx = y$. This requires considerably less arithmetic
+than first computing $B^{-1}$ and then forming $B^{-1}y$.} Even in this case,
+however, the SRIF with triangular $R$ and the normal equation method are still
+more efficient than the conventional Kalman algorithm, but now $m$ must be
+larger than before, i.e., now $m > n/3$ (approx) (cf.\ Table 6).
+
+The SRIF with general $R$ appears in problems that involve time propagation
+(mapping) and process noise. When $R$ is general it is relatively expensive to
+compute estimates and/or variances. As indicated in the tables, however, the
+computations are within 50\% of the Kalman optimal when $m > n/2$, estimate
+only; and $m > \frac{2}{3}n$ estimates and variances.
+
+\emph{Remark:} It is important to note that when $n$ is large problems with
+time propagation often involve many bias parameters. In such cases $R$ is block
+triangular with a triangular lower block (cf.\ Chapter VII). SRIF's with this
+special structure are very nearly triangular.
+
+The main points of this discussion are that the $U$--$D$ covariance
+factorization is very nearly as efficient as the conventional Kalman
+algorithm, estimates for the SRIF with triangular $R$ can be obtained even more
+efficiently than with the conventional Kalman algorithm, and variance
+computations while costly are not generally prohibitive.
+
+\clearpage
+\input{Ch05_Table1}
+\clearpage
+
+\section{Filter Algorithm Numerical Deterioration; Some Examples}
+
+Kaminski \textit{et al.} [3] note that the condition number\footnote{Condition
+numbers (cf.\ Lawson and Hanson [2]) are used in numerical analysis to measure
+the sensitivity of matrix calculations to element perturbations.} of a matrix
+square root is the square root of the condition number of the matrix. It is
+inferred from this that square root estimation algorithms have essentially
+twice the numerical precision of their non-square root counterparts. It is
+important to note that this conclusion is merely an inference and is, except
+in certain examples, unproven. Rigorous, general analyses of the relative
+numerical accuracies of the various algorithms is a difficult problem that has
+not as yet been resolved. The difficulty and complexity of such a task is
+illustrated by the lengthy SRIF error analyses that appear in the book by
+Lawson and Hanson [2]. We will not attempt such analyses in this book, but
+will instead endeavor to convey an understanding of how numeric deterioration
+affects the various algorithms by examining two particular, insightful
+examples.
+
+Numerical difficulties often appear in problems that involve many parameters
+and lengthy computations. We choose, however, not to use complex or unwieldy
+problems for our examples and instead illustrate certain of the key numerical
+difficulties by examining simple two-parameter problems. The effect that
+numerical errors have on an algorithm depends to a large extent on the details
+of its computer implementation. Thus to determine how an algorithm deteriorates
+the relevant steps of the algorithm mechanization must be examined. The
+effects of roundoff and finite word length are simulated in our examples by
+using a small positive parameter $\epsilon$. It is assumed that $\epsilon$ is
+large enough so that $1 + \epsilon$, when rounded, is greater than one, but
+that $1 + \epsilon^2 \stackrel{r}{=} 1$ ($a \stackrel{r}{=} b$ means that $b$ is
+the rounded value of $a$). For example, in a computer with ten-digit accuracy
+one could take $\epsilon$ such that $10^{-9} < \epsilon < 10^{-5}$.
+
+\noindent\textbf{Example V.1 (Singularity Induced by the Information Filter)}
+\quad This example due to Golub (1965) consists of the system of equations
+\begin{equation}
+  \begin{bmatrix}z_1\\ z_2\\ z_3\end{bmatrix}
+  = \begin{bmatrix}
+      1 & 1 - \epsilon\\
+      1 - \epsilon & 1\\
+      1 & 1
+    \end{bmatrix}
+    \begin{bmatrix}x_1\\ x_2\end{bmatrix}
+  + \begin{bmatrix}v_1\\ v_2\\ v_3\end{bmatrix}
+\end{equation}
+where the $v$ vector is normalized.
+
+The evident difficulty with this problem is that the three measurements are
+nearly linearly dependent. Systems of this type with near linear dependence
+are sometimes said to have poor observability; and appear, for example, in
+problems where closely spaced range measurements are used to determine the
+position of a vehicle.
+
+Although (5.1) has a well-defined least squares solution the problem
+degenerates when the normal matrix is formed:
+\begin{align}
+  \Lambda = A^{\mathrm T}A
+  &= \begin{bmatrix}
+       2 + (1-\epsilon)^2 & 3 - 2\epsilon\\
+       3 - 2\epsilon & 2 + (1-\epsilon)^2
+     \end{bmatrix}\notag\\
+  &\stackrel{r}{=}\begin{bmatrix}
+       3 - 2\epsilon & 3 - 2\epsilon\\
+       3 - 2\epsilon & 3 - 2\epsilon
+     \end{bmatrix}
+\end{align}
+The rounded normal matrix is obviously singular so that the estimate
+$\Lambda^{-1}A^{\mathrm T}z$ cannot be computed. Evidently the information
+filter algorithm induced numerical degeneracy into the problem.
+
+\emph{An Aside:} Although information has been destroyed by the formation of
+(5.2), one could still seek an approximate least squares solution by
+introducing the pseudoinverse of $\Lambda$ (cf.\ Noble (1969) or Lawson and
+Hanson [2]). It is not our intention in this book to discuss pseudoinverses,
+but nevertheless we mention, for reference purposes, that the pseudoinverse
+$\Lambda^+$ for this example is
+\begin{equation}
+  \Lambda^+ = \frac{1}{4(3 - 2\epsilon)}
+  \begin{bmatrix}1 & 1\\ 1 & 1\end{bmatrix}
+\end{equation}
+and the corresponding estimates for $x_1$ and $x_2$ are
+\begin{equation}
+  x_1^+ = x_2^+ = \frac{1}{3 - 2\epsilon}
+  \left(\left(1 - \frac{\epsilon}{2}\right)
+  \frac{(z_1 + z_2)}{2} + \frac{z_3}{2}\right)
+\end{equation}
+the superscript $+$ is used to accentuate the fact that these estimates were
+obtained using the pseudoinverse. Estimates (5.4) appear to be an acceptable
+approximate solution, but they are, in fact, quite different from the actual
+least squares estimates $\hat x_1$ and $\hat x_2$:
+\begin{equation}
+  \begin{aligned}
+    \hat x_1 &= \frac{1}{3 - 2\epsilon + \epsilon^2/2}
+      \left(\frac{(3-\epsilon)z_1 - [3(1-\epsilon) + \epsilon^2]z_2}{2\epsilon}
+      + \frac{z_3}{2}\right)\\
+    \hat x_2 &= \frac{1}{3 - 2\epsilon + \epsilon^2/2}
+      \left(\frac{(3-\epsilon)z_2 - [3(1-\epsilon) + \epsilon^2]z_1}{2\epsilon}
+      + \frac{z_3}{2}\right)
+  \end{aligned}
+\end{equation}
+By comparing (5.4) and (5.5) it becomes clear that the errors introduced by the
+information algorithm are serious and cannot be overcome by introducing the
+pseudoinverse. \hfill$\blacksquare$
+
+Suppose now that (5.1) is transformed to a triangular form using orthogonal
+transformations, i.e., if
+\[
+  [A\ z] = \begin{bmatrix}
+    1 & 1 - \epsilon & z_1\\
+    1 - \epsilon & 1 & z_2\\
+    1 & 1 & z_3
+  \end{bmatrix}
+\]
+then
+\begin{equation}
+  T[A\ z] = \begin{bmatrix}
+    R(1,1) & R(1,2) & \hat z_1\\
+    0 & R(2,2) & \hat z_2\\
+    0 & 0 & e
+  \end{bmatrix}
+\end{equation}
+where $TT^{\mathrm T} = I$.
+
+We use this example to show how one can compute $R$ and $\hat z$ directly from
+the array $[A\ z]$, without using the Householder transformations of Chapter
+IV. This method, communicated to the author by Dr.\ H.\ Lass, is quite amenable
+to hand computation. Lass's method is based on the observation that inner
+products are preserved by orthogonal transformations, i.e., if $x_1 = Tx$ and
+$y_1 = Ty$, then $x_1^{\mathrm T}y_1 = x^{\mathrm T}y$. By systematically
+applying this idea one can compute $[R\ z]$ a row at a time. To illustrate the
+method we successively compute inner products of the first column with itself,
+then with the second column, and finally with the last column. The inner
+products are, of course, computed using both the $[R\ z]$ and $[A\ z]$ arrays:
+\begin{align*}
+  R(1,1)^2 &= 2 + (1 - \epsilon)^2\\
+  R(1,1)R(1,2) &= 3 - 2\epsilon\\
+  R(1,1)\hat z_1 &= z_1 + (1 - \epsilon)z_2 + z_3
+\end{align*}
+Thus setting $p = (2 + (1 - \epsilon)^2)^{1/2}$ we have the elements of row 1:
+\begin{equation}
+  \begin{aligned}
+    R(1,1) &= p\\
+    R(1,2) &= (3 - 2\epsilon)/p\\
+    \hat z_1 &= (z_1 + (1 - \epsilon)z_2 + z_3)/p
+  \end{aligned}
+\end{equation}
+Next, the inner products of column two with itself and then with column three
+are computed:
+\begin{align*}
+  R(1,2)^2 + R(2,2)^2 &= 2 + (1 - \epsilon)^2\\
+  R(1,2)\hat z_1 + R(2,2)\hat z_2 &= (1 - \epsilon)z_1 + z_2 + z_3
+\end{align*}
+Thus we have the elements of row 2:
+\begin{equation}
+  \begin{aligned}
+    R(2,2) &= \epsilon(6 - 4\epsilon + \epsilon^2)^{1/2}/p\\
+    \hat z_2 &= [(1 - \epsilon)z_1 + z_2 + z_3
+      - R(1,2)\hat z_1]/R(2,2)
+  \end{aligned}
+\end{equation}
+Finally, the residual of the process, $e$, can be obtained by taking the inner
+product of the last column with itself:
+\[
+  \hat z_1^2 + \hat z_2^2 + e^2 = z_1^2 + z_2^2 + z_3^2
+\]
+i.e.,
+\[
+  e^2 = z_1^2 + z_2^2 + z_3^2 - \hat z_1^2 + \hat z_2^2
+\]
+Unfortunately this method of constructing $R$ is tantamount to applying a
+Cholesky factorization (cf.\ Chapter III) to the normal matrix. Thus this
+method, although apparently of square root type, has the same numeric problem
+as the information filter algorithm. If this algorithm were computer
+mechanized the effects of numeric errors would result in the appearance of a
+computed $R(2,2)$ of zero.
+
+Let us now apply Golub's triangularization method using Householder
+transformations (cf.\ Theorem IV.3.1) and see how computation of a singular $R$
+matrix is avoided. As a prelude to studying the construction we remind the
+reader that triangular factorization is unique (except for the signs chosen
+for the square roots) and thus when error free computations are performed the
+Golub and Lass results coincide.
+
+The first Householder transformation $T_1$, chosen to null the entries of the
+first column of $A$, results in
+\begin{equation}
+  T_1\begin{bmatrix}
+    1 & 1 - \epsilon & z_1\\
+    1 - \epsilon & 1 & z_2\\
+    1 & 1 & z_3
+  \end{bmatrix}
+  = \begin{bmatrix}
+    R(1,1) & R(1,2) & \hat z_1\\
+    0 & A_2(2,2) & A_2(2,3)\\
+    0 & A_2(3,2) & A_2(3,3)
+  \end{bmatrix}
+\end{equation}
+where
+\begin{align*}
+  R(1,1) &= -p = -(2 + (1 - \epsilon)^2)^{1/2}\\
+  R(1,2) &= (1 - \epsilon)
+    - [(1 - \epsilon)(p + 2) + 1]/p\\
+  \begin{bmatrix}A_2(2,2)\\ A_2(3,2)\end{bmatrix}
+  &= \begin{bmatrix}1\\ 1\end{bmatrix}
+    - \frac{(1 - \epsilon)(p + 2) + 1}{p(p + 1)}
+      \begin{bmatrix}1 - \epsilon\\ 1\end{bmatrix}\\
+  \lambda &= (p + 1)z_1 + (1 - \epsilon)z_2 + z_3\\
+  \hat z_1 &= z_1 - \lambda/p\\
+  \begin{bmatrix}A_2(2,3)\\ A_2(3,3)\end{bmatrix}
+  &= \begin{bmatrix}z_2\\ z_3\end{bmatrix}
+    - \frac{\lambda}{p(p + 1)}
+      \begin{bmatrix}1 - \epsilon\\ 1\end{bmatrix}
+\end{align*}
+These results are a direct application of the formulae of Appendix IV.A. Terms
+have not been combined because we want the reader to be able to trace the
+arithmetic operations as they would be executed in a computer. If we denote
+computed quantities with the symbol ``$\bar{\phantom{x}}$'', we have
+\begin{equation}
+  p \stackrel{r}{=} (3 - 2\epsilon)^{1/2} = \bar p
+\end{equation}
+\begin{equation}
+  \begin{aligned}
+    \bar R(1,1) &= -\bar p,\qquad \bar R(1,2) = -\bar p\\
+    \bar\lambda &= (\bar p + 1)z_1 + (1 - \epsilon)z_2 + z_3,\qquad
+      \bar z = z_1 - \bar\lambda/\bar p\\
+    \begin{bmatrix}\bar A_2(2,2) & \bar A_2(2,3)\\
+      \bar A_2(3,2) & \bar A_2(3,3)\end{bmatrix}
+    &= \begin{bmatrix}
+         \epsilon(\bar p + 1)/2^* & z_2 - \bar\lambda(1-\epsilon)/[\bar p(\bar p+1)]\\
+         \epsilon/(\bar p + 1)^* & z_3 - \bar\lambda/[\bar p(\bar p + 1)]
+       \end{bmatrix}
+  \end{aligned}
+\end{equation}
+The form of Eq.\ (5.10) indicates that the $*$ terms suffer somewhat from
+cancellation due to finite computer word length, i.e., they are rounded to a
+lesser number of digits than the machine word length. Our assumption on the
+size of $\epsilon$, however, prevents these terms from being completely nulled
+and thus we are assured that $\bar R(2,2)$ will be nonzero when it is computed.
+
+\emph{Remark:} To amplify on this allegation we note that if the computer word
+length were 10 decimal digits and $\epsilon = 10^{-6}$, then the computer
+representation of $1 - \epsilon(\bar p + 1)/2$ would contain only four digits
+of the number $\epsilon(\bar p + 1)/2$. Since $\bar A_2(2,2) = 1 - (1 -
+\epsilon(\bar p + 1)/2)$ it follows that $\bar A_2(2,2)$ would be accurate to
+only four digits.
+
+Most modern computers are provided with an option to accumulate inner products
+using extra\footnote{``Extra'' in this context generally means using an
+accumulator having double word length.} precision. If that were done in this
+example, there would be little or no error in the $\bar A$ computation due to
+cancellation. Including extra precision accumulation is recommended for all
+algorithms because it adds negligibly to computer execution time and has no
+effect on storage requirements. Incidentally we note that inclusion of extra
+precision accumulation would not have helped the information filter algorithm
+or Lass's method; the reason being that these algorithms failed because of
+roundoff and not cancellation.
+
+The high points of this example are that:
+
+(a)\quad It illustrates how algorithm numerics can turn a near singular problem
+into a singular one. It was also shown that numerically induced singularities
+can not be circumvented by introducing the pseudoinverse.
+
+(b)\quad Lass's method for constructing a triangular factorization was shown by
+example to be useful for hand computations; his method gave $[R\ \hat z]$ (cf.\
+Eqs.\ (5.7) and (5.8)).
+
+(c)\quad Golub's triangularization method, which is fundamental to the SRIF,
+was demonstrated.
+
+To better understand the numerics of this example the reader is advised to
+complete Golub's SRIF solution on a hand calculator using an appropriate
+$\epsilon$, and then to compare the results with $R$ and $\hat z$ numerically
+computed from Eqs.\ (5.7) and (5.8). Most importantly, the computed estimates
+$R^{-1}\hat z$ should be compared with the solution, Eqs.\ (5.5).
+
+\noindent\textbf{Example V.2 (Kalman Algorithm Deterioration Due to Large
+\textit{a Priori} Statistics and Poor Observability)}\quad Suppose that the
+initial estimates of $x_1$ and $x_2$ are zero and that $P = \sigma^2I$ where
+$\sigma = 1/\epsilon$ is large. Using a large \textit{a priori} variance is a
+common ploy that expresses an initial lack of knowledge about the system.
+Suppose now that the following two observations are to be processed:
+\begin{equation}
+  \begin{bmatrix}z_1\\ z_2\end{bmatrix}
+  = \begin{bmatrix}1 & \epsilon\\ 1 & 1\end{bmatrix}
+    \begin{bmatrix}x_1\\ x_2\end{bmatrix}
+  + \begin{bmatrix}v_1\\ v_2\end{bmatrix}
+\end{equation}
+where the $v$'s are normalized.
+
+The four principal covariance algorithms are used to solve this problem and
+the results, tabulated in Table 7, merit discussion.
+
+\emph{Remark:} The triangular covariance square root and the
+information-related algorithms were not used to solve this example because the
+former algorithm has the same numerical character as the $U$--$D$ covariance
+factorization (which we do discuss) and the latter algorithms are known to
+fare well on problems of this nature.
+
+The conventional Kalman algorithm computed covariance has completely
+degenerated and if more observations were processed the computed variances
+could become increasingly more negative. Examples of this nature point up the
+instability inherent in this algorithm. Estimation practitioners who use this
+algorithm generally try to impede covariance degeneration by modifying the
+algorithm so that updated diagonal elements cannot be too small. Off-diagonal
+covariance matrix elements are also at times a source of error, and these are
+bounded by limiting the size of correlations. Selecting appropriate tolerance
+parameters is problem dependent and generally \textit{ad hoc}.
+
+The stabilized Kalman algorithm gives good results for the computed covariance
+and this illustrates why it is recommended over the conventional Kalman
+algorithm. The $U$--$D$ factorization performed well and gave computed results
+that agree well with the exact values. Potter's algorithm appeared to do well
+also, although the unwieldy form of the exact $S_2$ covariance factor
+prevented a quantitative comparison of terms. Evidently the $U$--$D$ and
+Potter algorithms gave comparable gain and covariance results, with the
+$U$--$D$ being a trifle closer to the exact values.
+
+\emph{An Aside:} Thornton and Bierman [6], studied numerical deterioration of
+the Kalman algorithm in considerable detail. Using nontrivial examples they
+have shown, among other things, that (a) even the stabilized Kalman
+mechanizations (cf.\ Appendix II.D) can give negative diagonal computed
+results; (b) ``patching'' techniques for the conventional Kalman algorithm
+(bounding of diagonal and off-diagonal elements) gives only spotty improvement
+and sometimes even worsens the results; and (c) in cases that one would not
+expect, computational errors are a dominant error and can be larger than the
+errors due to mismodeling. The Potter and $U$--$D$ algorithms performed better
+than the Kalman covariance algorithms in every case of their study and the
+results were such that numerical errors introduced using the factorization
+algorithms had a negligible effect on system performance.
+\hfill$\blacksquare$
+
+\input{Ch05_Table7}
+\clearpage
+
+Incidentally, we note that one of the characteristics of triangular
+factorization algorithms is that singularities and near singularities are
+generally easily detected by monitoring the diagonal factor elements. In the
+$U$--$D$ factorization $\det P = D(1)\cdots D(n)$ and thus near singularity
+requires at least one very small $D$ element. When dealing with
+higher-dimensional problems near singularity of the covariance matrix is
+sometimes camouflaged, viz., the innocent-looking three-dimensional example of
+Section III.2. The $U$--$D$ factors for the covariance matrix of that example
+are
+\[
+  U = \begin{bmatrix}
+    1 & \dfrac{0.5 - \delta}{0.5 + \delta} & 0.5 - \delta\\[1ex]
+    0 & 1 & -0.5 + \delta\\
+    0 & 0 & 1
+  \end{bmatrix}
+\]
+\[
+  D = \operatorname{Diag}\left(\delta\frac{1.5 - \delta}{0.5 + \delta},\
+  1 - (0.5 - \delta)^2,\ 1\right)
+\]
+Positivity of the $D$ elements shows that $0 < \delta < 0.5$ and for $\delta$
+small the near singularity of the covariance is apparent by inspection of
+$d_1$. This example points up the significance of monitoring $D$.
+
+\emph{Remark:} Estimation practitioners often monitor variance magnitudes to
+detect near singularity. While small variances are sufficient to cause near
+singularity they are not a necessary condition. The insidious problem of some
+parameter subset being near dependent (i.e., nearly unobservable) cannot be
+determined by perusing variances. Perusal of the $D$ elements (as illustrated
+above) can, however, expose the existence of near dependent parameter subsets.
+The singular value decomposition, discussed at length by Lawson and Hanson [2],
+can then be used to identify which combinations of parameters are nearly
+unobservable.
+
+%\input{Ch05_Table1}
+
+\begingroup
+\setcounter{equation}{0}
+\renewcommand{\theequation}{}
+\appendixsection{Appendix V.A\quad Upper Triangular $P^{1/2}$ FORTRAN Mechanizations}{V.A}{$U$--$D$ and Upper Triangular $P^{1/2}$ FORTRAN Mechanizations}
+
+\noindent\textbf{$U$--$D$ Update}
+
+\noindent\textbf{Input}\quad $x$ \textit{A priori} estimate
+
+$U$ \quad Upper triangular matrix with $D(i)$ stored on the diagonals; this
+corresponds to the \textit{a priori} covariance
+
+$z, a, r$ \quad Observation, observation coefficients ($n$ vector), and
+observation error variance, respectively
+
+\emph{Remark:} The fact that $U$ theoretically has unit elements on the
+diagonal is implicit in the mechanization.
+
+\noindent\textbf{Output}\quad $x$ Updated estimate
+
+$U$ \quad Updated upper triangular matrix, with the updated $D(i)$ stored on
+the diagonals; this corresponds to the updated covariance
+
+$\alpha$ \quad The innovations variance of the measurement
+$z = a^{\mathrm T}x + v$
+
+$b$ \quad The unweighted Kalman gain $K = b/\alpha$
+
+\emph{Remark:} To save storage and for brevity, $z$ and $a$ are destroyed in
+the mechanization.
+
+\begin{fortran}
+   DO 2 J = 1, N                        @@
+2  z = z - a(J) * x(J)                  @@
+   DO 10 J = N, 2, - 1
+   DO 5 K = 1, J - 1
+5  a(J) = a(J) + U(K, J) * a(K)   @ (cf. Eq. (3.1))
+10 b(J) = U(J, J) * a(J)           @ (cf. Eq. (3.1))
+   b(1) = U(1, 1) * a(1)
+\end{fortran}
+
+\emph{Comments:} $z := z - a^{\mathrm T}x$ (the computed residual),
+$b = DU^{\mathrm T}a$, and $a := U^{\mathrm T}a$ have all been computed.
+
+\begin{fortran}
+   \(\alpha\) = r + b(1) * a(1)
+   \(\gamma\) = 1./\(\alpha\)
+   U(1, 1) = r * \(\gamma\) * U(1, 1)
+   DO 20 J = 2, N
+   \(\beta\) = \(\alpha\)
+   \(\alpha\) = \(\alpha\) + b(J) * a(J)       @ (cf. Eq. (3.3))
+   \(\lambda\) = - a(J) * \(\gamma\)             @ (cf. Eq. (3.5))
+   \(\gamma\) = 1./\(\alpha\)
+   U(J, J) = \(\beta\) * \(\gamma\) * U(J, J)     @ (cf. Eq. (3.4))
+   DO 20 I = 1, J - 1
+   \(\beta\) = U(I, J)
+   U(I, J) = \(\beta\) + b(I) * \(\lambda\)      @ (cf. Eq. (3.5))
+20 b(I) = b(I) + b(J) * \(\beta\)         @ (cf. Eq. (3.6))
+   z = z * \(\gamma\)                        @@
+   DO 30 J = 1, N                       @@
+30 x(J) = x(J) + b(J) * z                @@
+\end{fortran}
+
+\emph{Comments:} If estimates are not to be computed, then the statements
+containing ``@@'' can be omitted. With modest modifications one could use $U$
+stored as a vector. This would reduce storage in problems having large
+dimension.
+
+The steps necessary to update an upper triangular factorization
+$P = SS^{\mathrm T}$ are almost the same as those involved with the $U$--$D$
+update. For reference purposes, however, we also include the FORTRAN
+mechanization corresponding to this factorization (cf.\ Eqs.\
+(3.23)--(3.29)).
+
+\noindent\textbf{$S = P^{1/2}$ Covariance Square Root Update}
+
+\noindent\textbf{Input}\quad $x$ \textit{A priori} estimate
+
+$S$ \quad \textit{A priori} upper triangular covariance square root
+
+$z, a, r$ \quad Observation, observation coefficients, and observation error
+variance, respectively
+
+\noindent\textbf{Output}\quad $x$ Updated estimate
+
+$S$ \quad Updated upper triangular covariance square root
+
+$b, \alpha$ \quad The unweighted Kalman gain, and the innovations residual
+variance, respectively; $K = b/\alpha$
+
+\emph{Comment:} To save storage and for brevity of exposition, $z$ and $a$ are
+destroyed.
+
+\begin{fortran}
+   DO 10 J = N, 1, - 1
+   \(\sigma\) = 0
+   z = z - a(J) * x(J)                 @@
+   DO 5 K = 1, J
+5  \(\sigma\) = \(\sigma\) + S(K, J) * a(K)
+10 a(J) = \(\sigma\)                      @ (cf. Eq. (3.23))
+\end{fortran}
+
+\emph{Comment:} $z := z - a^{\mathrm T}x$, $a := S^{\mathrm T}a$.
+
+\begin{fortran}
+   \(\alpha\) = r + a(1) ** 2
+   b(1) = S(1, 1) * a(1)
+   S(1, 1) = S(1, 1) * SQRT(r/\(\alpha\))
+   DO 20 J = 2, N
+   b(J) = S(J, J) * a(J)
+   \(\gamma\) = \(\alpha\)                      @ \(\gamma = \alpha_{j-1}\)
+   \(\alpha\) = \(\alpha\) + a(J) ** 2           @ (cf. Eq. (3.25))
+   \(\beta\) = SQRT(\(\gamma\)/\(\alpha\))         @ (cf. Eq. (3.26))
+   \(\gamma\) = a(J)/(\(\alpha\) * \(\beta\))          @ (cf. Eq. (3.26))
+   S(J, J) = S(J, J) * \(\beta\)            @ (cf. Eq. (3.27))
+   DO 20 K = 1, J - 1
+   s = S(K, J)
+   S(K, J) = s * \(\beta\) - \(\gamma\) * b(K)    @ (cf. Eq. (3.28))
+20 b(K) = b(K) + a(J) * s             @ (cf. Eq. (3.29))
+   z = z/\(\alpha\)                          @@
+   DO 30 J = 1, N                       @@
+30 x(J) = x(J) + b(J) * z                @@
+\end{fortran}
+
+Note how directly the algorithms translate into FORTRAN code. This is
+characteristic of the algorithms of this book.
+
+\setcounter{equation}{0}
+\renewcommand{\theequation}{}
+\appendixsection{Appendix V.B\quad Data Processing Arithmetic Operation Counts}{V.B}{Arithmetic Operation Counts for Various Data Processing Algorithms}
+
+In this appendix we tabulate the arithmetic operations that are involved with
+the covariance-related and information-related data processing algorithms.
+These operation counts are the basis for the comparisons that are made in
+Section V.4.
+
+All of the algorithms except the SRIF are assumed to process $m$ measurements
+of the form
+\[
+  z = a^{\mathrm T}x + v
+\]
+where $a$ is an $n$ vector and $v$ is zero mean with variance $r$.
+
+\emph{Remark:} Operation counts are based on FORTRAN mechanizations. Thus, for
+example, $\sum_{j=1}^{n}a(j)b(j)$ is tabulated as having $n$ additions. The
+extra addition is due to the FORTRAN mechanization of the inner product.
+
+Estimate and variance operation counts for the SRIF are obtained from Table
+B.6. The reason for this is that once $\Lambda$ has been factored both methods
+use the same technique. A separate table for the SRIF with $R$ nontriangular
+was not included, although there is a FORTRAN mechanization given in Appendix
+VII.B. Nontriangular $R$'s come into being when time propagation and process
+noise are included into the problem; these topics will be discussed in the next
+chapter.
+
+\input{Ch05_TableB}
+\clearpage
+
+\endgroup
+
+\begin{chapterrefs}
+  \item Carlson, N. A., Fast triangular factorization of the square root
+        filter, \textit{AIAA J.} 11, No. 9, 1259--1265 (1973).
+        \par\smallskip\noindent\hspace*{1.5em}The key ideas of this paper are
+        the triangular factorization of the optimal Kalman updating algorithm
+        and the arrangement of results so that numerical differencing is
+        avoided. We capitalized on these ideas in Section V.3 when developing
+        the $U$--$D$ algorithm.
+  \item Lawson, C. L., and Hanson, R. J., ``Solving Least Squares Problems.''
+        Prentice-Hall, Englewood Cliffs, New Jersey (1974).
+        \par\smallskip\noindent\hspace*{1.5em}This book elaborates and expands
+        on the material in Section V.2 on the SRIF data processing algorithm.
+        The authors' extensive numerical experience is evidenced by the
+        extensive collection of examples that are included and by the accuracy
+        enhancement techniques that they recommend to offset the various
+        ill-conditionings that arise in practice.
+  \item Kaminski, P. G., Bryson, A. E., and Schmidt, S. F., Discrete square
+        root filtering: A survey of current techniques, \textit{IEEE Trans.
+        Automatic Contr.} AC-16, No. 6, 727--735 (1971).
+        \par\smallskip\noindent\hspace*{1.5em}This survey, based to a large
+        extent on Kaminski's thesis, summarizes the then state of the art in
+        regard to filtering. Recent advances in this area are discussed in
+        this book.
+  \item Bierman, G. J., A comparison of discrete linear filtering algorithms,
+        \textit{IEEE Trans. Aero. Elect. Systems} AES-9, No. 1, 28--37 (1973).
+        \par\smallskip\noindent\hspace*{1.5em}This filter algorithm survey is,
+        in the main, an elaboration on the survey given by Kaminski
+        \textit{et al.} [3]. The material of this survey supplements the
+        material presented in Section V.4.
+  \item Kaminski, P. G., Square root filtering and smoothing for discrete
+        processes, Ph.D. Dissertation, Dept. Aeronaut. Astronaut., Stanford
+        Univ., Stanford, California (September 1971).
+        \par\smallskip\noindent\hspace*{1.5em}The main contributions of this
+        well written thesis are the examples which highlight the value of
+        using square root algorithms and the backward square root smoothing
+        algorithm which elegantly solves the discrete smoothing problem. This
+        material supplements Sections V.4 and V.5.
+  \item Thornton, C. L., and Bierman, G. J., A numerical comparison of
+        discrete Kalman filtering algorithms: an orbit determination case
+        study. JPL Tech. Memo. 33--771 (June 1976).
+        \par\smallskip\noindent\hspace*{1.5em}This thorough orbit
+        determination case study illustrates the impact that numerical errors
+        have on estimation accuracy. The results demonstrate a variety of
+        numerical failings of Kalman-type covariance algorithms. Factorization
+        algorithms are shown to be relatively impervious to numerical errors.
+\end{chapterrefs}
+
+\end{document}

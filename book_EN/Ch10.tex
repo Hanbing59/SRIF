@@ -1,0 +1,1355 @@
+% !LW recipe = latexmk
+\documentclass[./book_EN.tex]{subfiles}
+\begin{document}
+
+\newcommand{\rb}[1]{\left.\vphantom{\rule{0pt}{2.4ex}}\right\} #1}
+
+\section{Introduction}
+
+Our estimation development up to this point has been directed toward the
+filtering and prediction problems; i.e., data up until the current time was
+used to estimate current and future states of our system model. Although our
+stress has been on the filtering problem we have, in Chapter VI, solved the
+prediction problem. The results presented there show, as one might expect,
+that prediction corresponds simply to projecting the latest filter estimate
+ahead in time. Having dealt with the problems of filtering and prediction we
+turn our energies, in this chapter, to the solution of the smoothing problem;
+i.e., the use of past and current data to ``best'' estimate the past history
+of our system.
+
+One simple but effective method of attacking the smoothing problem is to
+embed it into a filtering problem. For example, the model
+$x_{j+1}=\Phi_jx_j+G_jw_j$ can be embedded into an augmented system of the
+same form (cf. Willman (1969)):
+\begin{equation}
+  X_{j+1}^{\mathrm{Tot}} = \Phi_j^{\mathrm{Tot}}X_j^{\mathrm{Tot}}
+    + G_j^{\mathrm{Tot}}w_j
+\end{equation}
+where
+\[
+  X_j^{\mathrm{Tot}} =
+  \begin{bmatrix}
+    x_0\\
+    \vdots\\
+    x_N
+  \end{bmatrix};
+  \qquad
+  G_j^{\mathrm{Tot}} =
+  \left[
+  \begin{array}{c}
+    \left.
+    \begin{matrix}
+      0\\
+      \vdots\\
+      0
+    \end{matrix}
+    \right\}\, j-1\\[2ex]
+    G_j\\
+    0\\
+    \vdots\\
+    0
+  \end{array}
+  \right]
+\]
+and
+\begin{equation*}
+  \Phi_j^{\mathrm{Tot}} =
+  \begin{gathered}
+    \begin{array}{ccc@{\quad}l}
+      \overbrace{\phantom{\begin{array}{ccc}0&\cdots&\Phi_j\end{array}}}^{j-1} &
+      \overbrace{\phantom{0}}^{1^{\dag}} &
+      \phantom{\begin{array}{ccc}0&\cdots&0\end{array}} &
+      \phantom{\rb{j-1}}
+    \end{array}\\[-1.2ex]
+    \begin{array}{c@{\quad}l}
+      \left[
+        \begin{array}{c|c|c}
+          \begin{array}{ccc}
+            I & & \\
+            & \ddots & \\
+            & & I
+          \end{array}
+          &
+          \begin{array}{c}
+            0\\
+            \vdots\\
+            0
+          \end{array}
+          &
+          \begin{array}{ccc}
+            & & \\
+            & \mathbf{0} & \\
+            & &
+          \end{array}
+          \\ \hline
+          \begin{array}{ccc}
+            0 & \cdots & \Phi_j
+          \end{array}
+          &
+          0
+          &
+          \begin{array}{ccc}
+            0 & \cdots & 0
+          \end{array}
+          \\ \hline
+          \begin{array}{ccc}
+            & & \\
+            & \mathbf{0} & \\
+            & &
+          \end{array}
+          &
+          \begin{array}{c}
+            0\\
+            \vdots\\
+            0
+          \end{array}
+          &
+          \begin{array}{ccc}
+            I & & \\
+            & \ddots & \\
+            & & I
+          \end{array}
+        \end{array}
+      \right]
+      &
+      \begin{array}{c}
+        \left.
+        \begin{array}{c}
+          \phantom{I}\\[-1ex]
+          \phantom{\ddots}\\[-1ex]
+          \phantom{I}
+        \end{array}
+        \right\}\, j-1\\[2ex]
+        \left.
+        \begin{array}{c}
+          \phantom{0}
+        \end{array}
+        \right\}\, 1^{\dag}
+      \end{array}
+    \end{array}
+  \end{gathered}
+\end{equation*}
+\addtocounter{footnote}{1}
+\footnotetext{Note that the elements of $\Phi_j^{\mathrm{Tot}}$ are matrices,
+so that the ``$I$'' represents a thickness having length the dimension of
+$x$.}
+
+The key to understanding how filtering this system solves the smoothing
+problem lies in the observation that for constant parameters the concepts of
+filtering and smoothing coincide. Since the first $k$ (vector) components of
+$X_j^{\mathrm{Tot}}$ are constant for $j \geqslant k$ it follows readily that
+the filtered estimates of these components will also be smoothed estimates.
+To derive covariance smoothing algorithms one could introduce matrix
+partitioning into the Kalman filter equations corresponding to this model.
+Algorithms so derived create smoothed estimates as a function of the incoming
+data. Such algorithms, while useful and interesting, require excessive
+amounts of computer storage and computation.\footnote[2]{The significance of
+(1.1), for us, is that it enables us to consider smoothing as a filtering
+problem; as a result, filter concepts, such as sensitivity and consider
+parameter analyses, can be transferred to the smoothing problem.} We shall be
+interested in a slightly different problem formulation, one that requires
+essentially no additional computer storage and only a modicum of additional
+computation; i.e., the determination of smoothed state vector histories
+related to a given arc of measurement data. In the literature this problem is
+called ``fixed interval'' smoothing. Our approach to fixed interval smoothing
+is to consider it as part of the least squares performance minimization:
+\begin{equation*}
+  J^{(N+1)} = \|\tilde R_0x_0 - \tilde z_0\|^2
+    + \sum_{j=0}^{N}\left(\|A_jx_j - z_j\|^2
+      + \|R_w(j)w_j - z_w(j)\|^2\right)
+  \tag*{(VI.2.24)}
+\end{equation*}
+
+For our purposes, smoothed estimates $x_j^*$, $j=0,\ldots,N$, can be defined
+as the values that minimize $J^{(N+1)}$ subject to the dynamics constraint
+\begin{equation*}
+  x_{j+1} = \Phi_jx_j + G_jw_j
+  \tag*{(VI.1.1)}
+\end{equation*}
+One of the benefits accruing to identifying smoothing as a filtering problem
+is that we can draw on our (linear) filtering experience and conclude that
+smoothed estimates as just defined are also minimum variance, i.e., $x_j^*$
+minimizes
+\[
+  \min_x E\left[(x_j - x)^{\mathrm T}(x_j - x)
+    \mid z_k : k=0,\ldots,N\right]
+\]
+\[
+  = \min_x \operatorname{Tr} E\left[(x_j - x)(x_j - x)^{\mathrm T}
+    \mid z_k : k=0,\ldots,N\right]
+\]
+and this means that $x_j^* = x_{j/N}$ gives a minimum \textit{a posteriori}
+covariance.
+
+Space navigation analysts at JPL and elsewhere have traditionally formulated
+their problems in terms of least squares criteria, but have generally chosen
+to refer their variables to the epoch state of the system. Until recently
+process noise was omitted from such problems. The filter technology
+popularized by Kalman allowed analysts to better model their physical
+problems, and space missions which involved stringent navigation accuracy
+requirements necessitated use of these models. Because the Kalman filter is
+generally used to obtain filtered estimates of the current model state, it
+was inferred that the epoch state formulation would have to be abandoned.
+There was, however, a reluctance on the part of space navigation analysts to
+reformulate their problems in terms of the current state.\footnote[1]{Reasons
+for such reluctance include inertia (human nature tends to resist change) and
+cost (much of the previously developed operational software would require
+revision, and this would involve lengthy expenditures of time and manpower).}
+The pseudoepoch state, Eq.\ (VII.B.2), solved this apparent dilemma because it
+allowed the inclusion of process noise and at the same time preserved the
+epoch state formulation
+\begin{equation*}
+  x(t_j) = \text{current state}
+    = V_x(t_j,t_0)x_j + V_y(t_j,t_0)y
+  \tag*{(VII.B.2)}
+\end{equation*}
+This model formulation is compatible with previously developed software, and
+in terms of our applications, it leads to a computationally efficient filter
+mechanization. It was gratifying to discover (see Appendix X.B) that use of
+this model reduces smoothing computations almost to the point of triviality.
+A summary of the topics to be discussed in this chapter follows.
+
+% NOTE: Printed page 214 is absent from the source scan.  The section heading
+% below is confirmed by the running head on printed page 215.
+\begin{center}
+  \textit{[Printed page 214 is missing from the source scan.]}
+\end{center}
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section{Square Root and Non-Square Root Smoother Recursions}
+\markright{X.2 Square Root and Non-Square Root Smoother Recursions}
+\endgroup
+
+Since the $e$'s are independent of the $w$ and $x$ sequence elements, it is
+clear that $J^{(N+1)}$ is minimized if the norm terms involving the $x$'s are
+made to vanish. When this condition is combined with the model constraint
+(VI.1.1), the smoothed state recursion results:
+\begin{equation}
+  x_{N+1}^* = \tilde R_{N+1}^{-1}\tilde z_{N+1}
+\end{equation}
+\begin{equation}
+  \left.
+  \begin{aligned}
+    w_j^* &= [\tilde R_w(j)]^{-1}
+      \left(\tilde z_w(j) - \tilde R_{wx}(j)x_{j+1}^*\right)\\
+    x_j^* &= \Phi_j^{-1}(x_{j+1}^* - Gw_j^*)
+  \end{aligned}
+  \right\}\quad j=N,N-1,\ldots,0
+\end{equation}
+\textit{Remark:} Note that $\tilde R_w$ is either a triangular matrix or a
+scalar (when process noise is included one component at a time). In either
+case computation is facilitated.
+
+To obtain covariances for the smoothed estimates we employ reasoning that
+parallels our development of the SRIF process noise algorithm. The key idea,
+central to our earlier developments, is to represent the estimate and
+covariance in terms of an equivalent augmented state data equation. The
+pattern becomes transparent once the first step is outlined; so without
+further ado we proceed to describe this first step (at time $N$) and write the
+data equations for $w_N$ and $x_{N+1}$:
+\begin{equation}
+  \begin{aligned}
+    \tilde R_w(N)w_N + \tilde R_{wx}(N)x_{N+1}
+      &= \tilde z_w(N) - \tilde v_w(N)\\
+    R_x^*(N+1)x_{N+1}
+      &= z_x^*(N+1) - v_x^*(N+1)
+  \end{aligned}
+\end{equation}
+where $\tilde v_w \in N(0,I)$ and $\tilde R_x(N+1)$ and $z_x(N+1)$ have been
+replaced by asterisk notation (smoothed and filtered values coincide at the
+terminal time). Replacing $x_{N+1}$ by the mapping equation (VI.1.1), we
+obtain
+\begin{equation}
+  \begin{aligned}
+    &\begin{bmatrix}
+      \tilde R_w(N) + \tilde R_{wx}(N)G &
+        \tilde R_{wx}(N)\Phi_N\\
+      R_x^*(N+1)G & R_x^*(N+1)\Phi_N
+    \end{bmatrix}
+    \begin{bmatrix}
+      w_N\\
+      x_N
+    \end{bmatrix}\\
+    &\qquad =
+    \begin{bmatrix}
+      \tilde z_w(N)\\
+      z_x^*(N+1)
+    \end{bmatrix}
+    -
+    \begin{bmatrix}
+      \tilde v_w(N)\\
+      v_x^*(N+1)
+    \end{bmatrix}
+  \end{aligned}
+\end{equation}
+Since the $v$ terms have unit covariances we are motivated to apply our
+previously successful method (cf. Chapter VI) of using orthogonal
+transformations to eliminate the $w$ variables. Thus we choose an orthogonal
+transformation $T_N^*$ to partially triangularize (2.4), and represent the
+result in data array form.
+\begin{equation}
+  \begin{aligned}
+    T_N^*
+    \left[
+      \begin{array}{ccc}
+        \tilde R_w(N) + \tilde R_{wx}(N)G &
+          \tilde R_{wx}(N)\Phi_N & \tilde z_w(N)\\
+        R_x^*(N+1)G & R_x^*(N+1)\Phi_N & z_x^*(N+1)
+      \end{array}
+    \right]\\
+    =
+    \left[
+      \begin{array}{ccc}
+        R_w^*(N) & R_{wx}^*(N) & z_w^*(N)\\
+        0 & R_x^*(N) & z_x^*(N)
+      \end{array}
+    \right]
+  \end{aligned}
+\end{equation}
+The bottom row of the right side of (2.5) represents the data equation for
+the smoothed estimate of $x_N$,
+\begin{equation}
+  R_x^*(N)x_N = z_x^*(N) - v_x^*(N)
+\end{equation}
+Comparing this equation with (2.3) it is easy to see that the process can be
+repeated, i.e., use (2.6) and the data equation for $w_{N-1}$ to obtain a data
+equation for $x_{N-1}$; etc. Thus we have derived the square root information
+smoother algorithm (SRIS)\footnote{This result is attributed to Kaminski
+(cf.\ Kaminski and Bryson (1972)).}:
+\begin{equation}
+  \begin{aligned}
+    T_j^*
+    \left[
+      \begin{array}{ccc}
+        \tilde R_w(j) + \tilde R_{wx}(j)G &
+          \tilde R_{wx}(j)\Phi_j & \tilde z_w(j)\\
+        R_x^*(j+1)G & R_x^*(j+1)\Phi_j & z_x^*(j+1)
+      \end{array}
+    \right]\\
+    =
+    \left[
+      \begin{array}{ccc}
+        R_w^*(j) & R_{wx}^*(j) & z_w^*(j)\\
+        0 & R_x^*(j) & z_x^*(j)
+      \end{array}
+    \right],
+    \quad j=N,\ldots,0
+  \end{aligned}
+\end{equation}
+At times where estimates and/or covariances are desired we have
+\begin{equation}
+  x_j^* = [R_x^*(j)]^{-1}z_x^*(j);\qquad
+  P_x^*(j) = [R_x^*(j)]^{-1}[R_x^*(j)]^{-\mathrm T}
+\end{equation}
+The SRIS recursion (2.7) requires considerably more computation than does the
+simple estimate recursion (2.2). This observation motivates us to investigate
+a more direct means of computing smoothed covariances. A modest manipulation
+of the $w$ data equation and the mapping gives
+\begin{equation}
+  x_j = \Phi_j^{-1}\left[(I + L_j\tilde R_{wx}(j))x_{j+1}
+    - L_j\tilde z_w(j)\right]
+    + \Phi_j^{-1}[\tilde R_w(j)]^{-1}\tilde v_w(j)
+\end{equation}
+where $L_j = G[\tilde R_w(j)]^{-1}$. From this we obtain the
+Dyer--McReynolds covariance smoother (DMCS) recursion
+\begin{equation}
+  \begin{aligned}
+    P_x^*(j) &= \Phi_j^{-1}\left[(I + L_j\tilde R_{wx}(j))
+      P_x^*(j+1)(I + L_jR_{wx}(j))^{\mathrm T}
+      + L_jL_j^{\mathrm T}\right]\\
+    &\qquad\times \Phi_j^{-\mathrm T}
+  \end{aligned}
+\end{equation}
+This smoothed covariance recursion is due to Bierman [5]; and despite its
+perhaps ungainly appearance it is more efficient computationally than is the
+SRIS of Eq.\ (2.7).
+
+\textit{Remark:} As a matter of expository convenience we will generally
+include the estimate recursion (2.2) in our references to the DMCS.
+
+When the epoch state model with the inclusion of colored process noise one
+component at a time are used for the SRIF mechanization, the smoother
+covariance recursion (2.10) computation reduces to a near triviality (cf.\
+Appendix X.B).
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section{The Treatment of Biases in Square Root Smoothing}
+\markright{X.3 The Treatment of Biases in Square Root Smoothing}
+\endgroup
+
+In this section the smoothing results are arranged to separate out the
+effects of the bias parameters. Our aim is to derive smoothing results that
+parallel the filter results developed in Chapters VII and IX. In particular,
+we will derive a smoothed ``sensitivity'' $\operatorname{Sen}^*$, and a
+smoothed ``computed'' covariance $P^{c*}$. Advantages of our smoothing
+results include computational efficiency and a unified approach to filtering
+and smoothing.
+
+We suppose for simplicity of exposition that the state vector
+$\begin{bmatrix}X\\ y\end{bmatrix}$ has dynamics of the form
+\begin{equation}
+  \begin{bmatrix}
+    X\\
+    y
+  \end{bmatrix}_{j+1}
+  =
+  \begin{bmatrix}
+    \Phi_X(j) & \Phi_{Xy}(j)\\
+    0 & I
+  \end{bmatrix}
+  \begin{bmatrix}
+    X\\
+    y
+  \end{bmatrix}_{j}
+  +
+  \begin{bmatrix}
+    G_jw_j\\
+    0
+  \end{bmatrix}
+\end{equation}
+where $y$ is a vector of bias parameters. The data equation for
+$\begin{bmatrix}X\\ y\end{bmatrix}$ that corresponds to the top row of
+(VI.2.29) is
+\begin{equation}
+  \begin{aligned}
+    &\tilde R_w(j+1)w_j + \tilde R_{wX}(j+1)X_{j+1}
+      + \tilde R_{wy}(j+1)y\\
+    &\qquad = \tilde z_w(j+1) - \tilde v_w(j+1),
+      \qquad \tilde v_w \in N(0,I)
+  \end{aligned}
+\end{equation}
+Our intention is to derive the smoothed estimate as a sum of two independent
+terms, one that depends (linearly) on $y$ and one that does not. With this in
+mind, we set
+\begin{equation}
+  X_j = X_j^c + X_j^y
+\end{equation}
+and decompose (3.1) and (3.2) as follows:
+\begin{equation}
+  \tilde R_w(j+1)w_j^c + \tilde R_{wX}(j+1)X_{j+1}^c
+    = \tilde z_w(j+1) - \tilde v_w(j+1)
+\end{equation}
+\begin{equation}
+  X_{j+1}^c = \Phi_X(j)X_j^c + Gw_j^c
+\end{equation}
+\begin{equation}
+  \tilde R_w(j+1)w_j^y + \tilde R_{wX}(j+1)X_{j+1}^y
+    + \tilde R_{wy}(j+1)y = 0
+\end{equation}
+\begin{equation}
+  X_{j+1}^y = \Phi_X(j)X_j^y + \Phi_{Xy}(j)y + Gw_j^y
+\end{equation}
+
+where $w_j = w_j^c + w_j^y$.
+
+\textit{Remark:} The approach here is patterned after that used to treat the
+filtering problem in Section VIII.3.
+
+Equations (3.4) and (3.5) have precisely the same form as that discussed in
+Section X.2, so that the DMCS results (2.2) and (2.10) (or the SRIS (2.7)) may
+be applied. Thus the computed smoothed estimates and covariances correspond to
+solving a smoothing problem with no biases present. The equations involving
+$X^y$ and $w^y$, (3.6) and (3.7), are solved in a somewhat different fashion.
+Since by construction $X^y$ is a linear function of $y$ we write
+\begin{equation}
+  X_j^y = \operatorname{Sen}_j^*y
+\end{equation}
+and substitute this into (3.6) and (3.7). The resultant recursion for
+$\operatorname{Sen}^*$ is written as
+\begin{equation}
+  \operatorname{Sen}_j^* = C_j\operatorname{Sen}_{j+1}^*
+    + [\Phi_X(j)]^{-1}
+      \left[L_j\tilde R_{wy}(j+1) - \Phi_{Xy}(j)\right]
+\end{equation}
+where $C_j$ is the Rauch \textit{et al.} smoother gain (cf.\ Eqs.\ (X.A.5)
+and (X.A.6))
+\begin{equation}
+  C_j = [\Phi_X(j)]^{-1}
+    \left(I + L_j\tilde R_{wX}(j+1)\right)
+    = \hat P_j^c[\Phi_X(j)]^{\mathrm T}
+      \left[\tilde P_{j+1}^c\right]^{-1}
+\end{equation}
+where $L_j = G\tilde R_w^{-1}(j+1)$ is the same expression used in Eqs.\
+(2.9) and (2.10).
+
+Let us review and examine how the ``c'' and ``y'' subscript recursions are
+used for smoothing.
+
+(a)\quad \textit{Initialization} (at the terminal time $N$): Consistent with
+the decomposition (3.3), we set
+\begin{equation}
+  \operatorname{Sen}_N^* = -[R_X^*(N)]^{-1}R_{Xy}^*(N),\quad
+  X_N^{c*} = X_N^c
+    \quad\left(=[R_X^*(N)]^{-1}z_X^*(N)\right)
+\end{equation}
+i.e., $\operatorname{Sen}_N^*$ and $X_N^{c*}$ are the filter sensitivity and
+computed estimate. Corresponding to the initialization of $X_N^{c*}$ we have
+\begin{equation}
+  P_N^{c*} = R_X^*(N)^{-1}[R_X^*(N)]^{-\mathrm T}
+\end{equation}
+(b)\quad \textit{Smoothed estimates}: From (3.3) and (3.8) we obtain
+\begin{equation}
+  X_j^* = X_j^{c*} + \operatorname{Sen}_j^*\hat y
+\end{equation}
+where $X^{c*}$ can be recursively generated from (2.2), and $\hat y$ is the
+filtered (and also smoothed) estimate of the $y$ bias parameters, based on
+all of the measurements.
+
+(c)\quad \textit{Smoothed covariances}: From (2.10) and (3.8) we obtain
+\begin{equation}
+  P_X^*(j) = P_j^{c*}
+    + (\operatorname{Sen}_j^*)\hat P_y(\operatorname{Sen}_j^*)^{\mathrm T}
+\end{equation}
+where $P^{c*}$ can be recursively computed using (2.10) and $\tilde P_y$ is
+the $y$ filter estimate error covariance $[R_y(N)]^{-1}[R_y(N)]^{-\mathrm T}$.
+
+(d)\quad \textit{Smoothed consider covariance}: When the $y$ parameters are
+not modeled in the filter the true covariance of the estimate is given by
+\begin{equation}
+  \begin{gathered}
+    P_{\mathrm{CON}}^*(j)
+      = E\left[(X_j - X_j^{c*})(X_j - X_j^{c*})^{\mathrm T}\right]\\
+      = P_j^{c*} + [\operatorname{Sen}_j^*]P_y(0)
+        [\operatorname{Sen}_j^*]^{\mathrm T}
+  \end{gathered}
+\end{equation}
+Observe that these results, (3.12)--(3.15), are of precisely the same form as
+obtained for filtering a system composed partly of biases (refer to Section
+VII.2). The generalization described in Section IX.3, solving for some of the
+$y$ parameters and considering the rest, can be carried over to the smoothing
+solution \textit{mutatis mutandis}. Indeed, when the results are described in
+terms of ``computed'' terms and ``sensitivities,'' it follows that a single
+set of formulae can be used to obtain estimates and covariances for both the
+filter and the smoother.
+
+One can also obtain $P^{c*}$ and $\operatorname{Sen}^*$ by partitioning the
+SRIS algorithm (2.7); the result is presented as Eqs.\ (3.16)--(3.19):
+\begin{equation}
+  \begin{gathered}
+    \begin{array}{cccc}
+      \overbrace{\phantom{\tilde R_w(\bar j)
+        +\tilde R_{wX}(\bar j)G}}^{N_w} &
+      \overbrace{\phantom{\tilde R_{wX}(\bar j)\Phi_X(j)}}^{N_X} &
+      \overbrace{\phantom{\tilde R_{wX}(\bar j)\Phi_{Xy}(j)
+        +\tilde R_{wy}(\bar j)}}^{N_y} &
+      \overbrace{\phantom{\tilde z_w(\bar j)}}^{1}
+    \end{array}\\[-1.2ex]
+    T_X^*(\bar j)
+    \left[
+      \begin{array}{cccc}
+        \tilde R_w(\bar j) + \tilde R_{wX}(\bar j)G &
+          \tilde R_{wX}(\bar j)\Phi_X(j) &
+          \tilde R_{wX}(\bar j)\Phi_{Xy}(j) + \tilde R_{wy}(\bar j) &
+          \tilde z_w(\bar j)\\
+        R_X^*(\bar j)G &
+          R_X^*(\bar j)\Phi_X(j) &
+          R_X^*(\bar j)\Phi_{Xy}(j) + R_{Xy}^*(\bar j) &
+          z_X^*(\bar j)
+      \end{array}
+    \right]\\
+    =
+    \left[
+      \begin{array}{cccc}
+        R_w^*(\bar j) & R_{wX}^*(\bar j) &
+          R_{wy}^*(\bar j) & z_w^*(\bar j)\\
+        0 & R_X^*(\bar j) & R_{Xy}^*(\bar j) & z_X^*(\bar j)
+      \end{array}
+    \right]
+  \end{gathered}
+\end{equation}
+where $\bar j = j+1$ and $T_X^*(\bar j)$ is an orthogonal transformation
+chosen to partially triangularize the array. The entries of the bottom row
+correspond to the smoothed data equation, and these may be used directly in
+the formulae of Section IX.3; in particular,
+\begin{equation}
+  \operatorname{Sen}_j^* = -[R_X^*(j)]^{-1}R_{Xy}^*(j)
+\end{equation}
+\begin{equation}
+  X_j^{c*} = [R_X^*(j)]^{-1}z_X^*(j)
+\end{equation}
+\begin{equation}
+  P_j^{c*} = [R_X^*(j)]^{-1}[R_X^*(j)]^{-\mathrm T}
+\end{equation}
+The sensitivity and $P^{c*}$ recursions require less computation than does the
+partitioned SRIS recursion (3.16). The computer cost differential is,
+however, generally not significant unless estimates and/or covariances are
+requested frequently, say at each step, or the dimension of the problem is
+large. On the other hand, we are reluctant to endorse the SRIS formulation
+because it does not appear as if the $X^{c*}$, $P^{c*}$, and
+$\operatorname{Sen}^*$ recursions are prone to numerical instability.
+
+\begingroup
+\appendixsection{Appendix X.A\quad Kalman Filter Related Smoothers}{X.A}{Kalman Filter Related Smoothers}
+\setcounter{equation}{0}
+\renewcommand{\theequation}{A.\arabic{equation}}
+
+The SRIS, Eq.\ (X.2.7) and the DMCS recursions, (X.2.2) and (X.2.10), depend
+explicitly on entries of the SRIF tableau. In this appendix we solve the
+smoothing problem for those cases where a covariance filter is used. To apply
+the DMCS results in such cases it is necessary to eliminate the SRIF entries
+from the algorithm, i.e., $L_j = G[\tilde R_w(j)]^{-1}$ and
+$I + L_j\tilde R_{wx}(j)$ must be expressed in terms of filter covariances.
+Our approach is simply to partition and expand the SRIF propagation algorithm
+(VI.2.29). The technique parallels the method used in Section VI.3 to show
+the equivalence of the SRIF and Kalman filter propagation algorithms. Thus we
+are to expand
+\begin{equation*}
+  \tilde T
+  \left[
+    \begin{array}{cc}
+      R_w & 0\\
+      -\hat R\Phi^{-1}G & \hat R\Phi^{-1}
+    \end{array}
+  \right]
+  =
+  \left[
+    \begin{array}{cc}
+      \tilde R_w & \tilde R_{wx}\\
+      0 & \tilde R
+    \end{array}
+  \right]
+  \tag*{(VI.2.29)}
+\end{equation*}
+where to simplify the notation we write $\hat R = \hat R_x(j)$,
+$\Phi = \Phi_j$, $\tilde R_w = \tilde R_w(j+1)$,
+$\tilde R_{wx} = \tilde R_{wx}(j+1)$, and $\tilde R = \tilde R_x(j+1)$.
+
+Because $\tilde T$ is orthogonal ($\tilde T^{\mathrm T}\tilde T = I$), we can
+also write
+\begin{equation}
+  \left[
+    \begin{array}{cc}
+      R_w & 0\\
+      -\hat R\Phi^{-1}G & \hat R\Phi^{-1}
+    \end{array}
+  \right]
+  =
+  \tilde T^{\mathrm T}
+  \left[
+    \begin{array}{cc}
+      \tilde R_w & \tilde R_{wx}\\
+      0 & \tilde R
+    \end{array}
+  \right]
+\end{equation}
+Suppose that $\tilde T$ is partitioned consistent with (A.1),
+\begin{equation*}
+  \begin{gathered}
+    \begin{array}{cc}
+      \overbrace{\phantom{\tilde T_{11}}}^{N_w} &
+      \overbrace{\phantom{\tilde T_{12}}}^{N_x}
+    \end{array}\\[-1.2ex]
+    \left[
+      \begin{array}{cc}
+        \tilde T_{11} & \tilde T_{12}\\
+        \tilde T_{21} & \tilde T_{22}
+      \end{array}
+    \right]
+    \begin{array}{c}
+      \rb{N_w}\\
+      \rb{N_x}
+    \end{array}
+  \end{gathered}
+\end{equation*}
+Then, from (A.1) we obtain
+\[
+  -\hat R\Phi^{-1}G = \tilde T_{12}^{\mathrm T}\tilde R_w
+\]
+Thus
+\begin{equation}
+  \tilde T_{12}^{\mathrm T} = -\hat R\Phi^{-1}G\tilde R_w^{-1}
+\end{equation}
+The following group of equations is self-explanatory:
+\begin{equation*}
+  \begin{aligned}
+    \tilde T_{12}^{\mathrm T}\tilde R_{wx}
+      &= -\hat R\Phi^{-1}G\tilde R_w^{-1}\tilde R_{wx}
+        &&\text{(multiply (A.2) by $\tilde R_{wx}$)}\\
+    \tilde T_{12}^{\mathrm T}(\tilde T_{12}\hat R\Phi^{-1})
+      &= -\hat R\Phi^{-1}G\tilde R_w^{-1}\tilde R_{wx}
+        &&\text{(cf.\ $\tilde R_{wx}$ in Eq.\ (VI.2.29))}\\
+    (I - \tilde T_{22}^{\mathrm T}\tilde T_{22})\hat R\Phi^{-1}
+      &= -\hat R\Phi^{-1}G\tilde R_w^{-1}\tilde R_{wx}
+        &&\text{(expansion of $\tilde T^{\mathrm T}\tilde T = I$)}
+  \end{aligned}
+\end{equation*}
+\begin{equation}
+  \hat R\Phi^{-1}(I + G\tilde R_w^{-1}\tilde R_{wx})
+    = \tilde T_{22}^{\mathrm T}\tilde T_{22}\hat R\Phi^{-1}
+\end{equation}
+From (VI.2.29) we also obtain
+\[
+  \tilde T_{22}\hat R\Phi^{-1} = \tilde R
+\]
+so that
+\begin{equation}
+  \tilde T_{22} = \tilde R\Phi\hat R^{-1}
+\end{equation}
+Using this in (A.3) gives
+\begin{equation}
+  C_j = \Phi^{-1}(I + G\tilde R_w^{-1}\tilde R_{wx})
+    = \hat R^{-1}\hat R^{-\mathrm T}\Phi^{\mathrm T}
+      \tilde R^{\mathrm T}\tilde R
+\end{equation}
+or, since $R^{-1}R^{-\mathrm T} = P$,
+\begin{equation}
+  C_j = \hat P_x(j)\Phi_j^{\mathrm T}[\tilde P_x(j+1)]^{-1}
+\end{equation}
+To complete the conversion of the DMCS recursion (X.2.10) to its filter
+covariance form, we need $\Phi^{-1}LL^{\mathrm T}\Phi^{-\mathrm T}$ expressed
+in terms of filter covariances.
+\begin{equation*}
+  \Phi^{-1}L(\Phi^{-1}L)^{\mathrm T}
+    = (\hat R^{-1}\tilde T_{12}^{\mathrm T})
+      (\hat R^{-1}\tilde T_{12}^{\mathrm T})^{\mathrm T}
+    \qquad\text{(cf.\ Eq.\ (A.2))}
+\end{equation*}
+\begin{equation*}
+  \Phi^{-1}LL^{\mathrm T}\Phi^{-1}
+    = \hat R^{-1}(I - \tilde T_{22}^{\mathrm T}\tilde T_{22})
+      \hat R^{-\mathrm T}
+    \qquad\text{(because $\tilde T^{\mathrm T}\tilde T = I$)}
+\end{equation*}
+Using (A.4) for $\tilde T_{22}$ gives
+\begin{equation}
+  \Phi^{-1}LL^{\mathrm T}\Phi^{-\mathrm T}
+    = \hat P_x(j) - \hat P_x(j)\Phi_j^{\mathrm T}
+      [\tilde P_x(j+1)]^{-1}\Phi_j\hat P_x(j)
+\end{equation}
+When (A.6) and (A.7) are substituted into the DMCS recursion (X.2.10), we
+obtain the Rauch--Tung--Striebel smoother recursion
+\begin{equation}
+  P_x^*(j) = \hat P_x(j)
+    - C_j\left(\tilde P_x(j+1) - P_x^*(j+1)\right)C_j^{\mathrm T}
+\end{equation}
+Based on the formulae developed thus far it is a simple exercise to express
+the smoothed state recursion (X.2.2) in a SRIF free form. From (X.2.2) we
+have
+\begin{equation}
+  x_j^* = \Phi^{-1}(I + G\tilde R_w^{-1}\tilde R_{wx})x_{j+1}^*
+    - \Phi^{-1}G\tilde R_w^{-1}\tilde z_w
+\end{equation}
+and from the propagation algorithm (VI.2.29) we have
+\begin{equation}
+  \tilde z_w = \tilde T_{11}z_w + \tilde T_{12}\hat z_x(j)
+    = \tilde T_{11}R_w\bar w + \tilde T_{12}\hat R\hat x
+\end{equation}
+because $z_w = R_w\bar w$ and $\hat z_x(j) = \hat R_x(j)\hat x_j
+= \hat R\hat x$. Again, from (VI.2.29), we obtain
+\begin{equation}
+  \tilde T_{11}R_w - \tilde T_{12}\hat R\Phi^{-1}G = \tilde R_w
+\end{equation}
+Armed with (A.10) and (A.11) we return to (A.9) and complete the derivation
+via the following string of equations:
+\begin{align}
+  x_j^* &= C_jx_{j+1}^* - \Phi^{-1}G\tilde R_w^{-1}\tilde z_w
+    &&\text{(cf.\ Eq.\ (A.5))}\notag\\
+  &= C_jx_{j+1}^* - \Phi^{-1}G\tilde R_w^{-1}
+    (\tilde T_{11}R_w\bar w + \tilde T_{12}\hat R\hat x)
+    &&\text{(cf.\ Eq.\ (A.10))}\notag\\
+  &= C_jx_{j+1}^* - \Phi^{-1}G\tilde R_w^{-1}
+    (\tilde R_w\bar w + \tilde T_{12}\hat R\Phi^{-1}G\bar w
+      + \tilde T_{12}\hat R\hat x)
+    &&\text{(cf.\ Eq.\ (A.11))}\notag\\
+  &= C_jx_{j+1}^* - \Phi^{-1}G
+    \left(\bar w + \tilde R_w^{-1}\tilde T_{12}\hat R\Phi^{-1}
+      \tilde x_{j+1}\right)
+    &&\text{(because $\tilde x = \Phi\hat x + G\bar w$)}\notag\\
+  &= C_jx_{j+1}^* + \hat x_j
+    - (I + \Phi^{-1}G\tilde R_w^{-1}\tilde T_{12}\hat R)
+      \Phi^{-1}\tilde x_{j+1}\notag\\
+  &= \hat x_j + C_jx_{j+1}^*
+    - (I - \hat R^{-1}\tilde T_{12}^{\mathrm T}\tilde T_{12}\hat R)
+      \Phi^{-1}\tilde x_{j+1}
+    &&\text{(cf.\ Eq.\ (A.2))}\notag\\
+  &= \hat x_j + C_jx_{j+1}^*
+    - \hat R^{-1}\tilde T_{22}^{\mathrm T}\tilde T_{22}\hat R
+      \Phi^{-1}\tilde x_{j+1}
+    &&\text{(because $\tilde T^{\mathrm T}\tilde T = I$)}\notag\\
+  &= \hat x_j + C_j(x_{j+1}^* - \tilde x_{j+1})
+    &&\text{(cf.\ Eq.\ (A.3))}
+\end{align}
+This result is (essentially) the Rauch \textit{et al.} smoothed state
+recursion; its form indicates why $C_j$ is called the smoother gain. Rauch
+\textit{et al.} solved the smoothing problem for zero mean process noise
+($\bar w = 0$), and instead of (A.12) they obtained
+\[
+  x_j^* = \hat x_j + C_j(x_{j+1}^* - \Phi_j\hat x_j)
+\]
+This is, of course, equivalent to (A.12) since
+$\tilde x_{j+1} = \Phi_j\hat x_j + G\bar w$.
+
+The Rauch \textit{et al.} estimate-covariance recursions (A.12) and (A.8) are
+useful for theoretical purposes and have had a great impact on the smoothing
+technology developed since their publication. Viewed pragmatically, however,
+these results are uninspiring because they suggest that smoothing requires a
+considerable additional investment, beyond that required for filtering, both
+in computer storage and in computation. The recursions require that estimate
+and covariance histories (both predicted and filtered) be stored and that the
+filter predicted covariance be inverted at each step.
+
+Estimation analysts generally distrust matrix inversions and prefer instead
+to use recursions to calculate the covariance inverses. This is tantamount to
+calculating two filters, one a covariance filter and one an information
+filter. Thus smoothing with the Rauch \textit{et al.} recursions is comparable
+to running two filters and combining the results. An interesting observation
+in this regard is that one can, in fact, view the smoothing solution in terms
+of two such filters (cf.\ Fraser [3]). Fraser observed that a smoothed
+estimate can be obtained by combining filtered estimates; one forward (based
+on \textit{a priori} statistics and all the data up to that time) and one
+backward (based only on the data from the terminal time back to that time).
+
+\textit{Remark:} The inference drawn from the various smoother results is
+that smoothing effectively requires the operation of two filters. It is,
+however, interesting to note (cf.\ Bierman [5]), that the DMCS results (2.2)
+and (2.10) require the least amount of computation.
+
+One can introduce efficiencies into the Rauch \textit{et al.} formulation and
+make greater use of the various quantities computed by the Kalman filter. This
+is the approach taken by Bierman [2] and the result, which we call the mBF
+smoother\footnote{The algorithm is called mBF (modified Bryson--Frazier)
+because the result, derived from the work of Rauch \textit{et al.}, was found
+to be a more efficient form of a result reported by Bryson and Frazier (1963);
+see Bryson and Ho [4], Section 13.2.}, is designed to operate with Kalman
+gains, filter residuals, and innovation covariances in much the same way that
+the DMCS operates with the quantities developed by the SRIF. The efficiency
+of this smoothing algorithm is due in large part of the fact that estimates
+and covariances are not recursively computed. In their place one recursively
+computes adjoint variable estimates $\lambda$ and adjoint covariances
+$\Lambda$ using (A.13)--(A.16), for $j = N-1,\ldots,0$.
+
+\medskip
+\noindent\textbf{Time Update}
+\begin{equation}
+  \hat\lambda_j = \Phi_j^{\mathrm T}\tilde\lambda_{j+1}
+\end{equation}
+\begin{equation}
+  \hat\Lambda_j = \Phi_j^{\mathrm T}\tilde\Lambda_{j+1}\Phi_j
+\end{equation}
+
+\medskip
+\noindent\textbf{Measurement Update}
+\begin{equation}
+  \tilde\lambda_j = \hat\lambda_j - A_jD_j^{-1}
+    \left(\epsilon_j + D_jK_j^{\mathrm T}\hat\lambda_j\right)
+\end{equation}
+\begin{equation}
+  \tilde\Lambda_j = (I - K_jA_j)^{\mathrm T}\hat\Lambda_j(I - K_jA_j)
+    + A_j^{\mathrm T}D_j^{-1}A_j
+\end{equation}
+where the quantities in (A.15) and (A.16) are as follows:
+\begin{quote}
+\noindent
+$A_j$---measurement coefficients $(z_j = A_jx_j + v_j)$,\\
+$\epsilon_j$---predicted filter residual, or innovation
+  $(\epsilon_j = z_j - A_j\tilde x_j)$,\\
+$D_j$---predicted residual covariance
+  $(D_j = A_j\tilde P_jA_j^{\mathrm T} + R_j)$, and\\
+$K_j$---Kalman filter gain.
+\end{quote}
+At those times when estimates and/or covariances are desired they are
+computed from
+\begin{equation}
+  x_j^* = \bar x_j - \bar P_j\bar\lambda_j
+\end{equation}
+and
+\begin{equation}
+  P_j^* = \bar P_j - \bar P_j\bar\Lambda_j\bar P_j
+\end{equation}
+where the overbar represents either $\sim$ or $\hat{}$, whichever happens to
+be more convenient to use. Features of this mechanization include the
+following:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em,itemsep=0.15em,parsep=0pt]
+  \item Comparison of Eqs.\ (A.13)--(A.16) with the Kalman filter equations,
+    Appendix II.D. and Eq.\ (VI.3.2), reveals a duality between the adjoint
+    variables, $\lambda$ and $\Lambda$, and the filter estimate and
+    covariance. One can exploit this duality to rename the variables in a
+    Kalman filter program and thus obtain a smoothing program (cf.\ Bierman
+    [2]).
+  \item The duality relationship between the adjoint and filter variables
+    shows that processing measurements one component at a time is an
+    efficient smoother mechanization (because this method is efficient for
+    the filter algorithm).
+  \item This filter adjoint-variable duality shows also that factorization
+    algorithms can be applied. In particular, the $U$--$D$ computed,
+    sensitivity, and consider results of Chapter VII extend to the mBF
+    adjoint recursions. We note in passing that the Potter measurement update
+    (which involves a nontriangular square root matrix) is well suited to the
+    adjoint problem because the propagation equation (A.14) is homogeneous.
+    Consequently, the square root time update reduces to a single matrix
+    multiplication.
+  \item Processing data one component at a time gives rise to storage
+    economies too. The mBF adjoint variable algorithm utilizes the filter
+    gains $K$, the predicted residuals $\epsilon$, and the predicted residual
+    covariance $D$. Since data is processed one component at a time, $K$,
+    $\epsilon$, and $D$ are an $N_x$ vector and two scalars that are stored
+    for each observation. Filter estimates and covariances need only be saved
+    for those times when estimates and/or covariances are to be exhibited.
+  \item Note that covariances are not computed recursively, viz.\ Eq.\ (A.18);
+    and this suggests that the covariance computations may be somewhat
+    insensitive to roundoff errors, i.e., the algorithm is stable. Limited
+    computational experience supports this hypothesis.
+  \item It has been observed in Chapter II that for problems with
+    measurements of inappreciable size the Kalman filter is quite efficient;
+    the mBF is also efficient in this situation. In contrast, for problems
+    involving measurement vectors of more substantial size the SRIF--SRIS and
+    SRIF--smoothed estimate DMCS are more efficient algorithms. This is
+    comforting because we would be hard pressed to make a general
+    recommendation if, say, the filter algorithm were inefficient for a
+    certain class of problems, but the companion smoother was efficient for
+    the same class of problems.
+\end{enumerate}
+
+\endgroup
+
+\begingroup
+\setcounter{equation}{0}
+\renewcommand{\theequation}{B.\arabic{equation}}
+\appendixsection{Appendix X.B\quad Epoch State SRIF Smoother Recursions}{X.B}{Smoother Recursions Corresponding to the Epoch State SRIF}
+
+The smoothing recursion computations degenerate almost to insignificance when
+the epoch state model (VII.1.1) and the colored process noise inclusion,
+applied one component at a time, are used for the filtering mechanization
+(cf.\ Appendix VII.B). In this appendix we describe algorithm details that are
+responsible for this computational efficiency. Skillful computer mechanization
+of the smoothing equations considerably reduces the amount of computation and
+storage that is required. To better exhibit the mechanization and to avoid
+computer implementation misunderstandings we make heavy use of the FORTRAN
+method of writing over old variables. To focus attention on this one should
+recall (cf.\ Section III.3) that the expression $a := b(a)$ means ``evaluate
+the expression $b(a)$ and store the result in the place that previously held
+$a$.''
+
+Suppose that we have smoothed computed\footnote{Recall that ``computed''
+estimates do not include the effects of the $y$ bias parameters.} estimates
+of $p_{n+1}, x_{n+1}, y$, a smoothed sensitivity
+$\operatorname{Sen}^*_{n+1}$, and a smoothed computed covariance
+$P^{c*}_{n+1}$ (corresponding to $p$ and $x$). These quantities are assumed
+to reside in
+\begin{equation}
+  X^{c*} = \begin{bmatrix}p^{c*}\\ x^{c*}\end{bmatrix};
+  \quad y^*,\quad \operatorname{Sen}^*,\quad P^{c*}
+\end{equation}
+\textit{Remarks:} (1)\quad With the exception of $y^*$ these quantities refer
+to time $n+1$. When we have finished one cycle of the (backward) recursion
+they will refer to time $n$.
+
+(2)\quad Dimensions of the variables shown in (B.1) are $p^{c*}(N_p)$,
+$x^{c*}(N_x)$, $y^*(N_y)$, $\operatorname{Sen}^*(N_{px},N_y)$ and
+$P^{c*}(N_{px},N_{px})$ (symmetric), where $N_{px}=N_p+N_x$.
+
+The $*$ array, Eq.\ (VII.3.4), computed during the mapping from $n$ to $n+1$,
+is
+\begin{equation}
+  \left[
+  \begin{array}{c|cccc}
+    R_p^* & R_{pp}^* & R_{px}^* & R_{py}^* & z_p^*
+  \end{array}
+  \right]
+  \equiv
+  \left[
+  \begin{array}{c|c}
+    \sigma^* & S^*
+  \end{array}
+  \right]
+\end{equation}
+\textit{Remark:} $\sigma^*$ is an $N_p$ vector and $S^*$ is a matrix of
+dimensions $(N_p,N_{\mathrm{tot}})$, where $N_{\mathrm{tot}}=N_p+N_x+N_y+1$.
+
+This mechanization is based on Bierman's one-component-at-a-time colored
+process noise inclusion mechanization (cf.\ Appendix VII.B). To understand
+the significance of the columns of (B.2) we pause for a moment and review the
+relevant steps of Bierman's SRIF filter mechanization. At time $n$, after
+processing data, the $\begin{bmatrix}p\\x\end{bmatrix}$ data equations are
+\begin{equation}
+  \hat S_p p_n + \hat S_x x_n + \hat S_y y = \hat S_z - \hat S_v,
+\end{equation}
+where $\hat S_v \in N(0,I)$. The mapping (VII.B.3) from time $n$ to time
+$n+1$ is arranged as
+\begin{equation}
+  \left.
+  \begin{aligned}
+    \chi_{k+1} &= \chi_k + V_p(k)p_n(k)\\
+    p_{n+1}(k) &= m_kp_n(k) + w_n(k)
+  \end{aligned}
+  \right\}
+  \quad k=1,\ldots,N_p
+  \tag*{(B.4)$^{+}$}
+\end{equation}
+\addtocounter{equation}{1}
+where $\chi_1=x_n$, and $\chi_{N_p+1}=x_{n+1}$. The propagation uses the
+mapping (B.4), carried off in $N_p$ steps, together with (B.3), which
+represents the \textit{a priori} estimate-covariance information. Since only
+one component of $p$ changes at each step, the state vector for this process
+is of the form
+\begin{equation}
+  X_{k+1} =
+  \left[
+  \begin{array}{c}
+    p_{n+1}(1)\\
+    \vdots\\
+    p_{n+1}(k)\\
+    p_n(k+1)\\
+    \vdots\\
+    p_n(N_p)\\
+    \hline
+    \chi_{k+1}
+  \end{array}
+  \right]
+  =
+  \left[
+  \begin{array}{c}
+    X_{k+1}(1)\\
+    \vdots\\
+    X_{k+1}(N_p)\\
+    \hline
+    X_{k+1}(N_p+1)
+  \end{array}
+  \right]
+\end{equation}
+\textit{Remark:} Observe that
+\[
+  X_1 = \begin{bmatrix}p_n\\ x_n\end{bmatrix}
+  \qquad\text{and}\qquad
+  X_{N_p} = \begin{bmatrix}p_{n+1}\\ x_{n+1}\end{bmatrix}
+\]
+Note also that the $(N_p+1)$st component of $X_{k+1}$, $X_{k+1}(N_p+1)$, is
+itself a vector and has dimension $N_x$.
+
+The SRIF computer mechanization (cf.\ Appendix VII.B) is arranged so that the
+array (B.2) represents
+\begin{equation}
+  \begin{aligned}
+    &\sigma^*(k)p_n(k)
+      + \sum_{j=1}^{N_p-k}S^*(k,j)p_n(k+j)
+      + \sum_{j=N_p-k+1}^{N_p}S^*(k,j)p_{n+1}(j-N_p+k)\\
+    &\quad + \sum_{j=N_p+1}^{N_{px}}S^*(k,j)\chi_{k+1}(j-N_p)
+      + \sum_{j=1}^{N_y}R_{py}^*(k,j)y(j)
+      = z_p^*(k) - v_p^*(k)
+  \end{aligned}
+\end{equation}
+for $k=1,\ldots,N_p$. To express (B.6) in terms of $X_{k+1}$ we redefine the
+$k$th row of $S^*$,
+\begin{equation}
+  \begin{gathered}
+    \bigl[S^*(k,1)\ \cdots\ S^*(k,N_p)\bigr]\\
+    := \Bigl[
+      \underbrace{S^*(k,1)\ \cdots\ S^*(k,N_p-k)}_{N_p-k\text{ terms}}\
+      \overbrace{S^*(k,N_p-k+1)\ \cdots\ S^*(k,N_p)}^{k\text{ terms}}
+    \Bigr]
+  \end{gathered}
+\end{equation}
+i.e., the last $k$ elements become the first $k$ elements. After scaling the
+entire $k$th row of this redefined $S^*$, Eq.\ (B.9), we rewrite (B.6) in
+terms of $X_{k+1}$:
+\begin{equation}
+  \lambda := 1/\sigma^*(k)
+\end{equation}
+\begin{equation}
+  S^*(k,j) := S^*(k,j)\lambda,\qquad j=1,\ldots,N_{\mathrm{tot}}
+\end{equation}
+\begin{equation}
+  p_n(k) + \sum_{j=1}^{N_{px}}S^*(k,j)X_{k+1}(j)
+    + \sum_{j=1}^{N_y}R_{py}^*(k,j)y(j)
+  = z_p^*(k) - \lambda v_p^*(k)
+\end{equation}
+for $k=1,\ldots,N_p$,\footnote{Note that the scaling, (B.9), results in
+redefined $R_{pp}^*$ and $z_p^*$ elements.}
+
+The smoothing procedure involves, so to speak, undoing the mapping procedure
+(B.10); therefore (B.10) is utilized in reverse order. The backward recursion
+to be used for smoothing involves (B.10) together with the $\chi$ mapping of
+Eq.\ (B.4):
+\begin{equation}
+  \left.
+  \begin{aligned}
+    p_n(k) = X_k(k) &= -\sum_{j=1}^{N_{px}}S^*(k,j)X_{k+1}(j)\\
+      &\quad -\sum_{j=1}^{N_y}R_{py}^*(k,j)y(j)
+        + z_p^*(k) - \lambda v_p^*(k)\\
+    X_k(i) &= X_{k+1}(i),\qquad i=1,\ldots,N_p,\quad i\ne k\\
+    X_k(N_p+1) &= X_{k+1}(N_p+1) - V_p(k)X_k(k)
+  \end{aligned}
+  \right\}
+\end{equation}
+for $k=N_p, N_p-1,\ldots,1$.
+
+\textit{Remark:} Recall that $V_p(k)$ is the $k$th column of the $V_p$ matrix
+at time $n$ (cf.\ Eq.\ (VII.B.3)).
+
+Equations (B.11) are the relationships on which our smoother mechanization is
+based. To separate out the effects of the $y$ bias parameters we rearrange
+the equations into two separate recursions (cf.\ Eqs.\ (3.4)--(3.7)):
+\begin{equation}
+  \left.
+  \begin{aligned}
+    X_k^{c*}(k) &= z_p^*(k) - \sum_{j=1}^{N_{px}}S^*(k,j)X_{k+1}^{c*}(j)
+      - \lambda v_p^*(k)\\
+    X_k^{c*}(i) &= X_{k+1}^{c*}(i),\qquad i=1,\ldots,N_p,\quad i\ne k\\
+    X_k^{c*}(N_p+1) &= X_{k+1}^{c*}(N_p+1) - V_p(k)X_k^{c*}(k)
+  \end{aligned}
+  \right\}
+\end{equation}
+and
+\begin{equation}
+  \left.
+  \begin{aligned}
+    X_k^{y*}(k) &= -\sum_{j=1}^{N_{px}}S^*(k,j)X_{k+1}^{y*}(j)
+      - \sum_{j=1}^{N_y}R_{py}^*(k,j)y(j)\\
+    X_k^{y*}(i) &= X_{k+1}^{y*}(i),\qquad i=1,\ldots,N_p,\quad i\ne k\\
+    X_k^{y*}(N_p+1) &= X_{k+1}^{y*}(N_p+1) - V_p(k)X_k^{y*}(k)
+  \end{aligned}
+  \right\}
+\end{equation}
+$X^c$ involves the effects of the noise and the \textit{a priori} statistics,
+and $X^y$ reflects only the effects due to the presence of the $y$ bias
+parameters; $X^c$ and $X^y$ are independent and
+\begin{equation}
+  X = X^c + X^y
+\end{equation}
+In the algorithms to follow we initiate our recursions at time $n+1$ and step
+back $N_p$ steps to time $n$.
+
+For $k=N_p,N_p-1,\ldots,1$ perform steps (a)--(d).
+
+\noindent (a)\quad Evaluate Eqs.\ (B.7)--(B.9) so that the $k$th row of $S^*$
+has been rearranged and scaled.
+
+\noindent (b)\quad Update the computed estimate $X^{c*}$:
+\begin{equation}
+  \left.
+  \begin{aligned}
+    \delta &:= \sum_{j=1}^{N_{px}}S^*(k,j)X^{c*}(j)\\
+    X^{c*}(k) &:= S^*(k,N_{\mathrm{tot}}) - \delta\\
+    X^{c*}(N_p+1) &:= X^{c*}(N_p+1) - V_p(k)X^{c*}(k)
+  \end{aligned}
+  \right\}
+\end{equation}
+\textit{Remark:} Each time Eq.\ (B.15) is applied, another component of
+$p_n^{c*}$ is updated. It is only after all $N_p$ applications of these
+equations that $X^{c*}(N_p+1)=X$ represents the computed estimate at time $n$.
+
+\noindent (c)\quad Update the sensitivity $\operatorname{Sen}^*$:
+\begin{equation}
+  \left.
+  \begin{aligned}
+    \delta &:= \sum_{j=1}^{N_{px}}S^*(k,j)\operatorname{Sen}^*(j,m)\\
+    \operatorname{Sen}^*(k,m) &:= -S^*(k,N_{px}+m) - \delta\\
+    \operatorname{Sen}^*(N_p+1,m) &:= \operatorname{Sen}^*(N_p+1,m)
+      - V_p(k)\operatorname{Sen}^*(k,m)
+  \end{aligned}
+  \right\}
+  \quad m=1,\ldots,N_y
+\end{equation}
+\textit{Remarks:} (1)\quad The $\operatorname{Sen}^*$ equations are virtually
+the same as the $X^{c*}$ equations (B.15) because the columns of
+$\operatorname{Sen}^*$ are scaled estimates of $X$.
+
+\begin{sloppypar}
+(2)\quad Our thoughts are on computer implementation, and this motivates us to
+write $S^*(k,N_{\mathrm{tot}})$ and $S^*(k,N_{px}+m)$ instead of $z_p^*(k)$
+and $R_{py}(k,m)$.
+\end{sloppypar}
+
+\noindent (d)\quad Update the computed covariance matrix $P^{c*}$:
+
+It is easy to see that Eqs.\ (B.12) give rise to the covariance recursion
+\begin{equation}
+  P^{c*} := \Psi P^{c*}\Psi^{\mathrm T} + \lambda^2LL^{\mathrm T}
+\end{equation}
+where
+\begin{equation}
+  \begin{gathered}
+    \begin{array}{cccc@{\quad}l}
+      \overbrace{\phantom{-Vh_1}}^{k-1} &
+      \overbrace{\phantom{-Vh_2}}^{1} &
+      \overbrace{\phantom{-Vh_3}}^{N_p-k} &
+      \overbrace{\phantom{I-Vh_4}}^{N_x} &
+      \phantom{\rb{N_p-k}}
+    \end{array}\\[-1.2ex]
+    \begin{array}{c@{\quad}l}
+      \Psi :=
+      \left[
+      \begin{array}{c|c|c|c}
+        I & 0 & 0 & 0\\ \hline
+        h_1 & h_2 & h_3 & h_4\\ \hline
+        0 & 0 & I & 0\\ \hline
+        -Vh_1 & -Vh_2 & -Vh_3 & I - Vh_4
+      \end{array}
+      \right]
+      &
+      \begin{array}{l}
+        \rb{k-1}\\
+        \rb{1}\\
+        \rb{N_p-k}\\
+        \rb{N_x}
+      \end{array}
+    \end{array}
+  \end{gathered}
+  \tag*{(B.18a)}
+\end{equation}
+\begin{equation}
+  L :=
+  \left[
+    \begin{array}{c}
+      0\\
+      1\\
+      0\\
+      -V
+    \end{array}
+  \right]
+  \begin{array}{l}
+    \rb{k-1}\\
+    \rb{1}\\
+    \rb{N_p-k},\\
+    \rb{N_x}
+  \end{array}
+  ,\qquad V := V_p(k)
+  \tag*{(B.18b)}
+\end{equation}
+\begin{equation}
+  h = [h_1\quad h_2\quad h_3\quad h_4]
+    := -[S^*(k,1)\ \cdots\ S^*(k,N_{px})]
+  \tag*{(B.18c)}
+\end{equation}
+\addtocounter{equation}{1}
+The special form of $\Psi$ (it depends on only two vectors) suggests that
+partitioning can be exploited to significantly reduce the computation of
+$\Psi P^{c*}\Psi^{\mathrm T}$. Equations for the nonredundant upper
+triangular elements of the updated $P^{c*}$ are as follows [(B.19)--(B.24)]:
+\[
+  z := P^{c*}h^{\mathrm T}
+\]
+This equation is implemented in terms of the upper triangular elements of
+$P^{c*}$ and the elements of $S^*(k,\cdot)$, i.e.,
+\begin{equation}
+  \begin{aligned}
+    z(i) &:= -\sum_{m=1}^{i}P^{c*}(m,i)S^*(k,m)
+      - \sum_{m=i+1}^{N_{px}}P^{c*}(i,m)S^*(k,m),\\
+    &\hspace{20em}i=1,\ldots,N_{px}
+  \end{aligned}
+\end{equation}
+The covariance updating is determined, in the main, from $z$.
+\begin{equation}
+  \left.
+  \begin{aligned}
+    P^{c*}(m,k) &:= z(m)\\
+    P^{c*}(m,N_{pj}) &:= P^{c*}(m,N_{pj}) - z(m)V_p(j,k),\\
+    &\hspace{4em}j=1,\ldots,N_x
+  \end{aligned}
+  \right\}
+  \quad m=1,\ldots,k-1
+\end{equation}
+\begin{equation}
+  P^{c*}(k,k) := \lambda^2 - \sum_{j=1}^{N_{px}}S^*(k,j)z(j)
+\end{equation}
+\begin{equation}
+  P^{c*}(k,j) := z(j),\qquad j=k+1,\ldots,N_p
+\end{equation}
+\begin{equation}
+  \left.
+  \begin{aligned}
+    P^{c*}(k,N_p+m) &:= z(N_p+m) - P^{c*}(k,k)V_p(m,k)\\
+    P^{c*}(j,N_p+m) &:= P^{c*}(j,N_p+m) - z(j)V_p(m,k),
+  \end{aligned}
+  \right\}
+  \begin{gathered}
+    m=1,\ldots,N_x\\
+    j=k+1,\ldots,N_p
+  \end{gathered}
+\end{equation}
+\textit{Remark:} Note that the result of (B.21) is used in (B.23).
+\begin{equation}
+  \begin{aligned}
+    P^{c*}(N_{pj},N_{pm}) &:= P^{c*}(N_{pj},N_{pm})
+      - V_p(j,k)P^{c*}(k,N_{pm}) - z(N_{pj})V_p(m,k)\\
+    N_{pj} &= N_p+j,\qquad N_{pm}=N_p+m,\qquad j=1,\ldots,m,\qquad
+      m=1,\ldots,N_x
+  \end{aligned}
+\end{equation}
+
+\clearpage
+\markright{References}
+\textit{Remark:} Note that the result of (B.23) is used in (B.24).
+
+\begin{center}
+  \textbf{CAUTION}\\[0.3ex]
+  \textbf{Rearranging the order of these equations can change the results!}
+\end{center}
+
+The reader may be inclined to view Eqs.\ (B.19)--(B.24) with trepidation and
+might prefer, instead, to evaluate the more compact covariance equation
+(B.17). Our reasons for replacing (B.17) with (B.19)--(B.24) include:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.5em,itemsep=0.15em,parsep=0pt]
+  \item The use of (B.17) directly would require the formation of $\Psi$ and a
+    temporary storage area for $\Psi P^{c*}$. We are able to avoid additional
+    matrix storage (except for the work vector $z$). Thus storage is reduced.
+  \item Our mechanization involves but a fraction of the computations required
+    to evaluate (B.17).
+  \item These two reasons are not, in themselves, convincing arguments as
+    typical orbit determination navigation problems involve less than 15
+    stochastic variables ($N_p$) and 6 state variables ($N_x$). For matrices
+    with such paltry dimensions storage and computation are not critical
+    issues. It turns out, however, that the amount of computer coding needed
+    to implement (B.19)--(B.24) is about the same as that needed to implement
+    the seemingly more compact (B.17). When it is realized that both
+    implementations require the same effort to implement our method is
+    preferable.
+  \item Although our mechanization appears somewhat cryptic, its derivation
+    involves only the application of elementary matrix partitioning and some
+    skillful grouping of terms.
+\end{enumerate}
+
+The recursions just described carry $X^{c*}$, $\operatorname{Sen}^*$, and
+$P^{c*}$ from step $n+1$ back to step $n$; and the recursions are repeated for
+$n=N-1, N-2, \ldots, 0$. The basic quantities can be used to compute
+variable-order smoothed estimates and corresponding estimate error
+covariances (based on different sets of $y$ parameters). In addition one can
+compute smoothed consider covariances for smoothed estimates that do not
+include the effects of the $y$ (consider) parameters. An important feature of
+our development is that the formulae for these calculations are precisely
+the same as those used for the filtering solution (cf.\ Chapters VII and IX).
+
+\clearpage
+\begin{chapterrefs}
+  \item Rauch, H. E., Tung, F., and Striebel, C. T., Maximum likelihood
+        estimates of linear dynamic systems, \textit{AIAA J.} 3, No. 8,
+        1445--1450 (August 1965).
+        \par\smallskip\noindent\hspace*{1.5em}This paper is one of the classics
+        in the field of linear smoothing. It is frequently used as a starting
+        point for the development of new algorithms and analyses.
+  \item Bierman, G. J., Fixed interval smoothing with discrete measurements,
+        \textit{Int. J. Control} 18, No. 1, 65--75 (1973).
+        \par\smallskip\noindent\hspace*{1.5em}The main point of this paper is a
+        computationally efficient smoothing algorithm that is predicated on
+        the Kalman filter.
+  \item Fraser, D. C., A new technique for the optimal smoothing of data, MIT
+        Instrumentation Lab., Rep. No. T-474, Cambridge, Massachusetts
+        (January 1967).
+        \par\smallskip\noindent\hspace*{1.5em}This is Fraser's Ph.D thesis.
+        It contains an abundance of useful relations for filtering and
+        smoothing.
+  \item Bryson, A. E., and Ho, Y. C., ``Applied Optimal Control.'' Ginn
+        (Blaisdell), Waltham, Massachusetts (1969).
+        \par\smallskip\noindent\hspace*{1.5em}In this text estimation is
+        treated as an optimization problem. The authors draw upon their
+        extensive optimization experience to derive smoothing algorithms as
+        the solution to a two point boundary value optimization problem in
+        the continuous case and as a dynamic programming problem in the
+        discrete case. This approach is a refreshing change from the more
+        commonly used Bayesian technique.
+  \item Bierman, G. J., Sequential square root filtering and smoothing of
+        discrete linear systems, \textit{Automatica} 10, 147--158 (March
+        1974).
+        \par\smallskip\noindent\hspace*{1.5em}Much of the material from
+        Section 2 is described in this expository paper. It contains an
+        appendix which compares various smoothing algorithms in terms of
+        operation counts. Since arithmetic operation counts are dependent
+        upon specific computer mechanizations, the paper includes detailed
+        algorithm formulations.
+\end{chapterrefs}
+
+\endgroup
+
+\end{document}

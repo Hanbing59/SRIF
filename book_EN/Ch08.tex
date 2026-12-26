@@ -1,0 +1,1274 @@
+% !LW recipe = latexmk
+\documentclass[./book_EN.tex]{subfiles}
+\begin{document}
+
+\section{Introduction}
+
+In the previous chapter we indicated how, using triangular factorization,
+one might analyze the effects of unestimated parameters. In this chapter
+and the next we expand on this notion and consider not only the effect
+that unestimated parameters have on filter accuracy but also the effects of
+applying a filter algorithm based on incorrect \textit{a priori} covariance
+statistics.
+
+The least squares algorithms described in Chapters II and V--VII employ
+weighting matrices that are designed to combine \textit{a priori} information
+and new data in, what is believed to be, a ``rational manner.'' It was pointed
+out in Chapter II that, when the weights are chosen to be \textit{a priori}
+covariance statistics, the least squares estimate is also a minimum variance
+estimate. Thus by ``rational manner'' we mean that least squares weighting
+matrices are chosen that correspond to reasonable or likely \textit{a priori}
+covariance statistics. An important feature of our estimation algorithms is
+that error covariances for the estimates are readily available or can be
+readily computed. This covariance knowledge is used to measure confidence in
+the estimate; and discrepancies between the estimate, the associated error
+covariances, and the measurement residual errors are generally cause for
+alarm.
+
+Errors due to selecting incorrect \textit{a priori} statistics or mismodeling
+of the problem can result in a deterioration of filter accuracy that sometimes
+results in \textit{filter divergence}, i.e., the estimate error \(x - \bar x\)
+increases or remains unacceptably large. It has been observed that divergence
+is often accompanied by overly optimistic filter covariances. An optimistic
+filter covariance is a matrix that is smaller\footnote{If matrices $P_1$ and
+$P_2$ are positive definite (cf.\ Chapter III), then $P_1 < P_2$ means that
+$P_2 - P_1$ is positive definite; and we say that ``$P_1$ is less than
+$P_2$.'' In like manner $P_1 > P_2$ is read ``$P_1$ is greater than $P_2$,''
+and it means that $P_1 - P_2$ is positive definite.} than the actual estimate
+error covariance. When the filter covariance is too small, the filter tends to
+reject data or weight it too lightly, and we say that the filter has learned
+the estimated state too well. Various strategies have been proposed to prevent
+the filter covariance from becoming too optimistic. One of these strategies,
+\textit{consider filtering}, will be discussed in Section VIII.2.
+
+A consider filter involves partitioning the model states into two sets $X$
+and $y$; $X$ is to be estimated and $y$ is to be considered. It is assumed
+that $y$ is zero mean and the estimate of $y$ will remain zero, independent of
+the measurement information. Rationalizations of this assumption are that the
+terms designated $y$ cannot be accurately estimated, or estimating them might
+lead to an overly optimistic $y$ filter covariance. A result of not estimating
+$y$ is that it retains its \textit{a priori} covariance $P_y$, and this
+covariance then appears as an error source to corrupt (increase) the filter
+covariance $P_X$.
+
+Suppose that the \textit{a priori} statistics are, as is generally the case,
+unknown and that values are assumed for use in the filtering algorithm. In
+this case the estimate, no longer optimal or minimum variance, may be degraded
+and the \textit{computed covariance}\footnote{The term ``computed
+covariance'' here means the matrix thought to be the covariance of the
+estimate. It is based on the assumed statistics used in the filter algorithm
+computation, i.e., it is the $P$ matrix used in the Kalman covariance filter
+and is $R_X^{-1}R_X^{-\mathrm T}$ in the SRIF, where $X$ represents the vector
+of all estimated parameters.} may not be reliable as a measure of confidence.
+It is, therefore, logical to cogitate about computing the \textit{actual} or
+\textit{true} covariance of the estimate and using this as a confidence gauge.
+Covariance performance of a filter estimate is generally obtained by
+hypothesizing a set of ``actual'' statistics and computing the estimate error
+covariance. Computation of an actual covariance is of qualitative value in
+the detection of covariance sensitivity to variations in the \textit{a priori}
+statistics and is of quantitative value because it provides a statistical
+accuracy bound for the estimate based on an incorrect model. Performance
+analyses based on ``actual'' covariances are of prime importance both in
+determining engineering feasibility and in estimating the probability of a
+filter's success.
+
+The idea of computing an actual covariance is readily generalized to include
+analyzing the effects of bias and colored noise parameters that have been
+omitted from the filter model. In principle the problem of omitted parameters
+is subsumed under the incorrect \textit{a priori} problem; the filter assumes
+zero error variances for these parameters. The problem of unestimated
+parameters is, however, of special importance, and as a result it receives a
+separate treatment. The ``actual'' covariance that arises in the evaluation
+of a filter model that omits certain parameters is called a \textit{consider
+covariance}, and we speak of considering the effects of the unestimated
+parameters, called \textit{consider parameters}.
+
+\textit{Remark:} Consider parameters appear in both consider covariance
+analysis and in consider filtering. There is no inconsistency here because in
+both cases these parameters are unestimated; the difference is that in the
+case of the consider covariance the filter model is oblivious to the presence
+of the consider parameters.
+
+One is motivated to omit parameters from a filter model for various reasons;
+two of which are that it is cost effective to deal with a lower-dimensional
+simplified model (if accuracy is not too severely compromised), and sometimes
+large-dimensional models are overly sensitive. The notion of a consider
+covariance came about as the result of a desire to evaluate covariance
+performance of lower-dimensional filter models that did not include all of the
+(bias) parameters present in the original problem. Because of a desire to
+distinguish it from the consider covariance, analysts in certain circles have
+come to label as a \textit{generalized consider covariance} one that involves
+not only the effects of unestimated parameters, but also unestimated colored
+noise and incorrect \textit{a priori} statistics for the filter algorithm.
+Thus the term ``generalized consider covariance'' is used in place of actual
+covariance.
+
+Having spoken of consider filters and consider covariances we caution the
+reader to avoid the semantic pitfall of associating the consider covariance
+with the consider filter; they are different. A consider filter involves
+modifying the filter computed covariance to reflect the potential presence of
+unestimated variables. Most importantly, the filter estimate is modified in
+the process, either explicitly through a filter gain or implicitly through the
+filter parameters, e.g., $R$ and $z$. Consider covariances, on the other hand,
+do not affect filter estimates and as a result are usually computed offline,
+either to aid in preliminary filter design or to aid in postflight data
+analysis.
+
+To illustrate the basic ideas involved in the analysis of the effects of
+incorrect \textit{a priori}, we review, in Section VIII.2, classical (constant
+parameter) batch filter consider analyses. The key result of that section,
+Eqs.\ (2.8) and (2.9), is a generalized consider covariance that includes the
+effects of incorrect \textit{a priori} statistics and the effects of consider
+parameters.
+
+In Section VIII.3 the generalized consider covariance for the Kalman filter
+is developed. The analysis includes construction of sensitivity vectors for
+the consider bias parameters.
+
+The error analyses of Sections VIII.2 and VIII.3 do not include the effects of
+mismodeling the transition or measurement matrices. In our navigation
+applications the need has not arisen for a general mismodeling evaluation
+capability, such as that described by Sage and Melsa [1].\footnote{The reader
+who needs to study the effects of general mismodeling of the transition and
+measurement matrices is advised to consult this reference. See also the aside
+on pages 188--189, where we indicate how such effects can be included within
+the framework of our data equation approach to error analysis.} Our main
+concern with mismodeling occurs in relation to the selection of colored noise
+model time constants. Engineering judgement often dictates candidate time
+constants, and we rely on covariance performance analyses to detect model
+sensitivities due to these parameter choices. In Section VIII.4 we show that
+one can evaluate these effects by considering an augmented state problem with
+incorrect \textit{a priori} statistics. The pragmatic importance of our
+treatment of the colored noise mismodeling problem lies in (a) the fact that
+no new software need be coded and checked out, and (b) the existing software
+is not burdened with the curse of generality, which so often punishes the
+average computer user with excessive storage and computation costs (even when
+he has no need of the full generality of the program he is operating).
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section{Consider Analyses for the Batch (Constant Parameter) Filter}
+\markright{VIII.2 Consider Analyses for the Batch Filter}
+\endgroup
+
+We begin our study of covariance error analysis with the batch filter because
+of its frequent use by navigation analysts and because our treatment provides
+a unified approach to a variety of special problems. In this section
+expressions are derived to evaluate the effects of the following incorrect
+\textit{a priori} assumptions:
+\begin{enumerate}[label=(\alph*),leftmargin=3.2em,itemsep=0pt,parsep=0pt]
+  \item an incorrect \textit{a priori} covariance for the estimated parameters
+    $X$,
+  \item an incorrect \textit{a priori} covariance for the measurement noise
+    (in the filter it is assumed to have unit covariance, while in actuality
+    it has covariance $P_v^a$),
+  \item\footnote{The type (c) problem formulation allows us to evaluate the
+    consider filter and the consider covariance using a unified approach.}
+    an incorrect \textit{a priori} covariance for the consider parameters
+    $y_c$ of the consider filter; including the problem of neglecting the $y_c$
+    parameters in the estimation process, and
+  \item unestimated parameters that have an \textit{a priori} correlation with
+    the estimated parameters.
+\end{enumerate}
+
+Problems of types (a) and (b) arise quite naturally since all of the data
+processing algorithms we have discussed require \textit{a priori} covariances
+for the state and measurements. The values assumed for these covariances may
+significantly degrade the estimate or may introduce unwanted sensitivity.
+Techniques to detect these phenomena are essential for the design of reliable
+filter software.
+
+Problems of type (c) arise, for example, when one is estimating an augmented
+state vector $\bigl[\begin{smallmatrix}X\\y\end{smallmatrix}\bigr]$, and the $y$
+covariance decreases too rapidly as new data are included. If no corrective
+action were taken the $y$ covariance would approach zero, indicating that $y$
+was nearly perfectly known, and the augmented state filter would in effect
+reduce to an $X$ state filter. Believing that an $X$ state filter will
+incorrectly estimate $X$, it is sometimes proposed that $y$ be included in the
+filter formulation, but that we agree not to estimate it, i.e., after each
+batch of measurements is processed, we set the $y$ estimate back to its
+\textit{a priori} zero value and retain the $y$ covariance at its \textit{a
+priori} value. This filter algorithm rationale is called a \textit{consider
+filter} because the filter uses information about the unestimated (consider)
+parameters.
+
+\textit{Remark:} An alternative method of preventing the $y$ covariance from
+decreasing too rapidly is to model $y$ as a colored noise. This method is
+often effective when $y$ is known to be (slowly) varying.
+
+In certain problems it seems either appropriate or expedient to deal with a
+lower-dimensional problem, and one ignores the $y$ parameters in the filter.
+This case, too, is considered in case (c), and there we calculate the
+covariance error due to neglecting $y$ in the estimator.
+
+Problems of type (d) occur when estimated and unestimated parameters are
+dynamically related (e.g., an unestimated nongravitational acceleration bias
+error integrates into position and velocity errors, which are estimated).
+Another example of a type (d) problem occurs when data is processed in
+sequential batches. In this case the \textit{a posteriori} estimate becomes
+correlated with the unestimated parameters.
+
+The statistical characteristics of the estimation problem to be discussed in
+this section are summarized in the following equations:
+\begin{equation}
+  \bar X,\quad \bar y = 0
+  \qquad \text{(filter estimates)}
+\end{equation}
+\begin{equation}
+  \bar P = \begin{bmatrix}
+    \bar P_X & \bar P_{xy}\\
+    \bar P_{yx} & \bar P_y
+  \end{bmatrix}
+  \qquad \text{(augmented state filter covariance)}
+\end{equation}
+\begin{equation}
+  \bar P^a = \begin{bmatrix}
+    \bar P_X^a & \bar P_{xy}^a\\
+    \bar P_{yx}^a & \bar P_y^a
+  \end{bmatrix}
+  \qquad \text{(augmented state true covariance)}
+\end{equation}
+
+The overbar symbol represents either \textit{a priori} or \textit{a
+posteriori} values (i.e.\ $\sim$ or $\hat{\ }$, cf.\ Section VI.1), and
+$\tilde X$ and $\hat X$ have computed covariances $\tilde P_X$ and $\hat P_X$,
+respectively. The latter covariance is assumed to come about as a result of
+applying an unbiased linear estimation algorithm to the \textit{a priori}
+estimate and a perhaps incorrectly weighted measurement vector. The actual or
+true covariances $\tilde P_X^a$ and $\hat P_X^a$, respectively, correspond to
+the estimates $\tilde X$ and $\hat X$, with $\hat P_X^a$ calculated utilizing
+the correct \textit{a priori} covariance and measurement noise covariances.
+The key to our development is the observation that unbiased linear estimates
+of $X$ can be written in an incremental correction format
+\begin{equation}
+  \begin{bmatrix} \hat X\\ \hat y \end{bmatrix}
+  = \begin{bmatrix} \tilde X\\ \tilde y \end{bmatrix}
+  + \begin{bmatrix} K_X\\ 0 \end{bmatrix}
+    \left( z - \begin{bmatrix} A_X & A_y \end{bmatrix}
+    \begin{bmatrix} \tilde X\\ \tilde y \end{bmatrix} \right)
+\end{equation}
+where $K_X$ is an arbitrary gain matrix and
+\begin{equation}
+  z = A_X X + A_y y + v, \qquad E(v) = 0, \qquad
+  E(vv^{\mathrm T}) = P_v^a
+\end{equation}
+We assume that the measurement is normalized, having been premultiplied by
+$R_v$ (where $P_v = R_v^{-1}R_v^{-\mathrm T}$ is the assumed \textit{a priori}
+measurement covariance). Thus the $v$ appearing in (2.5) has assumed unit
+covariance and an actual covariance $P_v^a = R_v \bar P_v^a R_v^{\mathrm T}$,
+where $\bar P_v^a$ is the measurement covariance before $R_v$ scaling.
+
+Representation (2.4) is, as we proceed to show, a direct result of requiring
+the estimate to be linear and unbiased with $y$ stipulated as a vector of
+consider variables. First, linearity of the estimate requires
+\begin{equation}
+  \begin{bmatrix} \hat X\\ \hat y \end{bmatrix}
+  = L_1 \begin{bmatrix} \tilde X\\ \tilde y \end{bmatrix} + L_2 z
+\end{equation}
+and unbiasedness of the estimate implies
+\[
+  E\begin{bmatrix} \hat X\\ \hat y \end{bmatrix}
+  = E\begin{bmatrix} \tilde X\\ \tilde y \end{bmatrix}
+  = \begin{bmatrix} X\\ y \end{bmatrix}
+\]
+These two relations give
+\[
+  \begin{bmatrix} X\\ y \end{bmatrix}
+  = L_1 \begin{bmatrix} X\\ y \end{bmatrix}
+  + L_2 \begin{bmatrix} A_X & A_y \end{bmatrix}
+    \begin{bmatrix} X\\ y \end{bmatrix}
+\]
+and since $\bigl[\begin{smallmatrix}X\\y\end{smallmatrix}\bigr]$ is arbitrary
+this requires that
+\[
+  L_1 = I - L_2 \begin{bmatrix} A_X & A_y \end{bmatrix}
+\]
+Using this relationship to eliminate $L_1$ from (2.6) gives the desired result
+with
+\[
+  L_2 = \begin{bmatrix} K_X\\ 0 \end{bmatrix}
+    \begin{array}{l}
+      \big\} N_X\\[0.6ex]
+      \big\} N_y
+    \end{array}
+\]
+The reason for the lower zero block is that the consider parameters $y$ are
+not to be estimated, i.e., we require $\hat y = \tilde y$.
+
+The gain $K_X$ is as yet unspecified. Appropriate choices of $K_X$ will yield
+various weighted least squares filters commonly used. Other choices of $K_X$
+may also yield useful results.
+
+To arrive at the covariance of the estimate $\hat X$, we rewrite (2.4) in the
+form of an ``error'' equation and utilize the measurement equation (2.5):
+\begin{equation}
+  \begin{bmatrix} X - \hat X\\ y - \hat y \end{bmatrix}
+  = \left( I - \begin{bmatrix} K_X\\ 0 \end{bmatrix}
+    \begin{bmatrix} A_X & A_y \end{bmatrix} \right)
+    \begin{bmatrix} X - \tilde X\\ y - \tilde y \end{bmatrix}
+  + \begin{bmatrix} K_X\\ 0 \end{bmatrix} v
+\end{equation}
+\textit{Remark:} The term ``error equation'' is used because the terms
+$X - \bar X$, $y - \bar y$, and $v$ are errors.
+
+``Squaring'' Eq.\ (2.7), by multiplying by its matrix transpose, and taking
+expectations leads to the basic covariance results
+\begin{align}
+  \hat P_X^a &= (I - K_X A_X)\tilde P_X^a (I - K_X A_X)^{\mathrm T}
+    + K_X(P_v^a + A_y P_y^a A_y^{\mathrm T})K_X^{\mathrm T}\notag\\
+  &\quad - \left[(I - K_X A_X)\tilde P_{Xy}^a A_y^{\mathrm T} K_X^{\mathrm T}\right]
+    - \left[(I - K_X A_X)\tilde P_{Xy}^a A_y^{\mathrm T} K_X^{\mathrm T}\right]^{\mathrm T}
+  \label{eq:VIII28}\\
+  \hat P_{Xy}^a &= (I - K_X A_X)\tilde P_{Xy}^a - K_X A_y P_y^a
+  \label{eq:VIII29}
+\end{align}
+Because $y$ is not estimated,
+\[
+  \hat P_y^a = \tilde P_y^a = P_y^a
+\]
+Equation (2.8) is the \textit{general batch filter consider covariance}, and
+Eq.\ (2.9) shows how the correlation of the estimated and consider parameters
+is affected by processing the data $z$.
+
+\medskip
+\noindent\textbf{Special Consider Filters of General Interest}
+
+\medskip
+\noindent\textbf{\textit{A. Filter Uses Only Current Data; No a Priori or
+Consider Variables}}\quad
+This filter is the familiar least squares filter (cf.\ Eq.\ (II.2.4))
+\begin{equation}
+  \hat X_{\mathrm{ls}} = (A_X^{\mathrm T} A_X)^{-1} A_X^{\mathrm T} z = Fz
+\end{equation}
+Note that the reason (2.10) is consistent with (2.4) is that $K_X$ is the
+coefficient of $z$, so that $K_X = F$ and the coefficient of the \textit{a
+priori} estimate is zero, i.e., $K_X A_X = I$. This is as it should be since
+the covariance of the \textit{a priori} estimate is infinite. The computed and
+true covariances of $\hat X_{\mathrm{ls}}$ are (cf.\ Eq.\ (2.8) with
+$I - K_X A_X = 0$ and $P_y^a = 0$)
+\begin{equation}
+  \hat P_{\mathrm{ls}} = (A_X^{\mathrm T} A_X)^{-1}
+\end{equation}
+and
+\begin{equation}
+  \hat P_{\mathrm{ls}}^a = F P_v^a F^{\mathrm T}
+  = \hat P_{\mathrm{ls}}(A_X^{\mathrm T} P_v^a A_X)\hat P_{\mathrm{ls}}
+\end{equation}
+The consider covariance $\hat P_{\mathrm{ls}}^a$ is the true covariance
+corresponding to a batch filter, with no \textit{a priori} estimate, that uses
+wrong data weighting.\footnote{It is prudent to remind the reader that our
+filter formulation assumes that the measurement covariance is unity.}
+
+\medskip
+\noindent\textbf{\textit{B. Filter Uses Current Data and an a Priori
+Estimate; No Consider Variables}}\quad
+In this case $K_X$ has the form of a Kalman gain and can be written as
+\begin{equation}
+  K_X = \tilde P_X A_X^{\mathrm T}[A_X \tilde P_X A_X^{\mathrm T} + I]^{-1}
+  = [\tilde P_X^{-1} + A_X^{\mathrm T} A_X]^{-1} A_X^{\mathrm T}
+  \qquad \text{(cf.\ p.~21)}
+\end{equation}
+Since $P_y^a = 0$ the fundamental result (2.8) reduces to
+\begin{equation}
+  \hat P_X^a = (I - K_X A_X)\tilde P_X^a (I - K_X A_X)^{\mathrm T}
+  + K_X P_v^a K_X^{\mathrm T}
+\end{equation}
+In some applications it is convenient to have this result, (2.13) and (2.14),
+expressed in a form analogous to (2.12). To accomplish this we note that a
+modest manipulation of Eq.\ (2.13) gives
+\[
+  I - K_X A_X = (\tilde P_X^{-1} + A_X^{\mathrm T} A_X)^{-1}\tilde P_X^{-1}
+\]
+Substituting this expression and (2.13) into (2.14) results in
+\begin{equation}
+  \hat P_{\mathrm{kf}}^a = \hat P_X^a
+  = \hat P_X\left[(\tilde P_X)^{-1}\tilde P_X^a(\tilde P_X)^{-1}
+    + A_X^{\mathrm T} P_v^a A_X\right]\hat P_X
+\end{equation}
+where
+\begin{equation}
+  \hat P_{\mathrm{kf}} = \hat P_X = (I - K_X A_X)\tilde P_X
+  = [\tilde P_X^{-1} + A_X^{\mathrm T} A_X]^{-1}
+\end{equation}
+The subscript ``kf'' is used because $K_X$ is the Kalman filter gain and the
+first of Eqs.\ (2.16) is the measurement update equation associated with
+Kalman filtering.
+
+The result (2.15) highlights the effect of errors in the \textit{a priori}
+state and measurement covariances, $\tilde P_X^a$ and $P_v^a$, respectively.
+Note how (2.15) generalizes the least squares result of case A.
+
+\medskip
+\noindent\textbf{\textit{C. The Standard Consider Covariance}}\quad
+The standard consider covariance consists of a filter that uses correct
+\textit{a priori} for the estimated parameters, but neglects to include the
+$y$ consider parameters. Evidently $K_X$ and $\hat P_X$ are the same as (2.13)
+and (2.16), respectively, with $\tilde P_X = \tilde P_X^a$. Inserting these
+terms into (2.8), assuming $\tilde P_{Xy}^a = 0$, and turning the crank gives
+\begin{equation}
+  \hat P_{\mathrm{CON}}^a = \hat P_X
+  + (\hat P_X A_X^{\mathrm T} A_y) P_y^a
+    (\hat P_X A_X^{\mathrm T} A_y)^{\mathrm T}
+\end{equation}
+This result corresponds with Eq.\ (VII.2.18). Comparing these expressions, we
+conclude that the sensitivity $\hat S$ is given by
+\begin{equation}
+  \hat S = -\hat R_X^{-1}\hat R_{Xy} = -\hat P_X A_X^{\mathrm T} A_y
+\end{equation}
+This result appears again in Chapter IX.
+
+\medskip
+\noindent\textbf{\textit{D. Curkendall's Generalized Consider Covariance}}\quad
+Curkendall [2] suggested considering Problems B and C simultaneously. This
+problem is more realistic than either problem separately because one is
+tempted to compensate for the neglected parameters by modifying the \textit{a
+priori} on the estimated parameters. The resulting generalized consider
+covariance is
+\begin{equation}
+  P_{\mathrm{G.CON}}^a = \hat P_{\mathrm{kf}}^a
+  + (\hat P_X A_X^{\mathrm T} A_y) P_y^a
+    (\hat P_X A_X^{\mathrm T} A_y)^{\mathrm T}
+\end{equation}
+Here too it is assumed that $X$ and $y$ are independent \textit{a priori}.
+
+\medskip
+\noindent\textbf{\textit{E. Schmidt Type Consider Filter}}\quad
+The Schmidt type filter neglects the correlations between the estimated and
+consider parameters, but assumes that the filter uses correct \textit{a priori}
+statistics for the estimated parameter covariance, consider parameter
+covariance, and measurement covariance. The gain $K_X$ is chosen to minimize
+the \textit{a posteriori} covariance trace (minimum variance); see Chapter II.
+The result, obtainable by setting the gradient of Eq.\ (2.8) to zero, is
+\begin{equation}
+  K_{\mathrm{S.CON}} = (\tilde P_X^{-1}
+    + A_X^{\mathrm T} P_{\mathrm{EQUIV}}^{-1} A_X)^{-1}
+    A_X^{\mathrm T} P_{\mathrm{EQUIV}}^{-1}
+\end{equation}
+where S.CON refers to Schmidt consider and
+\begin{equation}
+  P_{\mathrm{EQUIV}} = I + A_y P_y^a A_y^{\mathrm T}
+\end{equation}
+i.e., $v + A_y y$ is considered as the noise term. Thus this problem with
+consider variables is equivalent to a problem using the filter of type B with
+a newly defined noise covariance $P_{\mathrm{EQUIV}}$ instead of $P_v$.
+Perusal of Eq.\ (2.8) with $\tilde P_{Xy}^a = 0$ makes it apparent that
+$P_{\mathrm{EQUIV}}$ plays the role of a generalized noise covariance.
+
+A generalized form of the Schmidt consider filter retains the correlations. It
+seems as if this kind of filter, if applied sequentially, would be in some
+sense a minimum variance estimator of $X$. Indeed, Jazwinski [3] asserts that
+this is, in fact, true. To see that the assertion of optimality of this filter
+is not true, except perhaps when using a nonsensically restrictive
+interpretation, consider the following situation. Suppose two batches of
+observations are sequentially processed using the generalized Schmidt consider
+filter. When the first batch is processed, $X$ will be optimally estimated;
+but $y$ is deliberately set to zero and thereby information is destroyed.
+Processing of the second batch of data can use the $X$--$y$ correlations
+induced in the previous step, but there is no $y$ estimate based on the first
+data batch for use in estimating $X$. On the other hand, suppose that both
+batches of data were processed simultaneously with $X$ estimated and $y$
+considered. In this case $X$ will be optimally estimated (minimum variance),
+and the result is better (in the minimum variance sense) than the two-step
+consider filter result. Observe that neither filter estimates $y$, i.e., both
+are consider filters.
+
+Note that ``nonoptimality'' of the Schmidt filter is not an indictment of the
+method. The Schmidt consider filter has in various instances successfully
+avoided the filter divergence problem mentioned in the introduction.
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section{Considering the Effects of Unestimated Parameters in the Kalman
+Filter}
+\markright{VIII.3 The Effects of Unestimated Parameters in the Kalman Filter}
+\endgroup
+
+In this section we summarize the covariance evaluation formulae that are used
+for Kalman filter performance analyses. Our motive for including the Kalman
+error analysis exposition is in large part to compare the Kalman and SRIF
+evaluation algorithms. A second reason is our desire to point up an often
+overlooked feature of the Kalman evaluation which allows one to compute
+sensitivities corresponding to unestimated bias parameters.
+
+The performance analysis to be discussed will involve evaluating the effects
+of
+\begin{enumerate}[label=(\arabic*),leftmargin=2.4em,itemsep=0pt,parsep=0pt]
+  \item an incorrect \textit{a priori} covariance on the estimated state
+    vector,
+  \item an incorrect \textit{a priori} covariance on the measurement vector,
+  \item an incorrect \textit{a priori} covariance on the colored noise
+    parameters and on the process noise, and
+  \item unestimated biases $y_c$ and colored noise $p_c$, i.e., considering
+    bias and colored noise parameters.
+\end{enumerate}
+Our analysis here, for the first two items, extends the work introduced in
+Section VIII.2, because mapping effects were not included there.
+
+The model used to construct our filter estimate is the one described in Chapter
+VII, Eqs.\ (VII.1.1) and (VII.1.2), and we let
+\[
+  X = \left\{
+  \begin{array}{ll}
+    p & \text{correlated process noise, $N_p$ in number}\\
+    x & \text{states that are time varying, but do not explicitly}\\
+      & \text{depend on white process noise, $N_x$ in number}\\
+    y & \text{bias parameters, $N_y$ in number}
+  \end{array}
+  \right.
+\]
+For brevity we use $X$ wherever possible, and will omit explicit reference to
+$p$, $x$, and $y$ in this chapter. For example, we say that $X$ is to be
+estimated using the filter algorithm of Chapter VII.
+
+\textit{Remark:} The $X$ model is adequate for a rather wide range of
+applications, especially since the assumption of a diagonal process noise
+dynamics matrix $M$ in Eq.\ (VII.1.2) is not an essential requirement. Note
+that the presence of process noise terms in the $x$ model equation (cf.\ Eq.\
+(VII.1.1)) is not ruled out because one can use $p$'s that are white noise,
+with corresponding $m$'s that are zero.
+
+In addition to incorrect \textit{a priori} covariances associated with $X$
+($X$ itself, the white process noise $w$, and the measurement noise $v$), we
+include vectors $y_c$ of bias parameters and $p_c$ of colored noise which are
+to be \textit{considered} in the analysis---i.e., these parameters are assumed
+to be present, but are not included in the filter model. Notation and
+relations associated with $y_c$ and $p_c$ follow:
+\begin{equation}
+  y_c = \begin{bmatrix}
+    y_c(1)\\
+    \vdots\\
+    y_c(N_{y_c})
+  \end{bmatrix};\qquad
+  p_c = \begin{bmatrix}
+    p_c(1)\\
+    \vdots\\
+    p_c(N_{p_c})
+  \end{bmatrix}
+\end{equation}
+i.e., $y_c$ and $p_c$ without an argument are vectors, while an integer
+argument represents a vector component. Both vectors are assumed to be zero
+mean, and the covariance of $p_c$ is in steady state (cf.\ Appendix VII.A).
+Associated with $p_c(j)$ is an exponential decay factor
+\[
+  m_c(j) = \exp(-\Delta t/\tau_c(j))
+\]
+and a zero mean white noise process $w_c(j)$ with variance
+\begin{equation}
+  \sigma_{w_c}^2(j) = E(w_c^2(j)) = 1/r_{w_c}^2(j)
+  = \sigma_c^2(j)(1 - m_c^2(j))
+\end{equation}
+where $\sigma_c^2(j)$ is the \textit{a priori} variance of $p_c(j)$.
+
+Because of the steady-state assumption the time dependence of $p_c$ is
+omitted, and this simplifies notation. When, however the propagation from
+$t_j$ to $t_{j+1}$ is discussed there will be an ambiguity about which time
+$p_c$ is referred to. Note that although the statistics of $p_c$ are constant,
+$p_c$ is time varying. To avoid confusion in this instance we write $p_{c|j}$;
+and if the $k$th component is referred to, we write $p_{c|j}(k)$.
+
+The state vector for our filter error analysis is arranged in the form of
+\begin{equation}
+  \begin{bmatrix}
+    p_c\\
+    X\\
+    y_c
+  \end{bmatrix}
+\end{equation}
+This arrangement is premeditated. For our covariance analyses it is convenient
+to have the $y_c$ terms as an addendum to the filter. We also find it expedient
+to have all the bias parameters in tandem. It turns out that the SRIF analyses
+are also benefited from this arrangement of parameters, but that will be
+discussed in the next chapter.
+
+The measurement and dynamic models are written as
+\begin{equation}
+  z_j = A_{p_c}p_{c|j} + A_X X_j + A_{y_c} y_c + v_j
+\end{equation}
+\begin{equation}
+  \begin{bmatrix}
+    p_c\\
+    X\\
+    y_c
+  \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      M_c & 0 & 0\\
+      \Phi_{Xp_c} & \Phi_X & \Phi_{Xy_c}\\
+      0 & 0 & I
+    \end{bmatrix}
+    \begin{bmatrix}
+      p_c\\
+      X\\
+      y_c
+    \end{bmatrix}_j
+  + \begin{bmatrix}
+      w_c\\
+      G_X w\\
+      0
+    \end{bmatrix}_j
+\end{equation}
+Statistics relevant to the covariance analysis follow;
+
+\medskip
+\noindent
+\begin{tabularx}{\textwidth}{@{}l@{\quad}X@{}}
+  $P_X$ & Filter covariance of the estimated parameters.
+\end{tabularx}
+
+\[
+  \begin{bmatrix}
+    P_{p_c} & P_{p_c X}^a\\
+    P_{Xp_c}^a & P_X^a
+  \end{bmatrix}
+  \qquad
+  \begin{array}{l}
+    \text{Actual covariance of the }
+      \begin{bmatrix} p_c\\ X \end{bmatrix} \text{ model.}\\[0.5ex]
+    (\text{Note that } P_{p_c} = P_{p_c}^a)
+  \end{array}
+\]
+
+\textit{Remark:} Matrices with a superscript ``a'' refer to \textit{actual}
+values, i.e., values believed to be, in some sense, correct. Quantities
+without this designation are filter values that are assumed, formal
+statistics and are often chosen via ad hoc reasoning. The filter (formal) and
+actual statistics often differ markedly.
+
+\medskip
+\noindent
+\begin{tabularx}{\textwidth}{@{}l@{\quad}X@{}}
+  $P_{y_c}$ & Actual covariance for the $y_c$ bias parameters.
+\end{tabularx}
+
+$P_{y_c}$ is generally diagonal and initially $y_c$ is uncorrelated with the
+filter estimates of $p_c$ and $X$. These restrictions are not essential but we
+believe that it is preferable not to burden the development with excess
+generality.
+
+\textit{Remark:} The filter assumes $P_{p_c} = 0$ and $P_{y_c} = 0$ and these
+variables are omitted from the filter model.
+
+\medskip
+\noindent
+\begin{tabularx}{\textwidth}{@{}l@{\quad}X@{}}
+  $P_w$, $P_w^a$ & Filter and actual \textit{a priori} covariances for the
+    process noise driving the stochastic parameters of $X$.\\
+  $P_v$, $P_v^a$ & Filter and actual values for the measurement noise. In our
+    analyses, $P_v$ is generally assumed to be the identity.
+\end{tabularx}
+
+\medskip
+Corresponding to measurement process (3.4) and model (3.5), we have the
+Kalman estimator
+\begin{equation}
+  \hat X_j = \tilde X_j + K_j(z_j - A_X \tilde X_j)
+\end{equation}
+\begin{equation}
+  \tilde X_{j+1} = \Phi_X \hat X_j
+\end{equation}
+where $K_j$ is the filter gain. Various methods for selecting gains were
+suggested in Section VIII.2. In general these gains are generated by a filter
+covariance recursion (cf.\ Section VI.3). We do not concern ourselves here
+with this covariance, except to note that the use of incorrect \textit{a
+priori} or the presence of unestimated parameters is reflected in the gain
+sequence $\{K_j\}$.
+
+We find it convenient to decompose the model as follows:
+\begin{equation}
+  X_j = X_j^P + X_j^{yc}
+\end{equation}
+where $X^P$ and $X^{yc}$ are defined by
+\begin{equation}
+  \begin{bmatrix}
+    p_c\\
+    X^P
+  \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      M_c & 0\\
+      \Phi_{Xp_c} & \Phi_X
+    \end{bmatrix}
+    \begin{bmatrix}
+      p_c\\
+      X^P
+    \end{bmatrix}_j
+  + \begin{bmatrix}
+      w_{c|j}\\
+      G_X w_j
+    \end{bmatrix}
+\end{equation}
+and
+\begin{equation}
+  X_{j+1}^{yc} = \Phi_X X_j^{yc} + \Phi_{Xy_c} y_c
+\end{equation}
+where
+\[
+  X_0^P = X_0, \qquad X_0^{yc} = 0, \qquad
+  P_{X|t_0}^P = P_X^a, \qquad P_{X|t_0}^{yc} = 0
+\]
+
+By introducing this decomposition we separate the error contributions; $X^P$
+involves all $X$-related error sources except those due to the unmodeled $y_c$
+parameters and $X^{yc}$ involves only the error contributions due to $y_c$.
+The decomposition is especially useful when there are a large number of $y_c$
+consider parameters. The covariance decomposition we have in mind comes about
+by separating the estimate errors in a fashion analogous to (3.9) and (3.10)
+and then forming the appropriate covariance matrices.
+
+\medskip
+\noindent\textbf{Measurement Processing (at time $t_j$)}
+
+Combining the filter update (3.6) with the measurement (3.4) and arranging the
+results in a form compatible with model (3.9) gives the following estimate
+error representation:
+\[
+  \begin{bmatrix}
+    p_c - \hat p_c\\
+    X - \hat X
+  \end{bmatrix}_j
+  = \begin{bmatrix}
+      I & 0\\
+      -K_j A_{p_c} & I - K_j A_X
+    \end{bmatrix}
+    \begin{bmatrix}
+      p_c - \tilde p_c\\
+      X - \tilde X
+    \end{bmatrix}_j
+  - \begin{bmatrix}
+      0\\
+      K_j v_j
+    \end{bmatrix}
+  - \begin{bmatrix}
+      0\\
+      K_j A_{y_c} y_c
+    \end{bmatrix}
+\]
+Substituting the decomposition (3.8) into the bottom row of this equation
+gives
+\begin{equation}
+  \begin{split}
+    X_j^{yc} + (X_j^P - \hat X_j)
+    &= (I - K_j A_X)X_j^{yc} - K_j A_{y_c} y_c
+      + (I - K_j A_X)(X_j^P - \tilde X_j)\\
+    &\quad - K_j A_{p_c}(p_c - \tilde p_c)_j - K_j v_j
+  \end{split}
+\end{equation}
+To extract an equation for the error $X^P - \bar X$\footnotemark{} that is
+independent of $y_c$ we introduce an auxiliary vector $\tilde X^{yc}$
+\footnotetext{The overbar means either \textasciicircum\ or \textasciitilde.}
+\[
+  \tilde X = \tilde X^P + \tilde X^{yc} \qquad \text{(cf.\ Eq.\ (3.8))}
+\]
+and decompose (3.11) into two equations:
+\begin{equation}
+  \begin{bmatrix}
+    \Delta \hat p_c\\
+    \Delta \hat X^P
+  \end{bmatrix}_j
+  = \begin{bmatrix}
+      I & 0\\
+      -K_j A_{p_c} & I - K_j A_X
+    \end{bmatrix}
+    \begin{bmatrix}
+      \Delta \tilde p_c\\
+      \Delta \tilde X^P
+    \end{bmatrix}_j
+  - \begin{bmatrix}
+      0\\
+      K_j v_j
+    \end{bmatrix}
+\end{equation}
+\begin{equation}
+  \Delta \hat X_j^{yc} = (I - K_j A_X)\Delta \tilde X_j^{yc}
+  - K_j A_{y_c} y_c
+\end{equation}
+where
+\[
+  \Delta \bar p_c = p_c - \bar p_c, \qquad
+  \Delta \bar X^P = X^P - \bar X^P, \text{ etc.}
+\]
+
+\medskip
+\noindent\textbf{Propagation ($t_j$ to $t_{j+1}$)}
+
+Time propagation corresponding to the measurement updates (3.12) and (3.13)
+is a direct consequence of the filter propagation (3.9) and (3.10) and the
+model (3.7), and we write
+\begin{equation}
+  \begin{bmatrix}
+    \tilde p_c\\
+    \tilde X^P
+  \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      M_c & 0\\
+      \Phi_{Xp_c} & \Phi_X
+    \end{bmatrix}
+    \begin{bmatrix}
+      \hat p_c\\
+      \hat X^P
+    \end{bmatrix}_j,
+  \qquad
+  \tilde X_{j+1}^{yc} = \Phi_X \hat X_j^{yc}
+\end{equation}
+Thus, differencing the model and the estimate we obtain
+\begin{equation}
+  \begin{bmatrix}
+    \Delta \tilde p_c\\
+    \Delta \tilde X^P
+  \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      M_c & 0\\
+      \Phi_{Xp_c} & \Phi_X
+    \end{bmatrix}
+    \begin{bmatrix}
+      \Delta \hat p_c\\
+      \Delta \hat X^P
+    \end{bmatrix}_j
+  + \begin{bmatrix}
+      w_{c|j}\\
+      G_X w_j
+    \end{bmatrix}
+\end{equation}
+\begin{equation}
+  \Delta \tilde X_{j+1}^{yc} = \Phi_X \Delta \hat X_j^{yc}
+  + \Phi_{Xy_c} y_c
+\end{equation}
+The covariance recursions for $\bar P_X^P = E[(\Delta \bar X^P)
+(\Delta \bar X^P)^{\mathrm T}]$ are direct consequences of Eqs.\ (3.12) and
+(3.16):
+\begin{equation*}
+  \begin{gathered}
+  \begin{bmatrix}
+    P_{p_c} & \hat P_{p_c X}^P\\
+    \hat P_{Xp_c}^P & \hat P_X^P
+  \end{bmatrix}_j
+  = \begin{bmatrix}
+      I & 0\\
+      -K_j A_{p_c} & I - K_j A_X
+    \end{bmatrix}
+    \begin{bmatrix}
+      P_{p_c} & \tilde P_{p_c X}^P\\
+      \tilde P_{Xp_c}^P & \tilde P_X^P
+    \end{bmatrix}_j\\
+  \times \begin{bmatrix}
+      I & 0\\
+      -K_j A_{p_c} & I - K_j A_X
+    \end{bmatrix}^{\mathrm T}
+  + \begin{bmatrix}
+      0 & 0\\
+      0 & K_j P_v^a K_j^{\mathrm T}
+    \end{bmatrix}
+  \end{gathered}
+  \tag*{(3.17)\footnotemark}
+\end{equation*}
+\footnotetext{$P_{p_c} = \hat P_{c|j} = \tilde P_{c|j}$ since the colored
+noise is in steady state.}
+\addtocounter{equation}{1}
+i.e.,
+\begin{align}
+  \hat P_X^P(j) &= (I - K_j A_X)\tilde P_X^P(j)(I - K_j A_X)^{\mathrm T}
+    + K_j(A_{p_c} P_{p_c} A_{p_c}^{\mathrm T} + P_v^a)K_j^{\mathrm T}\notag\\
+  &\quad - \left[(I - K_j A_X)\tilde P_{Xp_c}^P(j)A_{p_c}^{\mathrm T}K_j^{\mathrm T}\right]
+    - \left[(I - K_j A_X)\tilde P_{Xp_c}^P(j)A_{p_c}^{\mathrm T}K_j^{\mathrm T}\right]^{\mathrm T}
+  \label{eq:VIII318}\\
+  \hat P_{Xp_c}^P(j) &= (I - K_j A_X)\tilde P_{Xp_c}^P(j)
+    - K_j A_{p_c} P_{p_c}
+  \label{eq:VIII319}
+\end{align}
+\textit{Remark:} The covariance relations (3.18) and (3.19) should be evaluated
+using the computationally efficient vector outer product (cf.\ Section V.2).
+\begin{equation}
+  \begin{bmatrix}
+    P_{p_c} & \tilde P_{p_c X}^P\\
+    \tilde P_{Xp_c}^P & \tilde P_X^P
+  \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      M_c & 0\\
+      \Phi_{Xp_c} & \Phi_X
+    \end{bmatrix}
+    \begin{bmatrix}
+      P_{p_c} & \hat P_{p_c X}^P\\
+      \hat P_{Xp_c}^P & \hat P_X^P
+    \end{bmatrix}_j
+    \begin{bmatrix}
+      M_c & 0\\
+      \Phi_{Xp_c} & \Phi_X
+    \end{bmatrix}^{\mathrm T}
+  + \begin{bmatrix}
+      P_{w_c} & 0\\
+      0 & G_X P_w^a G_X^{\mathrm T}
+    \end{bmatrix}
+\end{equation}
+i.e.,
+\begin{align}
+  \tilde P_X^P(j+1) &= \Phi_X \hat P_X^P(j)\Phi_X^{\mathrm T}
+    + \Phi_{Xp_c} P_{p_c}\Phi_{Xp_c}^{\mathrm T}
+    + G_X P_w^a G_X^{\mathrm T}\notag\\
+  &\quad + \left[\Phi_X \hat P_{Xp_c}^P(j)\Phi_{Xp_c}^{\mathrm T}\right]
+    + \left[\Phi_X \hat P_{Xp_c}^P(j)\Phi_{Xp_c}^{\mathrm T}\right]^{\mathrm T}
+  \label{eq:VIII321}\\
+  \tilde P_{Xp_c}^P(j+1) &= (\Phi_X \hat P_{Xp_c}^P(j)
+    + \Phi_{Xp_c} P_{p_c})M_c^{\mathrm T}
+  \label{eq:VIII322}
+\end{align}
+Equations (3.18)--(3.19) and (3.21)--(3.22) are the measurement and time
+update recursions for $P_X^P$.
+
+\textit{Remark:} One could apply $U$--$D$ factorization to the covariance
+recursions (3.17) and (3.20). The resulting algorithms, discussed in Thornton
+(1976), are accurate and computationally efficient.
+
+Perusal of Eqs.\ (3.13) and (3.16) shows that $X^{yc}$ is a linear function
+of $y_c$, and we write
+\begin{equation}
+  \bar X_j^{yc} = \overline{\operatorname{Sen}}_x(j)y_c
+\end{equation}
+Substituting (3.23) back into the $X^{yc}$ recursions results in the
+$\overline{\operatorname{Sen}}$ matrix measurement and time update recursions
+\begin{equation}
+  \widehat{\operatorname{Sen}}_x(j) = (I - K_j A_X)
+  \widetilde{\operatorname{Sen}}_x(j) - K_j A_{y_c}
+\end{equation}
+\begin{equation}
+  \widetilde{\operatorname{Sen}}_x(j+1) = \Phi_X
+  \widehat{\operatorname{Sen}}_x(j) + \Phi_{Xy_c}
+\end{equation}
+The $\operatorname{Sen}_x$ result indicates how to consider the effects of
+unestimated biases. The columns of $\operatorname{Sen}_x$ represent 1 sigma
+perturbations due to the presence of unestimated and uncorrelated $y_c$ bias
+parameters. Observe that the $\operatorname{Sen}_x$ computation is an almost
+trivial addendum to the filter algorithm. Comparing the covariance and SRIF
+sensitivity calculations (cf.\ Section VII.2), we conclude that both are
+addenda to the filter computation. The SRIF, however, has the feature of being
+able to decide \textit{a posteriori} to estimate the biases. In the case of
+the Kalman process, the decision to estimate the biases necessitates
+re-solving the entire problem.\footnote{One could salvage the \textit{a
+posteriori} bias estimation capability if the covariance algorithm were
+formulated using the $U$--$D$ factorization (cf.\ Chapters V--VII).}
+
+To obtain the actual error covariance $\bar P_X = E[(\Delta \bar X)
+(\Delta \bar X)^{\mathrm T}]$, observe that the decomposition (3.8) has
+resulted in
+\[
+  X - \bar X = (X^P - \bar X^P) + (X^{yc} - \bar X^{yc})
+\]
+and that by construction the terms are statistically independent. Thus, the
+actual error covariance is given by\footnote{If $X$ is a random vector and
+$\bar X$ is an estimate of it, then $\operatorname{cov}(\bar X) \triangleq
+E[(X - \bar X)(X - \bar X)^{\mathrm T}]$.}
+\begin{equation}
+  \bar P_X = \operatorname{cov}(\bar X) = \bar P_X^P
+  + \overline{\operatorname{Sen}}_X P_{y_c}
+    \overline{\operatorname{Sen}}_X^{\mathrm T}
+\end{equation}
+One could use the relations defined here for a SRIF evaluation. All that need
+be done is to construct the gain, $K$, referring to Section VIII.2. We do not
+in general recommend such a procedure, because we believe that the augmented
+information array discussed in the next chapter is generally a more efficient
+method. When, however, actual covariances are needed with great frequency one
+might consider using the covariance method just described.
+
+\begingroup
+\renewcommand{\sectionmark}[1]{}
+\section{State Variable Augmentation to Evaluate the Effects of Mismodeled
+Colored Noise}
+\markright{VIII.4 State Variable Augmentation for Mismodeled Colored Noise}
+\endgroup
+
+We show in this section that the software developed to analyze the effects of
+incorrect \textit{a priori} and unmodeled parameters can be used, without
+modification, to analyze the effects of mismodeled colored noise. Our approach
+consists of adding a state variable for each mismodeled colored noise
+parameter. To keep the notation from becoming too cluttered, we omit consider
+parameters from this development. That our result is valid when consider
+parameters are present can be demonstrated by interpreting the state vector
+$X$ so as to include the consider parameters. The problem can be succinctly
+stated as follows.
+
+Suppose that we are given the linear system
+\begin{equation}
+  \begin{bmatrix}
+    X\\
+    p
+  \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      \Phi_X & \Phi_{Xp}\\
+      0 & M
+    \end{bmatrix}
+    \begin{bmatrix}
+      X\\
+      p
+    \end{bmatrix}_j
+  + \begin{bmatrix}
+      G_X w\\
+      w_p
+    \end{bmatrix}_j
+\end{equation}
+and the observations
+\begin{equation}
+  z_j = A_X X_j + A_p p_j + v_j
+\end{equation}
+An estimator for this system is given by
+\begin{equation}
+  \begin{bmatrix}
+    \hat X\\
+    \hat p
+  \end{bmatrix}_j
+  = \begin{bmatrix}
+      \tilde X\\
+      \tilde p
+    \end{bmatrix}_j
+  + \begin{bmatrix}
+      K_X\\
+      K_p
+    \end{bmatrix}_j
+    (z_j - A_X \tilde X_j - A_p \tilde p_j)
+\end{equation}
+\begin{equation}
+  \begin{bmatrix}
+    \tilde X\\
+    \tilde p
+  \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      \Phi_X & \Phi_{Xp}\\
+      0 & M'
+    \end{bmatrix}
+    \begin{bmatrix}
+      \hat X\\
+      \hat p
+    \end{bmatrix}_j
+\end{equation}
+The gains $K_X$ and $K_p$ depend on assumed (filter) statistics for $\tilde X_0$,
+$\tilde p_0$, $\{w_j\}$, $\{w_p(j)\}$, $\{v_j\}$ and the assumed filter model
+dynamics, $\Phi_X$, $\Phi_{Xp}$, and $M'$. The difference between this problem
+and the one described in the previous section is that in the present problem
+the estimate prediction equation (4.4) differs from the model (4.1).
+
+We will show that the covariance of the $X$ estimate can be computed from an
+augmented state filter using the following inputs:
+\begin{equation*}
+  P_0^a =
+  \begin{bmatrix}
+    \operatorname{cov}(\tilde X_0) & 0 &
+      E\left[(\Delta \tilde X_0)(\Delta \tilde p_0)^{\mathrm T}\right]\\
+    & 0 & 0\\
+    & & \operatorname{cov}(\tilde p_0)
+  \end{bmatrix}
+  \tag*{(4.5a)}
+\end{equation*}
+\begin{equation*}
+  Q_{\mathrm{TOT}}^a = \operatorname{Diag}(E(ww^{\mathrm T}), 0,
+    E(w_p w_p^{\mathrm T})), \qquad
+  P_v^a = E(vv^{\mathrm T})
+  \tag*{(4.5b)}
+\end{equation*}
+\begin{equation*}
+  K_{\mathrm{TOT}} = \begin{bmatrix}
+    K_X\\ K_p\\ 0
+  \end{bmatrix},\qquad
+  \Phi_{\mathrm{TOT}} = \begin{bmatrix}
+    \Phi_X & \Phi_{Xp} & \Phi_{Xp}\\
+    0 & M' & 0\\
+    0 & 0 & M
+  \end{bmatrix}
+  \tag*{(4.5c)}
+\end{equation*}
+\addtocounter{equation}{1}
+The upper left block of the covariance $P^a$ is the covariance of the $X$
+estimate.
+
+For analysis purposes one may view the filter as operating on the same system,
+(4.5), but with different \textit{a priori} statistics $P_0$, $Q_{\mathrm{TOT}}$,
+and $P_v$, where
+\begin{equation}
+  P_0 = \begin{bmatrix}
+    P_X & P_{Xp} & 0\\
+    & P_p & 0\\
+    & & 0
+  \end{bmatrix},\qquad
+  Q_{\mathrm{TOT}} = \operatorname{Diag}(Q_w, Q_p, 0)
+\end{equation}
+The $P$'s and $Q$'s are assumed filter statistics.
+
+The importance of Eqs.\ (4.5) and (4.6) is that they demonstrate that the
+problem of evaluating the effects of mismodeled colored noise dynamics can be
+viewed as a problem with incorrect \textit{a priori} statistics. Consequently
+the results of Section VIII.3 are applicable. To understand how our assertion
+(4.5) comes about one has only to consider the system (4.7) and (4.8):
+\begin{equation}
+  \begin{bmatrix}
+    X\\
+    p'\\
+    p
+  \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      \Phi_X & \Phi_{Xp} & \Phi_{Xp}\\
+      0 & M' & 0\\
+      0 & 0 & M
+    \end{bmatrix}
+    \begin{bmatrix}
+      X\\
+      p'\\
+      p
+    \end{bmatrix}_j
+  + \begin{bmatrix}
+      G_X w\\
+      0\\
+      w_p
+    \end{bmatrix}_j
+\end{equation}
+with $p'(0) = 0$
+\begin{equation}
+  z_j = A_X X_j + A_p p'_j + A_p p_j + v_j
+\end{equation}
+\textit{Remark:} Observe that $p'_j$ equals zero and is an artifice to
+facilitate our manipulations.
+
+To develop recursive equations for the error in the $X$ estimate we introduce
+estimate equations compatible with (4.7) and (4.8):
+\begin{equation}
+  \begin{bmatrix}
+    \hat X\\
+    \hat p'\\
+    \hat p
+  \end{bmatrix}_j
+  = \begin{bmatrix}
+      \tilde X\\
+      \tilde p'\\
+      \tilde p
+    \end{bmatrix}_j
+  + \begin{bmatrix}
+      K_X\\
+      K_p\\
+      0
+    \end{bmatrix}_j
+    \left[z_j - (A_X \tilde X_j + A_p \tilde p'_j
+      + A_p \tilde p_j)\right]
+\end{equation}
+\begin{equation}
+  \begin{bmatrix}
+    \tilde X\\
+    \tilde p'\\
+    \tilde p
+  \end{bmatrix}_{j+1}
+  = \begin{bmatrix}
+      \Phi_X & \Phi_{Xp} & \Phi_{Xp}\\
+      0 & M' & 0\\
+      0 & 0 & M
+    \end{bmatrix}
+    \begin{bmatrix}
+      \hat X\\
+      \hat p'\\
+      \hat p
+    \end{bmatrix}_j
+\end{equation}
+with $\tilde p_0 = 0$.
+
+\textit{Remark:} Observe that $\tilde p_j$ and $\hat p_j$ are zero and they
+too are an artifice to facilitate our manipulations.
+
+Forming error equations in the same fashion as described in Sections VIII.2
+and VIII.3 gives the desired results, which we express as
+\begin{equation}
+  \hat\Delta_j = (I - K_{\mathrm{TOT}}A_{\mathrm{TOT}})\tilde\Delta_j
+  - K_{\mathrm{TOT}}v_j
+\end{equation}
+\begin{equation}
+  \tilde\Delta_{j+1} = \Phi_{\mathrm{TOT}}\hat\Delta_j
+  + w_{\mathrm{TOT}}(j)
+\end{equation}
+where
+\[
+  \bar\Delta_j = \begin{bmatrix}
+    X - \bar X\\
+    p' - \bar p'\\
+    p - \bar p
+  \end{bmatrix}_j,
+  \qquad \text{``--'' equals ``$\sim$'' or ``\textasciicircum''}
+\]
+\[
+  A_{\mathrm{TOT}} = \begin{bmatrix} A_X & A_p & A_p \end{bmatrix},
+  \qquad
+  w_{\mathrm{TOT}}(j) = \begin{bmatrix}
+    G_X w\\
+    0\\
+    w_p
+  \end{bmatrix}_j
+\]
+The covariance recursions can be obtained by ``squaring'' the error recursions
+(4.11) and (4.12) and applying the expectation operator. Note that the upper
+left covariance elements correspond to $E[(X - \bar X)(X - \bar X)^{\mathrm T}]$.
+The other elements in the matrix are also useful. For example, the covariance
+of the estimate for $p$, which we have called $\bar p'$, is obtainable by
+noting that
+\[
+  \bar\Delta_j = \begin{bmatrix}
+    X - \bar X\\
+    -\bar p'\\
+    p
+  \end{bmatrix}_j
+  = \begin{bmatrix}
+    \bar\Delta(1)\\
+    \bar\Delta(2)\\
+    \bar\Delta(3)
+  \end{bmatrix}_j
+\]
+and
+\begin{equation}
+  p_j - \bar p'_j = \bar\Delta_j(3) + \bar\Delta_j(2)
+\end{equation}
+Thus
+\[
+  \begin{split}
+    \operatorname{cov}(\bar p'_j) &\equiv
+      E[(p_j - \bar p'_j)(p_j - \bar p'_j)^{\mathrm T}]\\
+    &= E[\bar\Delta_j(2)\bar\Delta_j^{\mathrm T}(2)]
+      + E[\bar\Delta_j(3)\bar\Delta_j^{\mathrm T}(3)]\\
+    &\quad + E[\bar\Delta_j(2)\bar\Delta_j^{\mathrm T}(3)]
+      + E[\bar\Delta_j(2)\bar\Delta_j^{\mathrm T}(3)]^{\mathrm T}
+  \end{split}
+\]
+and the expectations involving $\bar\Delta$ are elements of $\bar P^a$.
+
+Because of (4.13) it happens that when $\bar p'_j$ is a good estimate of $p_j$
+then $\bar P^a$ will be near singular. Our experiences are limited, but no
+computational problems have been observed.
+
+\textit{Acknowledgment:} The idea of treating colored noise mismodeling as a
+problem with incorrect \textit{a priori} was first suggested to the author by
+Mr. Ken Rourke of the Jet Propulsion Laboratory (Bierman and Rourke (1972)).
+
+\clearpage
+\markright{References}
+\begin{chapterrefs}
+  \item Sage, A. P., and Melsa, J. L., ``Estimation Theory with Applications
+        to Communications and Control.'' McGraw-Hill, New York, 1971.
+        \par\smallskip\noindent\hspace*{1.5em}The authors present lengthy but
+        very general error analysis algorithms. The derivations are easy to
+        follow, but because of their generality the algorithms are unwieldy in
+        some applications. Our sensitivity algorithms, which differ from those
+        presented in this text, are better suited for computation.
+  \item Curkendall, D. W., Toward the design of more rational filters---a
+        generalized consider option, JPL Tech. Memo. No. TM 391-70
+        (February 1970).
+        \par\smallskip\noindent\hspace*{1.5em}Vivid motivation for consider
+        covariance analysis is given. The mathematical development is based
+        on the method of normal equations.
+  \item Jazwinski, A. H., ``Stochastic Processes and Filtering Theory,''
+        p. 284. Academic Press, New York, 1970.
+        \par\smallskip\noindent\hspace*{1.5em}Jazwinski's development of the
+        Schmidt consider filter is especially easy to follow. However, two
+        misleading statements appear in the discussion. One of these
+        statements is that the consider filter that does not estimate $y$ is
+        cheaper than the optimal filter that does include $y$. Both filters
+        require essentially the same amount of storage and do the same amount
+        of computation. \textit{The purpose of the consider filter is to
+        prevent filter divergence, not to save storage or computation.} The
+        second point is that Schmidt's consider filter is not the best
+        estimator of $X$ subject to the constraint $y$ is not estimated. It is
+        optimal only in the sense that it minimizes the covariance trace at
+        the current time, based on the current estimate (which in turn is
+        determined by using nonoptimal prior estimates). A filter that uses
+        different nonoptimal prior estimates might give a better result
+        (smaller covariance trace) for the current estimate.
+\end{chapterrefs}
+
+\end{document}
