@@ -7,7 +7,7 @@ estimation studies. Our SRIF mechanization depends on the Householder
 orthogonal transformation. In this chapter the Householder transformation will
 be defined and certain of its properties developed.
 
-\section{Review of Orthogonal Transformations}
+\section{Review of Orthogonal Transformations}\label{sec:IV.1}
 
 In this section we review the concept of an orthogonal transformation and how
 it can be applied to the least squares problem.
@@ -39,10 +39,10 @@ components of the transformed noise vector remain uncorrelated.
 
 Properties C and D play an essential role in square root estimation.
 
-\section{Application of Orthogonal Matrices to the Least Squares Problem}
+\section{Application of Orthogonal Matrices to the Least Squares Problem}\label{sec:IV.2}
 
-Recall the least squares performance functional from Chapter
-II\footnote{For example $m$ is larger than $n$ when the \textit{a priori} is
+Recall the least squares performance functional from \hyperref[chap:II]{Chapter
+II}\footnote{For example $m$ is larger than $n$ when the \textit{a priori} is
 included as $n$ additional equations (cf. Eq. (II.5.4)).}:
 \[
   J(x) = \|z - Ax\|^2,\quad A(m,n),\quad m \ge n
@@ -54,7 +54,7 @@ write
 \end{equation}
 Now the minimum of $J(x)$, $J(x_{\mathrm{ls}})$ is independent of $T$ and this
 can be exploited, i.e., $T$ can be chosen so that $(TA)$ has a
-computationally attractive form. Indeed, we shall show in Section IV.3 how $T$
+computationally attractive form. Indeed, we shall show in \hyperref[sec:IV.3]{Section IV.3} how $T$
 can be chosen so that
 \begin{equation}
   TA = \begin{bmatrix} R\\ 0\end{bmatrix}
@@ -68,7 +68,7 @@ If $Tz$ is partitioned,
   \begin{array}{l} \} n\\ \} m - n\end{array}
 \end{equation}
 then $J(x)$ can be written
-as\footnote{Appendix IV.B contains the back substitution method for solving a
+as\footnote{\hyperref[app:IV.B]{Appendix IV.B} contains the back substitution method for solving a
 triangular system $Rx = z_1$ (cf. (2.5)) and inverting a triangular matrix.}
 \begin{equation}
   J(x) = \|z_1 - Rx\|^2 + \|z_2\|^2
@@ -87,10 +87,10 @@ normal equations. More importantly, the solution using orthogonal
 transformations (Eqs. (2.2), (2.3), (2.5), and (2.6)) is less susceptible to
 errors due to computer roundoff. Proof of this assertion is beyond the scope
 of our studies, and the reader is referred to Lawson and Hanson [4] and
-Wilkinson [5] for details. We do, however, provide in Section V.5 examples
+Wilkinson [5] for details. We do, however, provide in \hyperref[sec:V.5]{Section V.5} examples
 illustrating numerical failures that arise in data processing problems.
 
-\section{The Householder Transformation}
+\section{The Householder Transformation}\label{sec:IV.3}
 
 The Householder transformations to be discussed in this section are matrix
 representations corresponding to the geometric notion of a reflection. Let $u$
@@ -209,8 +209,8 @@ orthogonal transformation $T_u$ such that
     & \begin{array}{l} \} 1\\ \} m - 1\end{array}
   \end{array}
 \end{equation}
-\emph{Remark:} $s$ and $\tilde A$ are computed directly from $A$ (cf. Appendix
-IV.A), and the matrix $T_u$ is only implicit. Computer mechanization of the
+\emph{Remark:} $s$ and $\tilde A$ are computed directly from $A$ (cf. \hyperref[app:IV.A]{Appendix
+IV.A}), and the matrix $T_u$ is only implicit. Computer mechanization of the
 basic result (3.6) requires no additional computer storage other than that used
 for $A$, because $A$ and $\tilde A$ share common storage and $T_u$ is not
 explicitly computed.
@@ -249,15 +249,15 @@ It is important to note that the triangularization algorithm (3.7) does not
 require computation or storage of the orthogonal matrix $T$. None of our
 intended estimation applications requires $T$ and for this reason computer
 implementation involves only (3.7). This process is developed in greater
-detail in Appendix IV.A.
+detail in \hyperref[app:IV.A]{Appendix IV.A}.
 
 This theorem is the cornerstone of the square root information algorithms that
 are developed in this book. Observe how the $A_j$ are implicitly defined by
 recursion (3.7). Note also that the $j$th step of this recursion also defines
 the scalar $s_j$ and the $n-j$ component row vector $a_j^{\mathrm T}$. In
-Appendix IV.A the implicit relations for $s_j$, $a_j^{\mathrm T}$, and
-$A_{j+1}$ are made explicit and a FORTRAN mechanization is given in Appendix
-VII.B.
+\hyperref[app:IV.A]{Appendix IV.A} the implicit relations for $s_j$, $a_j^{\mathrm T}$, and
+$A_{j+1}$ are made explicit and a FORTRAN mechanization is given in \hyperref[app:VII.B]{Appendix
+VII.B}.
 
 Turning our attention to Eq. (3.9), we observe that the $j$th transformation
 zeros the $j$th column of $A$, below row $j$; determines the elements of the
@@ -342,7 +342,7 @@ IV.2) with
 \begingroup
 \setcounter{equation}{0}
 \renewcommand{\theequation}{A.\arabic{equation}}
-\appendixsection{Appendix IV.A\quad Householder Transformation Triangularization}{IV.A}{Annihilating the First Column of a Matrix Using the Householder Transformation}
+\appendixsection{Appendix IV.A\quad Householder Transformation Triangularization}{IV.A}{Annihilating the First Column of a Matrix Using the Householder Transformation}\label{app:IV.A}
 
 Let $A(m,n)$ be given. Then the basic operation of the triangularization
 process is the construction of the scalar $s$ and $\tilde A(m,n-1)$ so that
@@ -367,7 +367,7 @@ columns of $A$):
   \gamma &:= \beta\cdot\sum_{i=1}^{m} u(i)A(i,j)\\
   \tilde A(i,j-1) &= A(i,j) + \gamma u(i),\qquad i = 1,\ldots,m
 \end{align}
-Appendix VII.B contains a FORTRAN mechanization of the orthogonal reduction of
+\hyperref[app:VII.B]{Appendix VII.B} contains a FORTRAN mechanization of the orthogonal reduction of
 a rectangular matrix to a triangular form; there we omit $\tilde A$ and
 replace (A.7) by
 \[
@@ -376,7 +376,7 @@ replace (A.7) by
 
 \setcounter{equation}{0}
 \renewcommand{\theequation}{B.\arabic{equation}}
-\appendixsection{Appendix IV.B\quad Solution of Triangular Systems}{IV.B}{Solution of the Triangular System $Rx = y$ and Inversion of a Triangular Matrix}
+\appendixsection{Appendix IV.B\quad Solution of Triangular Systems}{IV.B}{Solution of the Triangular System $Rx = y$ and Inversion of a Triangular Matrix}\label{app:IV.B}
 
 In our applications of square root estimation we shall frequently be
 interested in solving
@@ -410,7 +410,7 @@ triangular matrices is easily verified:
   \end{bmatrix}
   = R_{j+1}^{-1}
 \end{equation}
-This relation (cf. Householder (1964), pp. 125--126) enables one to compute
+This relation (cf. \hyperref[bib:Householder1964]{Householder (1964)}, pp. 125--126) enables one to compute
 recursively the inverse of an ever larger matrix, i.e., if
 $R_j^{-1} = U_j$, where $R_j$ is the upper left $j\times j$ partition of $R$,
 then
@@ -461,14 +461,14 @@ replace $R$ if desired.
 
 In applications where computer storage is at a premium and/or where storage of
 the triangular matrix as a doubly dimensioned array is not feasible, one may
-store the upper triangular portions of $R$ and $U$ as vectors (cf. Appendix
-VII.B and Section III.2). It is still possible to compute $R^{-1}$ based on
+store the upper triangular portions of $R$ and $U$ as vectors (cf. \hyperref[app:VII.B]{Appendix
+VII.B} and \hyperref[sec:III.2]{Section III.2}). It is still possible to compute $R^{-1}$ based on
 Eqs. (B.5)--(B.7), but now one also calculates a variety of indices (matrix
 subscripts). Since computers generally add and subtract more rapidly than they
 multiply and divide there is a strong motivation to arrange the index
 computations in a recursive incremental form. To illustrate our point, and
 because matrix inversion of triangular, vector-stored matrices is not uncommon
-in SRIF applications (cf. Chapter VII) we include a FORTRAN mechanization of
+in SRIF applications (cf. \hyperref[chap:VII]{Chapter VII}) we include a FORTRAN mechanization of
 this algorithm.
 
 \emph{Comments:} $U = R^{-1}$, where $R$ is an upper triangular matrix; $U$
@@ -497,7 +497,7 @@ if desired.
 
 This mechanization is a direct consequence of the previous one. The conversion
 to triangular form is accomplished by identifying $J(J-1)/2 + I$ with $(I,J)$
-(cf. Section III.3). Note that recursively incrementing $KK$, $JJ$, and $KI$
+(cf. \hyperref[sec:III.3]{Section III.3}). Note that recursively incrementing $KK$, $JJ$, and $KI$
 saves computation.
 
 \endgroup
@@ -505,22 +505,22 @@ saves computation.
 \begin{chapterrefs}
   \item Golub, G. H., Numerical methods for solving linear least squares
         problems, \textit{Num. Math.} 7, 206--216 (1965).
-        \par\smallskip\noindent\hspace*{1.5em}Tutorial, well written, and
-        full of useful information.
+        \refcomment{Tutorial, well written, and
+        full of useful information.}
   \item Businger, P., and Golub, G. H., Linear least squares solutions by
         Householder transformations, \textit{Num. Math.} 7, 269--276 (1965).
-        \par\smallskip\noindent\hspace*{1.5em}This reference is a computer
-        program.
+        \refcomment{This reference is a computer
+        program.}
   \item Lawson, C. L., and Hanson, R. J., Extensions and applications of the
         Householder algorithm for solving linear least squares problems,
         \textit{Math. Comp.} 23, No. 108, 787--812 (1969).
-        \par\smallskip\noindent\hspace*{1.5em}Well written and full of useful
-        information.
+        \refcomment{Well written and full of useful
+        information.}
   \item Lawson, C. L., and Hanson, R. J., ``Solving Least Squares
         Problems.'' Prentice-Hall, Englewood Cliffs, New Jersey (1974).
-        \par\smallskip\noindent\hspace*{1.5em}This book gives an in-depth,
+        \refcomment{This book gives an in-depth,
         comprehensive treatment of the numerical techniques that apply to
-        ill-conditioned least squares problems.
+        ill-conditioned least squares problems.}
   \item Wilkinson, J., Error analysis of transformations based on the use of
         matrices of the form $I - 2ww^{\mathrm T}$, in ``Errors in Digital
         Computation'' (L. B. Rall, ed.), Volume II, pp. 77--101. Wiley, New

@@ -4,9 +4,9 @@
 
 \newcommand{\rb}[1]{\left.\vphantom{\rule{0pt}{2.4ex}}\right\} #1}
 
-\section{Introduction}
+\section{Introduction}\label{sec:VII.1}
 
-In this chapter we elaborate on the filter results of Chapter VI. In
+In this chapter we elaborate on the filter results of \hyperref[chap:VI]{Chapter VI}. In
 particular, we will be interested in applying the filter formulae to state
 vectors that are composed partly of biases and partly of exponentially
 correlated process noise. The reason for distinguishing between these
@@ -16,7 +16,7 @@ corrections, and planetary harmonics), and many random phenomena can be
 described or approximated by correlated process noise (viz., solar pressure
 and attitude control leaks).
 
-By partitioning and expanding the filter formulae of Chapter VI, one can
+By partitioning and expanding the filter formulae of \hyperref[chap:VI]{Chapter VI}, one can
 exploit the special character of these variables to obtain equation
 formulations that are computationally efficient and that reduce computer
 storage requirements. An additional attribute of the partitioning we use is
@@ -54,13 +54,13 @@ exerted on the hull of a ship by water waves.}
 \begin{equation}
   M = \operatorname{Diag}(m_1,\ldots,m_{N_p})
 \end{equation}
-These matrices are, in general, time dependent (see Appendix VII.A), but we
+These matrices are, in general, time dependent (see \hyperref[app:VII.A]{Appendix VII.A}), but we
 omit this dependence. Indeed, we omit the $j$ dependence whenever the context
 makes the intended meaning clear.
 
 \begingroup
 \renewcommand{\sectionmark}[1]{}
-\section[SRIF Data Processing for a System Composed Partly of Biases and Partly of Correlated Process Noise]{SRIF Data Processing for a System Composed Partly of\\ Biases and Partly of Correlated Process Noise}
+\section[SRIF Data Processing for a System Composed Partly of Biases and Partly of Correlated Process Noise]{SRIF Data Processing for a System Composed Partly of\\ Biases and Partly of Correlated Process Noise}\label{sec:VII.2}
 \markright{VII.2 SRIF Data Processing for an Augmented System}
 \endgroup
 
@@ -142,7 +142,7 @@ the estimate, covariance, or the least squares performance functional
 (VI.2.25).
 
 (b)\quad Apply a sequence of elementary Householder transformations (cf.\
-Chapter IV) to partially triangularize (2.4), nulling the terms below the
+\hyperref[chap:IV]{Chapter IV}) to partially triangularize (2.4), nulling the terms below the
 diagonal of the first $N_p + N_x$ columns. If $\hat T$ represents the product
 of the elementary transformations, then one may write
 \begin{equation}
@@ -161,7 +161,7 @@ of the elementary transformations, then one may write
   \end{bmatrix}
 \end{equation}
 Note that the bottom matrix row of (2.5) is unchanged (because of Property
-IV.3 and the matrix triangularization theorem of Chapter IV) and that $\hat
+IV.3 and the matrix triangularization theorem of \hyperref[chap:IV]{Chapter IV}) and that $\hat
 T$ is independent of the \textit{a priori} on $y$, because
 \[
   \hat T = \begin{bmatrix}
@@ -203,7 +203,7 @@ of (VI.2.28); the present algorithm, however, omits the block of $(N_p +
 N_x)\times N_y$ zeros present in the original problem. As will be explained
 in the next section, $\hat R_y$ will always be an upper triangular matrix;
 and because of this the triangular algorithm described in Table VB.7 can be
-applied (cf.\ Appendix VII.B).
+applied (cf.\ \hyperref[app:VII.B]{Appendix VII.B}).
 
 Let us turn our attention to the right side of Eqs.\ (2.6) and (2.7), and
 write the corresponding data equations for the $x$ and $y$ variables:
@@ -213,7 +213,7 @@ write the corresponding data equations for the $x$ and $y$ variables:
   \hat R_y y = \hat z_y - \hat v_y
 \end{equation}
 Recalling that the estimate $\hat x_j$ and $\hat y$ satisfy (2.8) with the $v$
-terms set to zero (cf.\ Chapter V), we have
+terms set to zero (cf.\ \hyperref[chap:V]{Chapter V}), we have
 \begin{equation}
   \hat y = \hat R_y^{-1}\hat z_y
 \end{equation}
@@ -296,7 +296,7 @@ is a \textit{consider covariance}, and
 \end{equation}
 where $\hat P_{\mathrm{CON}}$ is the error covariance that corresponds to the
 filter estimate $\hat x^c$ that was made without estimating the $y$
-parameters. In Chapter VIII we discuss computation of estimates that include
+parameters. In \hyperref[chap:VIII]{Chapter VIII} we discuss computation of estimates that include
 some of the $y$ parameters but which ignore the rest. We will also present
 error covariances to describe the effects of the unestimated parameters. Those
 results will generalize (2.11), (2.17), and (2.18).
@@ -331,13 +331,13 @@ When (2.8a) and (2.8) are compared, the appropriate identification is clear.
 
 (6)\quad We mention in passing that one could compute estimates of successively
 larger dimension in a recursive fashion (cf.\ the triangular matrix inversion
-of Appendix IV.B).
+of \hyperref[app:IV.B]{Appendix IV.B}).
 
 (7)\quad It is of course possible to extend the results of this section to
 include the colored noise $p$ variables, i.e., to calculate sensitivities and
 consider covariances for the $p$ variables. The extension is easily
 accomplished by replacing $x$ by the augmented vector $\begin{bmatrix}p\\x
-\end{bmatrix}$. This point is elaborated on in the remarks of Section VII.3.
+\end{bmatrix}$. This point is elaborated on in the remarks of \hyperref[sec:VII.3]{Section VII.3}.
 
 (8)\quad Expressions for the mapped (predicted) values $\tilde x^c$ and
 $\tilde S$ are much more complicated than (2.11) unless $\tilde R_{xp} = 0$;
@@ -348,7 +348,7 @@ applying an orthogonal transformation to eliminate $\tilde R_{xp}$.
 
 \begingroup
 \renewcommand{\sectionmark}[1]{}
-\section[SRIF Mapping Mechanization Including the Effects of Correlated Process Noise]{SRIF Mapping Mechanization Including the Effects of\\ Correlated Process Noise}
+\section[SRIF Mapping Mechanization Including the Effects of Correlated Process Noise]{SRIF Mapping Mechanization Including the Effects of\\ Correlated Process Noise}\label{sec:VII.3}
 \markright{VII.3 SRIF Mapping with Correlated Process Noise}
 \endgroup
 
@@ -447,7 +447,7 @@ The result is
 \footnotetext{A superscript symbol is needed to distinguish the top
 row partitioned entries of Eqs.\ (3.4b) from $\tilde R_p$, $\tilde R_{px}$,
 and $\tilde R_{py}$; and since this top row plays such a key role in smoothing
-(cf.\ Chapter X), we use the superscript *.}
+(cf.\ \hyperref[chap:X]{Chapter X}), we use the superscript *.}
 \addtocounter{equation}{1}
 Because $y$ is a bias it is unaffected by mapping. Thus,
 \begin{equation}
@@ -458,7 +458,7 @@ i.e., the propagated $y$ information array at time $t_{j+1}$ is the same as it
 was at time $t_j$. Following our usual practice, we express the result in
 terms of the information array.\footnote{The reason for preferring the
 information array is that this form is more compact and readily translates to
-a computer algorithm, e.g., Appendix VII.B.}
+a computer algorithm, e.g., \hyperref[app:VII.B]{Appendix VII.B}.}
 
 \medskip
 \noindent\textbf{Correlated Process Noise Mapping Algorithm}
@@ -579,25 +579,25 @@ following equations:
 The ``est'' subscript on $p$, $x$, and $y$ is to draw attention to the fact
 that these estimates could be either filter estimates with a \^{}, or
 predicted estimates, with a \~{} , and correspond to using $S$ and $[R_y\ z_y]$
-with either a \^{} or a \~{} . (See Section VI.1 for a discussion of this
+with either a \^{} or a \~{} . (See \hyperref[sec:VI.1]{Section VI.1} for a discussion of this
 notation.) Formulae (3.9)--(3.15) come about by partitioning the
-estimate--covariance relations of Section VII.2.
+estimate--covariance relations of \hyperref[sec:VII.2]{Section VII.2}.
 
 \emph{Miscellaneous Remarks:} (1)\quad The nomenclature introduced for $x^c$ and
-$p^c$ is somewhat restrictive. In Chapter IX we generalize the term ``computed
+$p^c$ is somewhat restrictive. In \hyperref[chap:IX]{Chapter IX} we generalize the term ``computed
 estimate'' to mean an estimate that includes some but not all of the $y$
 parameters.
 
 (2)\quad The * terms appearing in Eq.\ (3.6) are of no interest for filtering
 purposes. They are, however, indispensable for smoothing and are discussed at
-length in Chapter X.
+length in \hyperref[chap:X]{Chapter X}.
 
 (3)\quad The results for $\hat x$ given in Eqs.\ (3.9) and (3.11)--(3.13)
 reduce to the results given earlier, i.e., Eqs.\ (2.11), (2.12), and (2.17).
 
 (4)\quad The $S$ propagation algorithm, Eq.\ (3.6), can be arranged so that no
 extra columns need be appended to the $S$ matrix. An elegant computer
-mechanization is described in Appendix VII.B. Application-oriented analysts
+mechanization is described in \hyperref[app:VII.B]{Appendix VII.B}. Application-oriented analysts
 are advised to peruse the FORTRAN listings given in this appendix; it points
 up the simplicity of the SRIF mechanization.
 
@@ -608,7 +608,7 @@ formulae; see, for example, Jazwinski [1].
 
 \begingroup
 \renewcommand{\sectionmark}[1]{}
-\section[U--D Mapping Mechanization to Account for Bias Parameters and Correlated Process Noise]{U--D Mapping Mechanization to Account for\\ Bias Parameters and Correlated Process Noise}
+\section[U--D Mapping Mechanization to Account for Bias Parameters and Correlated Process Noise]{U--D Mapping Mechanization to Account for\\ Bias Parameters and Correlated Process Noise}\label{sec:VII.4}
 \markright{VII.4 U--D Mapping for an Augmented System}
 \endgroup
 
@@ -692,7 +692,7 @@ mapping (4.2) we find by direct expansion that
     = (V_x\hat U_x)\hat D_x(V_x\hat U_x)^{\mathrm T}
 \end{equation}
 where $\bar U_x$ and $\bar D_x$ are computed using the modified Gram--Schmidt
-orthogonalization of Appendix VI.A.
+orthogonalization of \hyperref[app:VI.A]{Appendix VI.A}.
 
 Turning attention now to the second portion of mapping (4.3), the part
 involving the correlated process noise, we find by direct expansion of Eq.\
@@ -750,8 +750,8 @@ $k = 1,\ldots,N_p$ cycle through Eqs.\ (4.10)--(4.13):
   \end{array}
   \right\}\qquad i = 1,\ldots,N_{xk}-1
 \end{equation}
-where $N_{xk} = N_x + k$. Using the Agee--Turner algorithm (cf.\ Appendix
-III.C), compute the updated $U$--$D$ factors of
+where $N_{xk} = N_x + k$. Using the Agee--Turner algorithm (cf.\ \hyperref[app:III.C]{Appendix
+III.C}), compute the updated $U$--$D$ factors of
 \begin{equation}
   \tilde U^{(k)}\tilde D^{(k)}(\tilde U^{(k)})^{\mathrm T}
   := \tilde U^{(k)}\tilde D^{(k)}(\tilde U^{(k)})^{\mathrm T}
@@ -766,7 +766,7 @@ matrices and
 
 \medskip
 \noindent\textbf{Algorithm 2}\quad (Modified Gram--Schmidt)\quad Apply the
-modified Gram--Schmidt algorithm of Appendix VI.A to (4.15):
+modified Gram--Schmidt algorithm of \hyperref[app:VI.A]{Appendix VI.A} to (4.15):
 \begin{equation}
   \tilde U\tilde D\tilde U^{\mathrm T} = W\operatorname{Diag}(D,Q)W^{\mathrm T}
 \end{equation}
@@ -799,8 +799,8 @@ One feature that is inherent to the use of triangular matrices is that
 \textit{variable model} analyses are easily executed, i.e., one can compute
 estimates, estimate error covariances, sensitivities, and consider covariances
 that are based on different parameter models. These topics have already been
-discussed in Section VII.2 with regard to the SRIF. Using the analytic
-representation for the triangular matrix inverse (cf.\ Appendix IV.B) it is
+discussed in \hyperref[sec:VII.2]{Section VII.2} with regard to the SRIF. Using the analytic
+representation for the triangular matrix inverse (cf.\ \hyperref[app:IV.B]{Appendix IV.B}) it is
 easy to show that if
 \[
   U = \begin{bmatrix} U_x & U_{xy}\\ 0 & U_y \end{bmatrix},
@@ -823,18 +823,18 @@ parameters. Then $\hat x$, the optimal estimate based on the complete model, is
 obtained. The $U$--$D$ method works in reverse, and starting with optimal
 estimates $\hat x$ and $\hat y$ it computes $\hat x^c$ via (2.12). The point
 of these comments is that the $U$--$D$ filter algorithm shares the SRIF
-features that were described in Section VII.2.
+features that were described in \hyperref[sec:VII.2]{Section VII.2}.
 
-\section{Computational Considerations}
+\section{Computational Considerations}\label{sec:VII.5}
 
 Arithmetic operation count comparisons of the various time propagation
 algorithms are not included. Thornton and Bierman [2] provide operation counts
-for time updating the $U$--$D$ factors (discussed in Section VII.4), the
+for time updating the $U$--$D$ factors (discussed in \hyperref[sec:VII.4]{Section VII.4}), the
 triangular and nontriangular covariance square roots (corresponding to the
 Potter and Carlson measurement-updating algorithms), and the covariance matrix
 (using Eq.\ (VI.3.2)); the results are further elaborated upon in Thornton [3].
-Operation counts for SRIF time updating are implicit in the tables of Chapter
-V (see also Bierman (1973b) and (1974)). There are unfortunately, a variety of
+Operation counts for SRIF time updating are implicit in the tables of \hyperref[chap:V]{Chapter
+V} (see also \hyperref[bib:Bierman1973b]{Bierman (1973b)} and \hyperref[bib:Bierman1974b]{(1974)}). There are unfortunately, a variety of
 factors that influence computational costs, and detailed comparisons involving
 all of these are, in our opinion, too unwieldy to be of significant value
 here. Instead we highlight points that are of major importance:
@@ -870,7 +870,7 @@ here. Instead we highlight points that are of major importance:
     determination (cf.\ Thornton and Bierman [2] and Thornton [3]).
   \item Time propagation of covariance square roots using Householder
     orthogonal transformations is computationally more costly than the
-    $U$--$D$ algorithms of Section VII.4. Depending on the relative proportions
+    $U$--$D$ algorithms of \hyperref[sec:VII.4]{Section VII.4}. Depending on the relative proportions
     of bias and colored noise variables that are included, the cost
     differential can be appreciable.
   \item For real-time filter applications involving minicomputers with limited
@@ -879,12 +879,12 @@ here. Instead we highlight points that are of major importance:
   \item An alternative $U$--$D$ time propagation algorithm considered for some
     applications consists of creating the covariance matrix by direct
     multiplication, $(\Phi U)D(\Phi U)^{\mathrm T} + GQG^{\mathrm T}$, and
-    then constructing the $U$--$D$ factors via factorization (cf.\ Appendix
-    III.A). This method is analogous to applying the Cholesky factorization to
+    then constructing the $U$--$D$ factors via factorization (cf.\ \hyperref[app:III.A]{Appendix
+    III.A}). This method is analogous to applying the Cholesky factorization to
     the normal matrix instead of using Householder orthogonal
     triangularization, and thus we do not recommend it. Criticisms of this
     scheme are that such methods are known to be a source of numerical error
-    (cf.\ Section V.5) and the squaring up process involves more computation
+    (cf.\ \hyperref[sec:V.5]{Section V.5}) and the squaring up process involves more computation
     than does direct factor updating. Even where squaring up introduces
     computational economy, the savings generally do not warrant the threat of
     compromising numerical accuracy. We note further that in many ground-based
@@ -901,7 +901,7 @@ here. Instead we highlight points that are of major importance:
   \subsection*{\MakeUppercase{Appendix} #2\quad #3}%
   \addcontentsline{toc}{subsection}{\texorpdfstring{Appendix #2\quad #3}{Appendix #2 #3}}%
   \markright{#1}}
-\appendixsection{Appendix VII.A\quad Exponentially Correlated Process Noise}{VII.A}{Exponentially Correlated Process Noise}
+\appendixsection{Appendix VII.A\quad Exponentially Correlated Process Noise}{VII.A}{Exponentially Correlated Process Noise}\label{app:VII.A}
 
 A wide class of random processes can be described or approximated by
 first-order exponentially correlated process noise.\footnote{First-order
@@ -1039,7 +1039,7 @@ where $\Delta_j = t_{j+1} - t_j$ and
   \subsection*{\MakeUppercase{Appendix} #2\quad #3}%
   \addcontentsline{toc}{subsection}{\texorpdfstring{Appendix #2\quad #3}{Appendix #2 #3}}%
   \markright{#1}}
-\appendixsection{Appendix VII.B\quad A FORTRAN Mechanization of the Epoch State SRIF}{VII.B}{A FORTRAN Mechanization of the Epoch State SRIF}
+\appendixsection{Appendix VII.B\quad A FORTRAN Mechanization of the Epoch State SRIF}{VII.B}{A FORTRAN Mechanization of the Epoch State SRIF}\label{app:VII.B}
 
 The SRIF algorithm that was described in this chapter is embodied in Eqs.\
 (2.6) and (2.7) for data inclusion and (3.6) for propagation. FORTRAN
@@ -1070,7 +1070,7 @@ $x(t_j)$, the transition matrix (cf.\ Eq.\ (1.1)) takes on a particularly
 simple form, i.e., $V_y = 0$ and $V_x = I$.
 
 This choice of variables simplifies the filter propagation and also reduces
-computation in the smoother (to be discussed in Chapter X). In general, the
+computation in the smoother (to be discussed in \hyperref[chap:X]{Chapter X}). In general, the
 penalty for using these transformed variables is that the measurement
 equations become more complicated. It happens that analysts working with
 classical orbit determination and space navigation problems often use
@@ -1107,7 +1107,7 @@ Attributes of our SRIF mechanization are
       needed in our applications.
     \item Auxiliary arrays for smoothing are generated.
 
-      The smoother mechanization (Chapter X) is most efficiently obtained from
+      The smoother mechanization (\hyperref[chap:X]{Chapter X}) is most efficiently obtained from
       the one-component-at-a-time processed filter arrays.
   \end{enumerate}
   \item Storage of the bias parameter information array using vector storage:
@@ -1155,7 +1155,7 @@ Attributes of our SRIF mechanization are
       \begin{bmatrix} p_j\\ x_j\\ y \end{bmatrix}
       \begin{array}{l}\rb{N_p}\\[0.5ex]\rb{N_x}\\[0.5ex]\rb{N_y}\end{array}
     \]
-    and the notation of Section VI.3 is used, i.e., the SRIF array is stored in
+    and the notation of \hyperref[sec:VI.3]{Section VI.3} is used, i.e., the SRIF array is stored in
     the two matrices $S$ and $R_y$, where
     \[
       S(Npx,Ntot) \equiv
@@ -1487,28 +1487,28 @@ propagation, are used in a filter mechanization.
 \begin{chapterrefs}
   \item Jazwinski, A. H., ``Stochastic Processes and Filtering Theory.''
         Academic Press, New York (1970).
-        \par\smallskip\noindent\hspace*{1.5em}This is a good reference.
+        \refcomment{This is a good reference.
         Chapters 7 and 8 contain many useful formulae and comments. They
-        reflect the author's extensive filtering experience.
+        reflect the author's extensive filtering experience.}
   \item Thornton, C. L., and Bierman, G. J., Gram--Schmidt algorithms for
         covariance propagation, \textit{Proc. 1975 IEEE Conf. on Decision and
         Control, Houston, Texas}, 489--498.
-        \par\smallskip\noindent\hspace*{1.5em}Our $U$--$D$ time updating of
-        Section VII.4 is based on the developments of this paper.
+        \refcomment{Our $U$--$D$ time updating of
+        \hyperref[sec:VII.4]{Section VII.4} is based on the developments of this paper.
         Computational efficiency of the $U$--$D$ factorization (using modified
         Gram--Schmidt updating), the Potter and Carlson square root
         factorizations (using Householder orthogonal transformation updating),
         and the Kalman covariance time update are compared. Arithmetic
         operation counts are included and the effects of bias parameters and
-        colored noise variables are distinguished.
+        colored noise variables are distinguished.}
   \item Thornton, C. L., ``Triangular Covariance Factorizations for Kalman
         Filtering,'' Ph.D. dissertation, UCLA School of Engineering, Department
         of Systems Science (1976).
-        \par\smallskip\noindent\hspace*{1.5em}This dissertation goes into
+        \refcomment{This dissertation goes into
         greater detail than [2] concerning computational efficiency. It
         includes a computer-simulated orbit determination case study that
         highlights the effects of numerical errors on the Kalman filter and
-        demonstrates the efficiency and accuracy of the $U$--$D$ filter.
+        demonstrates the efficiency and accuracy of the $U$--$D$ filter.}
 \end{chapterrefs}
 
 \end{document}

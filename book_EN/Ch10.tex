@@ -4,12 +4,12 @@
 
 \newcommand{\rb}[1]{\left.\vphantom{\rule{0pt}{2.4ex}}\right\} #1}
 
-\section{Introduction}
+\section{Introduction}\label{sec:X.1}
 
 Our estimation development up to this point has been directed toward the
 filtering and prediction problems; i.e., data up until the current time was
 used to estimate current and future states of our system model. Although our
-stress has been on the filtering problem we have, in Chapter VI, solved the
+stress has been on the filtering problem we have, in \hyperref[chap:VI]{Chapter VI}, solved the
 prediction problem. The results presented there show, as one might expect,
 that prediction corresponds simply to projecting the latest filter estimate
 ahead in time. Having dealt with the problems of filtering and prediction we
@@ -20,7 +20,7 @@ of our system.
 One simple but effective method of attacking the smoothing problem is to
 embed it into a filtering problem. For example, the model
 $x_{j+1}=\Phi_jx_j+G_jw_j$ can be embedded into an augmented system of the
-same form (cf. Willman (1969)):
+same form (cf. \hyperref[bib:Willman1969]{Willman (1969)}):
 \begin{equation}
   X_{j+1}^{\mathrm{Tot}} = \Phi_j^{\mathrm{Tot}}X_j^{\mathrm{Tot}}
     + G_j^{\mathrm{Tot}}w_j
@@ -205,7 +205,7 @@ epoch state formulation
 \end{equation*}
 This model formulation is compatible with previously developed software, and
 in terms of our applications, it leads to a computationally efficient filter
-mechanization. It was gratifying to discover (see Appendix X.B) that use of
+mechanization. It was gratifying to discover (see \hyperref[app:X.B]{Appendix X.B}) that use of
 this model reduces smoothing computations almost to the point of triviality.
 A summary of the topics to be discussed in this chapter follows.
 
@@ -217,7 +217,7 @@ A summary of the topics to be discussed in this chapter follows.
 
 \begingroup
 \renewcommand{\sectionmark}[1]{}
-\section{Square Root and Non-Square Root Smoother Recursions}
+\section{Square Root and Non-Square Root Smoother Recursions}\label{sec:X.2}
 \markright{X.2 Square Root and Non-Square Root Smoother Recursions}
 \endgroup
 
@@ -284,7 +284,7 @@ obtain
   \end{aligned}
 \end{equation}
 Since the $v$ terms have unit covariances we are motivated to apply our
-previously successful method (cf. Chapter VI) of using orthogonal
+previously successful method (cf. \hyperref[chap:VI]{Chapter VI}) of using orthogonal
 transformations to eliminate the $w$ variables. Thus we choose an orthogonal
 transformation $T_N^*$ to partially triangularize (2.4), and represent the
 result in data array form.
@@ -316,7 +316,7 @@ Comparing this equation with (2.3) it is easy to see that the process can be
 repeated, i.e., use (2.6) and the data equation for $w_{N-1}$ to obtain a data
 equation for $x_{N-1}$; etc. Thus we have derived the square root information
 smoother algorithm (SRIS)\footnote{This result is attributed to Kaminski
-(cf.\ Kaminski and Bryson (1972)).}:
+(cf.\ \hyperref[bib:KaminskiBryson1972]{Kaminski and Bryson (1972)}).}:
 \begin{equation}
   \begin{aligned}
     T_j^*
@@ -371,17 +371,17 @@ include the estimate recursion (2.2) in our references to the DMCS.
 When the epoch state model with the inclusion of colored process noise one
 component at a time are used for the SRIF mechanization, the smoother
 covariance recursion (2.10) computation reduces to a near triviality (cf.\
-Appendix X.B).
+\hyperref[app:X.B]{Appendix X.B}).
 
 \begingroup
 \renewcommand{\sectionmark}[1]{}
-\section{The Treatment of Biases in Square Root Smoothing}
+\section{The Treatment of Biases in Square Root Smoothing}\label{sec:X.3}
 \markright{X.3 The Treatment of Biases in Square Root Smoothing}
 \endgroup
 
 In this section the smoothing results are arranged to separate out the
 effects of the bias parameters. Our aim is to derive smoothing results that
-parallel the filter results developed in Chapters VII and IX. In particular,
+parallel the filter results developed in Chapters \hyperref[chap:VII]{VII} and \hyperref[chap:IX]{IX}. In particular,
 we will derive a smoothed ``sensitivity'' $\operatorname{Sen}^*$, and a
 smoothed ``computed'' covariance $P^{c*}$. Advantages of our smoothing
 results include computational efficiency and a unified approach to filtering
@@ -445,10 +445,10 @@ and decompose (3.1) and (3.2) as follows:
 where $w_j = w_j^c + w_j^y$.
 
 \textit{Remark:} The approach here is patterned after that used to treat the
-filtering problem in Section VIII.3.
+filtering problem in \hyperref[sec:VIII.3]{Section VIII.3}.
 
 Equations (3.4) and (3.5) have precisely the same form as that discussed in
-Section X.2, so that the DMCS results (2.2) and (2.10) (or the SRIS (2.7)) may
+\hyperref[sec:X.2]{Section X.2}, so that the DMCS results (2.2) and (2.10) (or the SRIS (2.7)) may
 be applied. Thus the computed smoothed estimates and covariances correspond to
 solving a smoothing problem with no biases present. The equations involving
 $X^y$ and $w^y$, (3.6) and (3.7), are solved in a somewhat different fashion.
@@ -516,8 +516,8 @@ not modeled in the filter the true covariance of the estimate is given by
   \end{gathered}
 \end{equation}
 Observe that these results, (3.12)--(3.15), are of precisely the same form as
-obtained for filtering a system composed partly of biases (refer to Section
-VII.2). The generalization described in Section IX.3, solving for some of the
+obtained for filtering a system composed partly of biases (refer to \hyperref[sec:VII.2]{Section
+VII.2}). The generalization described in \hyperref[sec:IX.3]{Section IX.3}, solving for some of the
 $y$ parameters and considering the rest, can be carried over to the smoothing
 solution \textit{mutatis mutandis}. Indeed, when the results are described in
 terms of ``computed'' terms and ``sensitivities,'' it follows that a single
@@ -562,7 +562,7 @@ SRIS algorithm (2.7); the result is presented as Eqs.\ (3.16)--(3.19):
 where $\bar j = j+1$ and $T_X^*(\bar j)$ is an orthogonal transformation
 chosen to partially triangularize the array. The entries of the bottom row
 correspond to the smoothed data equation, and these may be used directly in
-the formulae of Section IX.3; in particular,
+the formulae of \hyperref[sec:IX.3]{Section IX.3}; in particular,
 \begin{equation}
   \operatorname{Sen}_j^* = -[R_X^*(j)]^{-1}R_{Xy}^*(j)
 \end{equation}
@@ -581,7 +581,7 @@ because it does not appear as if the $X^{c*}$, $P^{c*}$, and
 $\operatorname{Sen}^*$ recursions are prone to numerical instability.
 
 \begingroup
-\appendixsection{Appendix X.A\quad Kalman Filter Related Smoothers}{X.A}{Kalman Filter Related Smoothers}
+\appendixsection{Appendix X.A\quad Kalman Filter Related Smoothers}{X.A}{Kalman Filter Related Smoothers}\label{app:X.A}
 \setcounter{equation}{0}
 \renewcommand{\theequation}{A.\arabic{equation}}
 
@@ -592,7 +592,7 @@ the DMCS results in such cases it is necessary to eliminate the SRIF entries
 from the algorithm, i.e., $L_j = G[\tilde R_w(j)]^{-1}$ and
 $I + L_j\tilde R_{wx}(j)$ must be expressed in terms of filter covariances.
 Our approach is simply to partition and expand the SRIF propagation algorithm
-(VI.2.29). The technique parallels the method used in Section VI.3 to show
+(VI.2.29). The technique parallels the method used in \hyperref[sec:VI.3]{Section VI.3} to show
 the equivalence of the SRIF and Kalman filter propagation algorithms. Thus we
 are to expand
 \begin{equation*}
@@ -811,7 +811,7 @@ make greater use of the various quantities computed by the Kalman filter. This
 is the approach taken by Bierman [2] and the result, which we call the mBF
 smoother\footnote{The algorithm is called mBF (modified Bryson--Frazier)
 because the result, derived from the work of Rauch \textit{et al.}, was found
-to be a more efficient form of a result reported by Bryson and Frazier (1963);
+to be a more efficient form of a result reported by \hyperref[bib:BrysonFrazier1963]{Bryson and Frazier (1963)};
 see Bryson and Ho [4], Section 13.2.}, is designed to operate with Kalman
 gains, filter residuals, and innovation covariances in much the same way that
 the DMCS operates with the quantities developed by the SRIF. The efficiency
@@ -863,7 +863,7 @@ be more convenient to use. Features of this mechanization include the
 following:
 \begin{enumerate}[label=(\arabic*),leftmargin=2.5em,itemsep=0.15em,parsep=0pt]
   \item Comparison of Eqs.\ (A.13)--(A.16) with the Kalman filter equations,
-    Appendix II.D. and Eq.\ (VI.3.2), reveals a duality between the adjoint
+    \hyperref[app:II.D]{Appendix II.D}. and Eq.\ (VI.3.2), reveals a duality between the adjoint
     variables, $\lambda$ and $\Lambda$, and the filter estimate and
     covariance. One can exploit this duality to rename the variables in a
     Kalman filter program and thus obtain a smoothing program (cf.\ Bierman
@@ -874,7 +874,7 @@ following:
     the filter algorithm).
   \item This filter adjoint-variable duality shows also that factorization
     algorithms can be applied. In particular, the $U$--$D$ computed,
-    sensitivity, and consider results of Chapter VII extend to the mBF
+    sensitivity, and consider results of \hyperref[chap:VII]{Chapter VII} extend to the mBF
     adjoint recursions. We note in passing that the Potter measurement update
     (which involves a nontriangular square root matrix) is well suited to the
     adjoint problem because the propagation equation (A.14) is homogeneous.
@@ -891,7 +891,7 @@ following:
     and this suggests that the covariance computations may be somewhat
     insensitive to roundoff errors, i.e., the algorithm is stable. Limited
     computational experience supports this hypothesis.
-  \item It has been observed in Chapter II that for problems with
+  \item It has been observed in \hyperref[chap:II]{Chapter II} that for problems with
     measurements of inappreciable size the Kalman filter is quite efficient;
     the mBF is also efficient in this situation. In contrast, for problems
     involving measurement vectors of more substantial size the SRIF--SRIS and
@@ -907,18 +907,18 @@ following:
 \begingroup
 \setcounter{equation}{0}
 \renewcommand{\theequation}{B.\arabic{equation}}
-\appendixsection{Appendix X.B\quad Epoch State SRIF Smoother Recursions}{X.B}{Smoother Recursions Corresponding to the Epoch State SRIF}
+\appendixsection{Appendix X.B\quad Epoch State SRIF Smoother Recursions}{X.B}{Smoother Recursions Corresponding to the Epoch State SRIF}\label{app:X.B}
 
 The smoothing recursion computations degenerate almost to insignificance when
 the epoch state model (VII.1.1) and the colored process noise inclusion,
 applied one component at a time, are used for the filtering mechanization
-(cf.\ Appendix VII.B). In this appendix we describe algorithm details that are
+(cf.\ \hyperref[app:VII.B]{Appendix VII.B}). In this appendix we describe algorithm details that are
 responsible for this computational efficiency. Skillful computer mechanization
 of the smoothing equations considerably reduces the amount of computation and
 storage that is required. To better exhibit the mechanization and to avoid
 computer implementation misunderstandings we make heavy use of the FORTRAN
 method of writing over old variables. To focus attention on this one should
-recall (cf.\ Section III.3) that the expression $a := b(a)$ means ``evaluate
+recall (cf.\ \hyperref[sec:III.3]{Section III.3}) that the expression $a := b(a)$ means ``evaluate
 the expression $b(a)$ and store the result in the place that previously held
 $a$.''
 
@@ -959,7 +959,7 @@ is
 dimensions $(N_p,N_{\mathrm{tot}})$, where $N_{\mathrm{tot}}=N_p+N_x+N_y+1$.
 
 This mechanization is based on Bierman's one-component-at-a-time colored
-process noise inclusion mechanization (cf.\ Appendix VII.B). To understand
+process noise inclusion mechanization (cf.\ \hyperref[app:VII.B]{Appendix VII.B}). To understand
 the significance of the columns of (B.2) we pause for a moment and review the
 relevant steps of Bierman's SRIF filter mechanization. At time $n$, after
 processing data, the $\begin{bmatrix}p\\x\end{bmatrix}$ data equations are
@@ -1018,7 +1018,7 @@ is of the form
 Note also that the $(N_p+1)$st component of $X_{k+1}$, $X_{k+1}(N_p+1)$, is
 itself a vector and has dimension $N_x$.
 
-The SRIF computer mechanization (cf.\ Appendix VII.B) is arranged so that the
+The SRIF computer mechanization (cf.\ \hyperref[app:VII.B]{Appendix VII.B}) is arranged so that the
 array (B.2) represents
 \begin{equation}
   \begin{aligned}
@@ -1309,45 +1309,45 @@ covariances (based on different sets of $y$ parameters). In addition one can
 compute smoothed consider covariances for smoothed estimates that do not
 include the effects of the $y$ (consider) parameters. An important feature of
 our development is that the formulae for these calculations are precisely
-the same as those used for the filtering solution (cf.\ Chapters VII and IX).
+the same as those used for the filtering solution (cf.\ Chapters \hyperref[chap:VII]{VII} and \hyperref[chap:IX]{IX}).
 
 \clearpage
 \begin{chapterrefs}
   \item Rauch, H. E., Tung, F., and Striebel, C. T., Maximum likelihood
         estimates of linear dynamic systems, \textit{AIAA J.} 3, No. 8,
         1445--1450 (August 1965).
-        \par\smallskip\noindent\hspace*{1.5em}This paper is one of the classics
+        \refcomment{This paper is one of the classics
         in the field of linear smoothing. It is frequently used as a starting
-        point for the development of new algorithms and analyses.
+        point for the development of new algorithms and analyses.}
   \item Bierman, G. J., Fixed interval smoothing with discrete measurements,
         \textit{Int. J. Control} 18, No. 1, 65--75 (1973).
-        \par\smallskip\noindent\hspace*{1.5em}The main point of this paper is a
+        \refcomment{The main point of this paper is a
         computationally efficient smoothing algorithm that is predicated on
-        the Kalman filter.
+        the Kalman filter.}
   \item Fraser, D. C., A new technique for the optimal smoothing of data, MIT
         Instrumentation Lab., Rep. No. T-474, Cambridge, Massachusetts
         (January 1967).
-        \par\smallskip\noindent\hspace*{1.5em}This is Fraser's Ph.D thesis.
+        \refcomment{This is Fraser's Ph.D thesis.
         It contains an abundance of useful relations for filtering and
-        smoothing.
+        smoothing.}
   \item Bryson, A. E., and Ho, Y. C., ``Applied Optimal Control.'' Ginn
         (Blaisdell), Waltham, Massachusetts (1969).
-        \par\smallskip\noindent\hspace*{1.5em}In this text estimation is
+        \refcomment{In this text estimation is
         treated as an optimization problem. The authors draw upon their
         extensive optimization experience to derive smoothing algorithms as
         the solution to a two point boundary value optimization problem in
         the continuous case and as a dynamic programming problem in the
         discrete case. This approach is a refreshing change from the more
-        commonly used Bayesian technique.
+        commonly used Bayesian technique.}
   \item Bierman, G. J., Sequential square root filtering and smoothing of
         discrete linear systems, \textit{Automatica} 10, 147--158 (March
         1974).
-        \par\smallskip\noindent\hspace*{1.5em}Much of the material from
+        \refcomment{Much of the material from
         Section 2 is described in this expository paper. It contains an
         appendix which compares various smoothing algorithms in terms of
         operation counts. Since arithmetic operation counts are dependent
         upon specific computer mechanizations, the paper includes detailed
-        algorithm formulations.
+        algorithm formulations.}
 \end{chapterrefs}
 
 \endgroup

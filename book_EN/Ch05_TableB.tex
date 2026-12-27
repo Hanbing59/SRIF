@@ -78,7 +78,7 @@ $P:=(P-vK^{\mathrm T})+KK^{\mathrm T}$ & Updated, symmetric covariance,
 
 \smallskip
 \parbox{\textwidth}{\footnotesize $^a$The FORTRAN mechanization is given in
-Appendix II.D. This algorithm (cf.\ Appendix II.D) has better numeric
+\hyperref[app:II.D]{Appendix II.D}. This algorithm (cf.\ \hyperref[app:II.D]{Appendix II.D}) has better numeric
 characteristics than the standard formula of Table B.1.\\
 $^b$Multiplies and adds are included only up to order $n$.}
 \end{minipage}
@@ -118,7 +118,7 @@ $S:=S-\left(\dfrac{\lambda}{1+\sqrt{\lambda}}\bar K\right)v^{\mathrm T}$
 
 \smallskip
 \parbox{\textwidth}{\footnotesize $^a$Potter's algorithm and its FORTRAN
-mechanization are given in Appendix II.E.\\
+mechanization are given in \hyperref[app:II.E]{Appendix II.E}.\\
 $^b$Multiplies and adds are included only up to order $n$.}
 \end{minipage}
 \end{center}
@@ -163,7 +163,7 @@ $\hat x:=\hat x+K_{n+1}\epsilon$ & Updated estimate & $n$ & $n$ &\\
 
 \smallskip
 \parbox{\textwidth}{\footnotesize $^a$The algorithm is given in Theorem
-V.3.1 and the FORTRAN mechanization is given in Appendix V.A.\\
+V.3.1 and the FORTRAN mechanization is given in \hyperref[app:V.A]{Appendix V.A}.\\
 $^b$Multiplies and adds are included only up to order $n$.}
 \end{minipage}
 \end{center}
@@ -207,7 +207,7 @@ $\hat x:=\hat x+K\epsilon$ & Updated state estimate & $n$ & $n$ & &\\
 
 \smallskip
 \parbox{\textwidth}{\footnotesize $^a$The algorithm is given as Corollary
-V.3.1 and the FORTRAN mechanization is given in Appendix V.A.\\
+V.3.1 and the FORTRAN mechanization is given in \hyperref[app:V.A]{Appendix V.A}.\\
 $^b$Multiplies and adds are included only up to order $n$.}
 \end{minipage}
 \end{center}
@@ -239,7 +239,7 @@ $d:=d+a^{\mathrm T}z$ & $\hat x=\Lambda^{-1}d$ & $n$ & $n$ & &\\
 \midrule
 \multicolumn{6}{@{}l}{For estimates and/or variances}\\
 \midrule
-$R^{\mathrm T}R=\Lambda$ & Compute Cholesky factors (cf.\ Appendix III.A)
+$R^{\mathrm T}R=\Lambda$ & Compute Cholesky factors (cf.\ \hyperref[app:III.A]{Appendix III.A})
  & $\frac{1}{6}n^3-\frac{1}{6}n$
  & $\frac{1}{6}n^3+0.5n^2-\frac{2}{3}n$ & $n$ & $n$\\
 $R^{\mathrm T}y=d$, $\hat x=y$ & If estimates only wanted (cf.\ Eq.\ (IV.B.2))
@@ -249,7 +249,7 @@ $R^{\mathrm T}y=d$, $\hat x=y$ & If estimates only wanted (cf.\ Eq.\ (IV.B.2))
  & $\frac{1}{6}n^3+n^2+\frac{5}{6}n$
  & $\frac{1}{6}n^3+1.5n^2+\frac{1}{3}n$ & $2n$ & $n$\\
 \midrule
-$U=R^{-1}$ & cf.\ Appendix IV.B
+$U=R^{-1}$ & cf.\ \hyperref[app:IV.B]{Appendix IV.B}
  & $\frac{1}{6}n^3-\frac{1}{2}n^2+\frac{1}{3}n$
  & $\frac{1}{6}n^3+\frac{1}{2}n^2-\frac{2}{3}n$ & $n$ &\\
 $\hat P=R^{-\mathrm T}(R^{-1}d)$ & This option used if estimates and
@@ -262,9 +262,9 @@ $\hat P=R^{-\mathrm T}(R^{-1}d)$ & This option used if estimates and
 \end{tabular}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize $^a$See Appendix II.C for a description
+\parbox{\textwidth}{\footnotesize $^a$See \hyperref[app:II.C]{Appendix II.C} for a description
 of the algorithm. One could also use the $U$--$D$ factorization of $\Lambda$
-(cf.\ Section III.4) to compute estimates and variances.}
+(cf.\ \hyperref[sec:III.4]{Section III.4}) to compute estimates and variances.}
 \end{minipage}
 \end{center}
 
@@ -325,7 +325,7 @@ $\sigma:=\operatorname{sgn}(R_{j,j})\left[R_{j,j}^2+
 
 \smallskip
 \parbox{\textwidth}{\footnotesize $^a$The FORTRAN mechanization of this
-algorithm is given in Appendix VII.B, and the algorithm is described in
-Appendix IV.A.\\
+algorithm is given in \hyperref[app:VII.B]{Appendix VII.B}, and the algorithm is described in
+\hyperref[app:IV.A]{Appendix IV.A}.\\
 $^b$Multiplies and adds are included only up to order $n$.}
 \end{sidewaystable}

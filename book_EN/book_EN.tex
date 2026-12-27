@@ -128,6 +128,11 @@
   \addcontentsline{toc}{chapter}{\texorpdfstring{\textit{#1}}{#1}}%
   \markboth{#1}{}}
 
+%Chapter-end reference annotations
+\newcommand{\refcomment}[1]{%
+  \par\smallskip\noindent\hspace*{1.5em}%
+  {\color{black!75}#1}}
+
 %Fixed-format FORTRAN listings (1970s style)
 \lstdefinestyle{fortran77}{
   language=Fortran,
@@ -163,8 +168,7 @@
   \centering
   \vspace*{3cm}
   {\Huge\bfseries Factorization Methods\\[0.3em]
-   for Discrete Sequential\\[0.3em]
-   Estimation\par}
+   for Discrete Sequential Estimation\par}
   \vspace{2cm}
   {\Large Gerald J. Bierman\par}
   \vspace{1cm}
@@ -206,39 +210,39 @@ motivated this monograph.
 \cleardoublepage
 \pagenumbering{arabic}
 
-\chapter{Introduction}
+\chapter{Introduction}\label{chap:I}
 \markboth{I\quad Introduction}{}
 \subfile{./Ch01.tex}
 
-\chapter{Review of Least Squares Data Processing and the Kalman Filter Algorithm}
+\chapter{Review of Least Squares Data Processing and the Kalman Filter Algorithm}\label{chap:II}
 \markboth{II\quad Least Squares and the Kalman Filter}{}
 \subfile{./Ch02.tex}
 
-\chapter{Positive Definite Matrices, the Cholesky Decomposition, and Some Applications}
+\chapter{Positive Definite Matrices, the Cholesky Decomposition, and Some Applications}\label{chap:III}
 \markboth{III\quad PD Matrices and the Cholesky Factorization}{}
 \subfile{./Ch03.tex}
 
-\chapter{Householder Orthogonal Transformations}
+\chapter{Householder Orthogonal Transformations}\label{chap:IV}
 \markboth{IV\quad Householder Transformations}{}
 \subfile{./Ch04.tex}
 
-\chapter{Sequential Square Root Data Processing}
+\chapter{Sequential Square Root Data Processing}\label{chap:V}
 \markboth{V\quad Sequential Square Root Data Processing}{}
 \subfile{./Ch05.tex}
 
-\chapter{Inclusion of Mapping Effects and Process Noise}
+\chapter{Inclusion of Mapping Effects and Process Noise}\label{chap:VI}
 \markboth{VI\quad Mapping Effects and Process Noise}{}
 \subfile{./Ch06.tex}
 
-\chapter{Treatment of Biases and Correlated Process Noise}
+\chapter{Treatment of Biases and Correlated Process Noise}\label{chap:VII}
 \markboth{VII\quad Biases and Correlated Process Noise}{}
 \subfile{./Ch07.tex}
 
-\chapter{Covariance Analysis of Effects Due to Mismodeled Variables and Incorrect Filter \textit{a Priori} Statistics}
+\chapter{Covariance Analysis of Effects Due to Mismodeled Variables and Incorrect Filter \textit{a Priori} Statistics}\label{chap:VIII}
 \markboth{VIII\quad Covariance Analysis of Mismodeled Effects}{}
 \subfile{./Ch08.tex}
 
-\chapter{SRIF Error Analysis of Effects Due to Mismodeled Variables and Incorrect Filter \textit{a Priori} Statistics}
+\chapter{SRIF Error Analysis of Effects Due to Mismodeled Variables and Incorrect Filter \textit{a Priori} Statistics}\label{chap:IX}
 \markboth{IX\quad SRIF Analysis of Mismodeled Effects}{}
 \subfile{./Ch09.tex}
 

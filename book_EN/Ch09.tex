@@ -4,17 +4,17 @@
 
 \newcommand{\rb}[1]{\left.\vphantom{\rule{0pt}{2.4ex}}\right\} #1}
 
-\section{Introduction}
+\section{Introduction}\label{sec:IX.1}
 
-The accuracy analyses presented in Sections VIII.2 and VIII.3 are
+The accuracy analyses presented in Sections \hyperref[sec:VIII.2]{VIII.2} and \hyperref[sec:VIII.3]{VIII.3} are
 conceptually simple and the form of the equations suggests an effortless
 computer mechanization. Useful and efficient covariance analysis programs have
 been developed at JPL and elsewhere that are based on these ideas. Success of
 the SRIF in terms of numerical accuracy, stability, and its various
-capabilities (cf.\ Chapters V and VII) motivates an investigation into
+capabilities (cf.\ Chapters \hyperref[chap:V]{V} and \hyperref[chap:VII]{VII}) motivates an investigation into
 \textit{its} use for accuracy analysis. Nishimura [1] has married the two
 methods and developed a square root mechanization of the consider covariance
-analysis of Section VIII.3. The computer mechanization of Nishimura's
+analysis of \hyperref[sec:VIII.3]{Section VIII.3}. The computer mechanization of Nishimura's
 algorithms has been the source of numerous JPL navigation analyses.
 
 Instead of algebraically transforming the covariance evaluation algorithms
@@ -36,8 +36,8 @@ Nishimura [1], who based his analyses on the generalized Kalman covariance
 equations (cf.\ Eqs.\ (VIII.2.8) and (VIII.2.9)). Although the results are
 equivalent, Nishimura's computer mechanization involves considerably more
 storage and computation. At least a part of the computer requirements
-differential is due to our succinct filter implementation (cf.\ Appendix
-VII.B). It is hypothesized that a more fundamental reason for the increased
+differential is due to our succinct filter implementation (cf.\ \hyperref[app:VII.B]{Appendix
+VII.B}). It is hypothesized that a more fundamental reason for the increased
 efficiency is that our analyses, which are the subject of this chapter, are
 carried out within the SRIF data equation framework. This approach to error
 analysis makes efficient use of the Householder orthogonal transformation,
@@ -67,26 +67,26 @@ accuracy analyses.
 In this chapter we seek to convey to the reader our opinion that the data
 equation representation of the SRIF is a source of elegant and efficient
 accuracy analysis algorithms. The essence of the technique is demonstrated in
-Section IX.2 where only the effects of incorrect \textit{a priori} statistics
+\hyperref[sec:IX.2]{Section IX.2} where only the effects of incorrect \textit{a priori} statistics
 are analyzed; included are accuracy analyses of the errors caused by using
 incorrect \textit{a priori} initial condition, process noise, and measurement
-noise covariances. In Section IX.3 the analysis is extended to include the
+noise covariances. In \hyperref[sec:IX.3]{Section IX.3} the analysis is extended to include the
 effects of unmodeled bias parameters. It is shown that the sensitivity and
-consider analysis notions, which were introduced in Chapter V and discussed in
-Chapter VII, are quite useful in this more general setting. The effects of
+consider analysis notions, which were introduced in \hyperref[chap:V]{Chapter V} and discussed in
+\hyperref[chap:VII]{Chapter VII}, are quite useful in this more general setting. The effects of
 unestimated colored noise parameters are treated in a perfunctory manner
 because, while the analysis is in principle similar to that described in
-Sections IX.2 and IX.3, the details would make this chapter too lengthy.
-Further, we believe (cf.\ Section VIII.4) that with few exceptions problems
+Sections \hyperref[sec:IX.2]{IX.2} and \hyperref[sec:IX.3]{IX.3}, the details would make this chapter too lengthy.
+Further, we believe (cf.\ \hyperref[sec:VIII.4]{Section VIII.4}) that with few exceptions problems
 with colored noise can be adequately handled by considering them as problems
 with incorrect \textit{a priori} statistics. The algorithmic results of the
-chapter are presented in Appendix IX.B. The algorithm includes, primarily for
+chapter are presented in \hyperref[app:IX.B]{Appendix IX.B}. The algorithm includes, primarily for
 pedagogical reasons, the effects of unestimated colored noise.
 
 \begingroup
 \renewcommand{\sectionmark}[1]{}
 \section{Evaluating the Effects of Incorrect Filter \textit{a Priori}
-Statistics}
+Statistics}\label{sec:IX.2}
 \markright{IX.2 The Effects of Incorrect Filter \textit{a Priori} Statistics}
 \endgroup
 
@@ -106,7 +106,7 @@ Statistics relevant to our analysis are defined as follows.
     $X_{\mathrm{est}} = R_X^{-1}z_X$ and $R_X^{-1}R_X^{-\mathrm T}$,
     respectively. The filter information array is in general independent of
     any unestimated (consider) parameters. There are exceptions. For example,
-    the Schmidt consider filter of Chapter VIII involved statistics of the
+    the Schmidt consider filter of \hyperref[chap:VIII]{Chapter VIII} involved statistics of the
     consider parameters.
   \item[{$[R_X^a\ z_X^a]$}] ``Actual''\footnote{A superscript ``a'' will refer
     to the \textit{actual} or \textit{true} value of a quantity. We do not use
@@ -184,7 +184,7 @@ $\widetilde{\mathrm{SR}}_X$. Using (2.5) we have
 Results (2.5)--(2.7) hold also for the measurement- and time-updated data
 equations. Updating the data equation error statistics via
 $\widetilde{\mathrm{SR}}_X$ is the key to our error analysis
-approach.\footnote{We write, as in Chapter VIII, an overbar to represent
+approach.\footnote{We write, as in \hyperref[chap:VIII]{Chapter VIII}, an overbar to represent
 either $\sim$ or \textasciicircum.}
 
 \medskip
@@ -246,8 +246,8 @@ There are several reasons for not using this formula to compute
 $\operatorname{cov}(\hat v_X)$. It is computationally more accurate and stable
 to compute the square root $\widehat{\mathrm{SR}}_X$ directly from
 $\widetilde{\mathrm{SR}}_X$ and $\mathrm{SR}_v$, without first computing the
-sum of squares. Further, $\tilde T_v$ is an implicit quantity (cf.\ Chapter
-IV) and is therefore not readily available for partitioning. There is no need
+sum of squares. Further, $\tilde T_v$ is an implicit quantity (cf.\ \hyperref[chap:IV]{Chapter
+IV}) and is therefore not readily available for partitioning. There is no need
 to explicitly compute $\tilde T_v$ for partitioning, since
 $\operatorname{cov}(\hat v_X)$ can be obtained from
 \begin{equation}
@@ -276,7 +276,7 @@ transformation $\hat T_L$ such that
 where $\widehat{\mathrm{SR}}_X$ is upper triangular.
 
 \textit{Remark:} Computation of (2.11) can be realized using algorithms that
-are simple modifications of those described in Chapter IV.
+are simple modifications of those described in \hyperref[chap:IV]{Chapter IV}.
 
 \textit{An Aside:} It is easy to extend this analysis to include the effect of
 coefficient mismodeling. To illustrate the ideas that are involved we consider
@@ -330,7 +330,7 @@ where
 \]
 and $E(xx^{\mathrm T})$ is the \textit{a priori} covariance of an initial zero
 estimate of $x$. We note that (2.15c) and (2.16) generalize the sensitivity
-results of Section VII.2 (cf.\ Eqs.\ (VII.2.15) and (VII.2.18)). Result (2.16)
+results of \hyperref[sec:VII.2]{Section VII.2} (cf.\ Eqs.\ (VII.2.15) and (VII.2.18)). Result (2.16)
 can also be used to represent the effect of using incorrect estimate
 \textit{a priori} statistics in the filter. To see this, note that the
 \textit{a priori} statistics, represented in data equation form, are included
@@ -339,7 +339,7 @@ in Eqs.\ (2.12) and (2.13). \hfill$\blacksquare$
 \medskip
 \noindent\textbf{Propagation in Time}
 
-The SRIF propagation algorithm of Chapter VI is
+The SRIF propagation algorithm of \hyperref[chap:VI]{Chapter VI} is
 \begin{equation}
   \begin{gathered}
     \tilde T_w
@@ -498,7 +498,7 @@ that time is advancing.
 
 \begingroup
 \renewcommand{\sectionmark}[1]{}
-\section{Considering the Effects of Unmodeled Biases}
+\section{Considering the Effects of Unmodeled Biases}\label{sec:IX.3}
 \markright{IX.3 Considering the Effects of Unmodeled Biases}
 \endgroup
 
@@ -508,18 +508,18 @@ bias parameters. Our goal is to delay deciding which parameters are to be
 estimated until after the data has been processed. A less important but
 pragmatic motive is that partitioning $R_X$ eliminates a block of zeros,
 $R_{yp}$ and $R_{yx}$, and at the same time puts the results in a form that is
-compatible with the filter mechanization of Chapter VII. The main result of
+compatible with the filter mechanization of \hyperref[chap:VII]{Chapter VII}. The main result of
 this section is the conclusion that consider bias analysis can be decided
 \textit{a posteriori} and implemented by partitioning the $y$ bias parameter
 vector into estimated and consider segments. Such a decomposition is already
-used (cf.\ Chapters V and VII) for SRIF analyses that do not involve incorrect
+used (cf.\ Chapters \hyperref[chap:V]{V} and \hyperref[chap:VII]{VII}) for SRIF analyses that do not involve incorrect
 \textit{a priori} statistics. The significance of the present result is that
 it shows that bias parameter sensitivity can be computed the same way, whether
 or not incorrect covariance \textit{a priori} are used for the estimated
 parameters, process noise, and measurement noise.
 
 The model used to construct our filter estimate is the one described in
-Chapter VII, Eqs.\ (VII.1.1) and (VII.1.2), and we let
+\hyperref[chap:VII]{Chapter VII}, Eqs.\ (VII.1.1) and (VII.1.2), and we let
 \[
   X = \left\{
   \begin{array}{ll}
@@ -543,8 +543,8 @@ to demonstrate the role played by the filter orthogonal transformations, and
 the utility of using augmented filter arrays.
 
 Our derivation is rather pedestrian, and consists in the main of substituting
-the notation of Chapter VII into the results of Section IX.2. To begin, we
-use the notation of Section VII.3 and write data equations for $p$, $x$, and
+the notation of \hyperref[chap:VII]{Chapter VII} into the results of \hyperref[sec:IX.2]{Section IX.2}. To begin, we
+use the notation of \hyperref[sec:VII.3]{Section VII.3} and write data equations for $p$, $x$, and
 $y$:
 \begin{equation}
   N_p+N_x\left\{
@@ -559,7 +559,7 @@ $y$:
 \end{equation}
 where $S_v^a$ and $v_y^a$ are zero mean and have unit covariances. The filter
 is similarly initialized, except without the superscript ``a.'' Recall from
-Chapter VII, pages 143--144, that the $S$ notation is related to the $R$'s,
+\hyperref[chap:VII]{Chapter VII}, pages 143--144, that the $S$ notation is related to the $R$'s,
 $z$'s, and $v$'s, i.e.,
 \begin{equation}
   S_p = \begin{bmatrix}R_p\\ R_{xp}\end{bmatrix},\quad
@@ -943,7 +943,7 @@ we plan to operate on an augmented array with the filter transformation
 $\tilde T_p$, which is written as a product of elementary Householder
 transformations $\tilde T_p = \tilde T(N_p)\cdots\tilde T(1)$, where
 $\tilde T(k)$ only alters the elements in row $k$ and the bottom $N_p+N_x$
-rows. In Appendix IX.A it is shown that the $\tilde L$ array can be generated
+rows. In \hyperref[app:IX.A]{Appendix IX.A} it is shown that the $\tilde L$ array can be generated
 via
 \begin{equation*}
   \begin{gathered}
@@ -977,7 +977,7 @@ with
 and where $\tilde T_k$ is that part of $\tilde T(k)$ that corresponds to the
 filter mechanization. For reference purposes we include the augmented array
 algorithm. The algorithm includes the efficient mechanization of the filter
-propagation algorithm that is implemented in Appendix VII.B. We avoid
+propagation algorithm that is implemented in \hyperref[app:VII.B]{Appendix VII.B}. We avoid
 introducing new notation by using the FORTRAN technique of writing over old
 variables. A perhaps more pragmatic reason for using such notation is that it
 facilitates computer implementation. The algorithm follows:
@@ -1085,7 +1085,7 @@ In terms of the notation just introduced one can write
   + \operatorname{Sen}_2 y_2
   - [S_p\quad S_x]^{-1}S_v
 \end{equation}
-\textit{Remark:} In Chapter VII the term
+\textit{Remark:} In \hyperref[chap:VII]{Chapter VII} the term
 $\begin{bmatrix}p\\ x\end{bmatrix}_{bf}$ was called the ``computed estimate.''
 More generally, when we speak of computed estimate, we mean
 \begin{equation}
@@ -1094,7 +1094,7 @@ More generally, when we speak of computed estimate, we mean
   + \operatorname{Sen}_1 y_1^c
 \end{equation}
 where $y_1^c$ is the filter estimate of the model that omits $y_2$. The
-notation in Chapter VII thus applied only to the the case where there were no
+notation in \hyperref[chap:VII]{Chapter VII} thus applied only to the the case where there were no
 estimated $y$ parameters and to the case where $y_1$ was regarded as part of
 $x$.
 
@@ -1280,16 +1280,16 @@ of unestimated biases. There are, however, some significant differences, i.e.,
 It turns out that the effects of unestimated colored noise can be analyzed by
 appending additional matrix columns to the information tableau, and with the
 exceptions noted above, the derivation is analogous to the bias treatment
-already given. An equation mechanization is presented in Appendix IX.B, which
+already given. An equation mechanization is presented in \hyperref[app:IX.B]{Appendix IX.B}, which
 includes the effects of incorrect covariance \textit{a priori} and unestimated
-bias parameters that were discussed in Sections IX.2 and IX.3, respectively, as
+bias parameters that were discussed in Sections \hyperref[sec:IX.2]{IX.2} and \hyperref[sec:IX.3]{IX.3}, respectively, as
 well as the addenda needed to consider the effects of unmodeled colored noise
 terms.
 
 \markright{IX.3 Considering the Effects of Unmodeled Biases}
 
 \begingroup
-\appendixsection{Appendix IX.A\quad Augmented Information Array Processing}{IX.A}{Processing of the Augmented Information Array Columns}
+\appendixsection{Appendix IX.A\quad Augmented Information Array Processing}{IX.A}{Processing of the Augmented Information Array Columns}\label{app:IX.A}
 
 Our goal is to exploit the form of $\tilde T_w$ so that the evaluation of
 (3.17) can be obtained as an addendum to the filter information array. To
@@ -1325,7 +1325,7 @@ with
   \end{gathered}
 \end{equation}
 and where $\tilde T_p(i)$ is an elementary Householder transformation (cf.\
-Chapter IV)
+\hyperref[chap:IV]{Chapter IV})
 \[
   \tilde T_p(i) = I - \beta_i u_i u_i^{\mathrm T}
 \]
@@ -1371,7 +1371,7 @@ consequently arranged in the following abbreviated form:
   \tilde T_i = I_{N+1} - \beta_i\bar u_i\bar u_i^{\mathrm T}
 \end{equation}
 where $\tilde T_i$ is the form of the transformation that is used in the filter
-array computation of Chapter VI, i.e.,
+array computation of \hyperref[chap:VI]{Chapter VI}, i.e.,
 \begin{equation}
   \begin{array}{@{}c@{}}
     1\{\\[0.4ex]
@@ -1398,7 +1398,7 @@ that storage requirements have been reduced.
 \begingroup
 \setcounter{equation}{0}
 \renewcommand{\theequation}{B.\arabic{equation}}
-\appendixsection{Appendix IX.B\quad Augmented Array SRIF Error Analysis Algorithm}{IX.B}{The Augmented Array SRIF Error Analysis Algorithm}
+\appendixsection{Appendix IX.B\quad Augmented Array SRIF Error Analysis Algorithm}{IX.B}{The Augmented Array SRIF Error Analysis Algorithm}\label{app:IX.B}
 
 In this appendix we describe the computer mechanization of the SRIF augmented
 matrix tableau error analysis. The algorithm to be presented includes the
@@ -1795,7 +1795,7 @@ value; viz.: take $\sigma(\text{filter})<\epsilon\,\sigma(\text{actual})$,
 with $\epsilon$ as the machine tolerance. It is our experience that consider
 colored noise variables can be quite adequately analyzed using this method and
 that there is no need to encumber a computer implementation with inessentials.
-The results of Sections IX.2 and IX.3 were extended here to include consider
+The results of Sections \hyperref[sec:IX.2]{IX.2} and \hyperref[sec:IX.3]{IX.3} were extended here to include consider
 colored noise variables mostly for pedagogical reasons; however, we believe
 that some accuracy analyses might benefit from this mechanization.
 
@@ -1807,7 +1807,7 @@ that some accuracy analyses might benefit from this mechanization.
   \item Nishimura, T., and Nead, M., Athena filter sequential orbit
         determination program with general evaluation capability, JPL Tech.
         Rep. No. 900-605 (March 1973).
-        \par\smallskip\noindent\hspace*{1.5em}A general algorithm is presented
+        \refcomment{A general algorithm is presented
         for covariance evaluation of a SRIF that uses incorrect \textit{a
         priori}. The evaluation algorithm includes considering the effects of
         unmodeled parameters. The analysis consists, in the main, of
@@ -1815,24 +1815,24 @@ that some accuracy analyses might benefit from this mechanization.
         were first derived by Nishimura) and arranging the evaluation
         algorithm to exploit the numerical attributes of the Householder
         transformation. The mathematical development is brief, with most of
-        the emphasis being put on the computer program user description.
+        the emphasis being put on the computer program user description.}
   \item Griffin, R. E., and Sage, A. P., Sensitivity analysis of discrete
         filtering and smoothing algorithms, \textit{AIAA J.} 7, No. 10
         1890--1897 (1969).
-        \par\smallskip\noindent\hspace*{1.5em}Error analysis results of a very
+        \refcomment{Error analysis results of a very
         general nature are derived both for filtering and for smoothing. Their
         algorithms are, however, presented without special regard for
-        computational efficiency or storage economy.
+        computational efficiency or storage economy.}
   \item Curkendall, D. W., Problems in estimation theory with applications to
         orbit determination, UCLA School Eng. and Appl. Sci. Rep., No.
         UCLA-ENG-7275 (September 1972).
-        \par\smallskip\noindent\hspace*{1.5em}This thesis introduces SRIF
+        \refcomment{This thesis introduces SRIF
         error analysis. The results and method described here strongly
-        influenced our development of Section IX.3. Our technique (cf.\
+        influenced our development of \hyperref[sec:IX.3]{Section IX.3}. Our technique (cf.\
         Section 3) was in fact motivated by Curkendall's approach. His vivid
         exposition is easy to grasp; however, his proposed implementation
         formulae are lengthier and less efficient than are the comparable
-        results presented here.
+        results presented here.}
 \end{chapterrefs}
 
 \end{document}

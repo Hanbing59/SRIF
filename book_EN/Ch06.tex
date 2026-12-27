@@ -2,9 +2,9 @@
 \documentclass[./book_EN.tex]{subfiles}
 \begin{document}
 
-\section{Introduction}
+\section{Introduction}\label{sec:VI.1}
 
-In Chapters II and V attention was restricted to parameter estimation, i.e.,
+In Chapters \hyperref[chap:II]{II} and \hyperref[chap:V]{V} attention was restricted to parameter estimation, i.e.,
 we restricted our discussions to least squares estimation of parameter vectors
 that do not vary with time. Suppose now that
 \begin{equation}
@@ -102,27 +102,27 @@ applied to variables such as $R$ and $z$. For example,
 \]
 In this chapter attention is focused on the filtering problem. We first
 developed a square root filtering algorithm that arises when minimizing a
-suitable sum of squares performance functional. This development (Section
-VI.2) is a simple extension of the square root data processing method
-discussed in Section V.2. In essence, the extension consists of modifying the
+suitable sum of squares performance functional. This development (\hyperref[sec:VI.2]{Section
+VI.2}) is a simple extension of the square root data processing method
+discussed in \hyperref[sec:V.2]{Section V.2}. In essence, the extension consists of modifying the
 sum-of-squares performance functional to include process noise, and then
 partitioning the result.
 
-In Chapter II we developed the Kalman data processing algorithm as an
+In \hyperref[chap:II]{Chapter II} we developed the Kalman data processing algorithm as an
 alternative data processing method. This algorithm is simply implemented and
 is well suited to problems that involve frequent estimates and/or
-covariances. In Section VI.3 we will develop equations that recursively
+covariances. In \hyperref[sec:VI.3]{Section VI.3} we will develop equations that recursively
 propagate the state estimate and its covariance (from time $t_j$ to time
 $t_{j+1}$).
 
 The $U$--$D$ covariance factorization that was introduced in the last chapter
-is extended in Section VI.4 to include mapping and process noise effects. The
+is extended in \hyperref[sec:VI.4]{Section VI.4} to include mapping and process noise effects. The
 chapter concludes with a modest discussion of covariance-information duality
 relations. This notion is used to derive a triangular square root covariance
 algorithm that is compatible with Potter's covariance result and with the
-triangular factorization update algorithm of Appendix V.A.
+triangular factorization update algorithm of \hyperref[app:V.A]{Appendix V.A}.
 
-\section{Mapping and the Inclusion of Process Noise Into the SRIF}
+\section{Mapping and the Inclusion of Process Noise Into the SRIF}\label{sec:VI.2}
 
 The principle of the SRIF mapping and process noise inclusion method can be
 explained by considering a problem with a single time step. Consider the
@@ -156,7 +156,7 @@ with the mapping equation (2.2), give the $x_1$ estimate.
 
 Observe that (2.5) is a sum of nonnegative terms and that the first two terms
 correspond to the least squares problem of estimating $x_0$ so as to minimize
-the residual measurement errors. Thus drawing upon the material of Chapter V,
+the residual measurement errors. Thus drawing upon the material of \hyperref[chap:V]{Chapter V},
 we write
 \begin{align}
   J^{(1)} &= \left\|
@@ -199,7 +199,7 @@ obtain $x_n$. A method of avoiding this explicit dependence of $x_1$ on $w_0$
 is to replace the matrix equation of (2.7) by an (orthogonally) equivalent
 equation which eliminates $w_0$ from all but the first $N_w$ equations ($N_w$
 being the dimension of $w$). Thus an orthogonal transformation $\tilde T_1$
-is selected (cf.\ Chapter IV) such that
+is selected (cf.\ \hyperref[chap:IV]{Chapter IV}) such that
 \begin{equation}
   \tilde T_1
   \left[
@@ -285,7 +285,7 @@ data processing.
 From (2.5) and (2.6) it can be seen that the first step of the filtering
 algorithm consists of combining the \textit{a priori} in data equation form,
 Eq.\ (2.3), with the data at time $t_0$, Eq.\ (2.1), to form an updated data
-equation (cf.\ Eq.\ (2.6) and Chapter V). Since we already know how to combine
+equation (cf.\ Eq.\ (2.6) and \hyperref[chap:V]{Chapter V}). Since we already know how to combine
 data and \textit{a priori} using data arrays, we focus our attention on the
 problem of combining the mapping (2.2) with the updated \textit{a priori}
 data equation for $x_0$:
@@ -330,7 +330,7 @@ covariance, we have
   &= \Phi_0\hat P_0\Phi_0^{\mathrm T} + GQG^{\mathrm T}
 \end{align}
 We shall return to the estimate covariance pair (2.13) and (2.15) when we
-discuss the Kalman filter in Section VI.3.
+discuss the Kalman filter in \hyperref[sec:VI.3]{Section VI.3}.
 
 Let us define
 \begin{equation}
@@ -388,8 +388,8 @@ augmented vector
   \begin{bmatrix}w_0\\ x_1\end{bmatrix}
 \]
 It is not exactly what we were looking for; we wanted a data equation for
-$x_1$. To manufacture the desired data equation we recall that in Section
-V.2 it was remarked that data equations are nonunique and that an orthogonal
+$x_1$. To manufacture the desired data equation we recall that in \hyperref[sec:V.2]{Section
+V.2} it was remarked that data equations are nonunique and that an orthogonal
 transformation maps a data equation into an equivalent data equation (i.e.,
 both give the same estimates and covariances). We exploit this property by
 choosing the transformation $\tilde T_1$ to partially triangularize the
@@ -417,7 +417,7 @@ mapping step.
 
 The augmented state vector appearing in (2.22) specifies $w_0$ first because
 the orthogonal transformation to be applied (cf.\ the matrix triangularization
-theorem of Chapter IV) is an elimination method. The first component $w_0(1)$
+theorem of \hyperref[chap:IV]{Chapter IV}) is an elimination method. The first component $w_0(1)$
 is eliminated from all equations below the first; the second component
 $w_0(2)$ is eliminated from all equations below the second, etc. This
 technique is analogous to the Gaussian elimination method of solving a system
@@ -497,19 +497,19 @@ normalized, unit covariance process noise). A benefit accruing from this
 representation is that one can use a single equation mechanization that
 applies to both the process noise problem and the simple deterministic
 mapping (corresponding to $Q = 0$). Nishimura's square root implementation of
-the Kalman filter error analysis program uses this concept (cf.\ Nishimura
-and Neal (1973)).} In Chapter VII we delve into the computational aspects of
+the Kalman filter error analysis program uses this concept (cf.\ \hyperref[bib:NishimuraNead1973]{Nishimura
+and Neal (1973)}).} In \hyperref[chap:VII]{Chapter VII} we delve into the computational aspects of
 the filtering problem, and there we will explain the advantages of evaluating
 the mapping equation (2.29) by including the process noise one component at a
 time.
 
 \begingroup
 \renewcommand{\sectionmark}[1]{}
-\section[Mapping and the Inclusion of Process Noise into the Kalman Filter]{Mapping and the Inclusion of Process Noise into the\\ Kalman Filter}
+\section[Mapping and the Inclusion of Process Noise into the Kalman Filter]{Mapping and the Inclusion of Process Noise into the\\ Kalman Filter}\label{sec:VI.3}
 \markright{VI.3 Kalman Filter Mapping}
 \endgroup
 
-In Chapter II we developed the Kalman data processing algorithm by seeking a
+In \hyperref[chap:II]{Chapter II} we developed the Kalman data processing algorithm by seeking a
 linear, unbiased, minimum variance estimator. It turned out that this
 estimator was the same as the least squares estimator. In the case of
 mapping and the inclusion of process noise it is also true that the Kalman
@@ -538,7 +538,7 @@ Equations (3.1) and (3.2) show how the estimate and covariance at time $t_j$
 are mapped to time $t_{j+1}$, where they will (quite likely) be used as the
 \textit{a priori} statistics and combined with the measurements at time
 $t_{j+1}$. The Kalman filter consists of the data processing algorithm (cf.\
-Appendix II.D), together with the estimate and covariance recursions, (3.1)
+\hyperref[app:II.D]{Appendix II.D}), together with the estimate and covariance recursions, (3.1)
 and (3.2).
 
 It is easy to show that the estimate covariance calculation, using (3.1) and
@@ -632,7 +632,7 @@ variances).}
 \endgroup
 
 Attention in this section is focused on updating the $U$--$D$ covariance
-factors (cf.\ Section V.3), which correspond to the covariance time update
+factors (cf.\ \hyperref[sec:V.3]{Section V.3}), which correspond to the covariance time update
 equation (3.2). For notational simplicity the $j$ subscript is omitted, and we
 write simply
 \begin{equation}
@@ -644,20 +644,20 @@ $\tilde P = \tilde U\tilde D\tilde U^{\mathrm T}$, where the $U$ factors are
 unit upper triangular and the $D$ factors are diagonal. Provided that there is
 no danger of numeric accuracy deterioration, one could, in a brute force
 fashion, compute $P$ and then apply the $U$--$D$ factorization algorithm which
-is given in Appendix III.A.
+is given in \hyperref[app:III.A]{Appendix III.A}.
 
-We prefer instead to use a modified Gram--Schmidt type procedure (cf.\ Bj\"orck
-(1967) and Lawson and Hanson (1974)), to compute the updated
+We prefer instead to use a modified Gram--Schmidt type procedure (cf.\ \hyperref[bib:Bjorck1967]{Bj\"orck
+(1967)} and \hyperref[bib:LawsonHanson1974]{Lawson and Hanson (1974)}), to compute the updated
 factors.\footnote{The idea of using a weighted Gram--Schmidt orthogonalization
-to time update the $U$--$D$ covariance factors is due to Thornton (1976).}
+to time update the $U$--$D$ covariance factors is due to \hyperref[bib:Thornton1976]{Thornton (1976)}.}
 This method, the principal subject of this section, is competitive with the
 direct method in terms of computational efficiency. Furthermore, the modified
-Gram--Schmidt triangularization is reputed (cf.\ Bj\"orck (1967) and Jordan
-(1968)) to have accuracy that is comparable with the Householder method.
+Gram--Schmidt triangularization is reputed (cf.\ \hyperref[bib:Bjorck1967]{Bj\"orck (1967)} and \hyperref[bib:Jordan1968]{Jordan
+(1968)}) to have accuracy that is comparable with the Householder method.
 
 We assume that the problem has been formulated so that $Q$ is
 diagonal\footnote{As a practical matter $Q$ is generally diagonal, but if not,
-then factor it (cf.\ Appendix III.A) as $Q = U_qD_qU_q^{\mathrm T}$ and replace
+then factor it (cf.\ \hyperref[app:III.A]{Appendix III.A}) as $Q = U_qD_qU_q^{\mathrm T}$ and replace
 $G$ and $Q$ by $GU_q$ and $D_q$, respectively. The reason for such a
 substitution is that $GQG^{\mathrm T} = (GU_q)D_q(GU_q)^{\mathrm T}$.} and we
 factor (4.1) as follows:
@@ -759,7 +759,7 @@ would define the orthogonal vectors $\{v_j\}$ using a forward recursion.
 The modified weighted Gram--Schmidt (MWG--S), described in Theorem VI.4.1, is
 a modest algebraic rearrangement of Eqs.\ (4.5) and (4.6) that has improved
 numeric characteristics and that is better suited for FORTRAN implementation
-(cf.\ Appendix VI.A and Bj\"orck (1967)). Bj\"orck thoroughly analyzed the
+(cf.\ \hyperref[app:VI.A]{Appendix VI.A} and \hyperref[bib:Bjorck1967]{Bj\"orck (1967)}). Bj\"orck thoroughly analyzed the
 MWG--S algorithm and showed that it is far superior to the classical WG--S
 algorithm. Vectors computed using the classical WG--S procedure are not
 generally orthogonal and it is therefore necessary to iterate the weighted
@@ -767,7 +767,7 @@ orthogonalization process. Further, to increase numeric accuracy, pivot
 strategies are introduced which involve ordering the vectors to avoid
 computing with nearly dependent vectors. Unlike the classical procedure, the
 modified algorithm produces almost orthogonal vectors, and reorthogonalization
-and pivot strategies are unnecessary. Jordan (1968) has carried out numeric
+and pivot strategies are unnecessary. \hyperref[bib:Jordan1968]{Jordan (1968)} has carried out numeric
 experiments that corroborate Bj\"orck's analyses and has not only shown that
 the modified algorithm is numerically superior to the classical algorithm,
 but that it has accuracy comparable with the Householder orthogonal
@@ -814,7 +814,7 @@ where $\bar U$ is unit upper triangular.
 superscripts on the $v$'s makes the algorithm appear, at first glance, to be
 rather complicated. In practice there is no need to include $v$ superscripts
 and successive $v$'s are written over the previous $w$ values. The FORTRAN
-mechanization given in Appendix VI.A shows that the algorithm is reasonably
+mechanization given in \hyperref[app:VI.A]{Appendix VI.A} shows that the algorithm is reasonably
 compact and requires little more storage than that required for the $W$
 matrix.
 
@@ -910,7 +910,7 @@ since the $v$'s are weighted orthogonal with
 
 \begingroup
 \renewcommand{\sectionmark}[1]{}
-\section[Duality Relationships between Information and Covariance Algorithms]{Duality Relationships between Information and\\ Covariance Algorithms}
+\section[Duality Relationships between Information and Covariance Algorithms]{Duality Relationships between Information and\\ Covariance Algorithms}\label{sec:VI.5}
 \markright{VI.5 Information Covariance and Duality Relationships}
 \endgroup
 
@@ -921,7 +921,7 @@ seemingly unrelated criteria, but were demonstrated to be algebraically
 equivalent. The main reason for having independent developments is our belief
 that analysts are better equipped to understand, interpret, and extend these
 algorithms when they are presented as independent entities. Kaminski (cf.\
-Kaminski \textit{et al.} (1971)) has, however, pointed out that there are
+\hyperref[bib:KaminskiEtAl1971]{Kaminski \textit{et al.} (1971)}) has, however, pointed out that there are
 duality relations between covariance-related and information-related
 algorithms; and thus algorithms from one or the other class can be obtained
 using simple substitutions.
@@ -1025,9 +1025,9 @@ one merely replaces $z$ and $A$ by $R_vz$ and $R_vA$.}
 
 \emph{Remark:} $T$ can be chosen so that $\tilde S$ is an upper triangular
 matrix, and in this form the result is compatible with the upper triangular
-measurement updating algorithm that was introduced in Chapter V. Note that
+measurement updating algorithm that was introduced in \hyperref[chap:V]{Chapter V}. Note that
 one can construct such a triangularization using the elementary
-transformations discussed in Chapter IV and the construction is analogous to
+transformations discussed in \hyperref[chap:IV]{Chapter IV} and the construction is analogous to
 the one used to arrive at the matrix triangularization theorem.
 
 Morf and Kailath [3] have constructed other duality associations and these
@@ -1037,11 +1037,11 @@ information-related dual algorithms.
 \begingroup
 \setcounter{equation}{0}
 \renewcommand{\theequation}{}
-\appendixsection{Appendix VI.A\quad MWG--S Updating of the $U$--$D$ Factors}{VI.A}{FORTRAN Mechanization of the MWG--S Algorithm For Time Updating of the $U$--$D$ Factors}
+\appendixsection{Appendix VI.A\quad MWG--S Updating of the $U$--$D$ Factors}{VI.A}{FORTRAN Mechanization of the MWG--S Algorithm For Time Updating of the $U$--$D$ Factors}\label{app:VI.A}
 
 In this appendix we FORTRAN mechanize the equations of the MWG--S algorithm
-of Section VI.4 and arrange the mechanization in a form that is consistent
-with the $U$--$D$ measurement update mechanization of Appendix V.A.
+of \hyperref[sec:VI.4]{Section VI.4} and arrange the mechanization in a form that is consistent
+with the $U$--$D$ measurement update mechanization of \hyperref[app:V.A]{Appendix V.A}.
 
 \noindent\textbf{Input}\quad $x$ $n$ vector state estimate
 
@@ -1067,7 +1067,7 @@ $D(n+N_w)$ are employed in the computations, with $D(n+l) = Q(l)$,
 $l = 1,\ldots,N_w$.
 
 (2)\quad If $\Phi$ has special structure, such as block triangularity, this
-should be exploited (cf.\ Section VII.4).
+should be exploited (cf.\ \hyperref[sec:VII.4]{Section VII.4}).
 
 \begin{fortran}
    N = n + \(N_w\)
@@ -1132,7 +1132,7 @@ should be exploited (cf.\ Section VII.4).
 110 CONTINUE
 \end{fortran}
 
-In Section VII.4 we discuss algorithms for the special but important cases
+In \hyperref[sec:VII.4]{Section VII.4} we discuss algorithms for the special but important cases
 where some of the variables are biases and others are correlated process
 noise.
 
@@ -1141,27 +1141,27 @@ noise.
 \begin{chapterrefs}
   \item Bierman, G. J., Sequential square-root filtering and smoothing of
         discrete linear systems, \textit{Automatica} 10, 147--158 (1974).
-        \par\smallskip\noindent\hspace*{1.5em}This paper is primarily
+        \refcomment{This paper is primarily
         concerned with the smoothing problem, but it contains an expository
-        description of the SRIF that is equivalent to the one presented here.
+        description of the SRIF that is equivalent to the one presented here.}
   \item Dyer, P., and McReynolds, S., Extension of square root filtering to
         include process noise, \textit{J. Opt. Theory, Appl.} 3, No. 6,
         444--459 (1969).
-        \par\smallskip\noindent\hspace*{1.5em}In this paper the technique of
+        \refcomment{In this paper the technique of
         including process noise was introduced, and the equivalence of the
         SRIF and Kalman filters was demonstrated. The paper is not written for
         the novice. It contains much that is of value, but many of the
-        contributions are relegated to casual comments.
+        contributions are relegated to casual comments.}
   \item Morf, M., and Kailath, T., Square root algorithms for least squares
         estimation, \textit{IEEE Trans. Automatic Contr.} AC-20, 483--497
         (1974).
-        \par\smallskip\noindent\hspace*{1.5em}The approach to square root
+        \refcomment{The approach to square root
         estimation that is presented in this reference is based on
         Gram--Schmidt random variable orthogonalization procedures. The
         techniques presented in this paper differ from ours, but they lead to
         a number of interesting results. The geometric interpretations and
         the duality relations which are described in this paper are of special
-        interest.
+        interest.}
 \end{chapterrefs}
 
 \end{document}

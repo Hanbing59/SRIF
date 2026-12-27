@@ -10,7 +10,7 @@ applications, derive useful PD matrix triangular factorizations, and lastly
 apply PD factorization to several estimation problems. Appendices are included
 with FORTRAN mechanizations of useful PD factorization algorithms.
 
-\section{Positive Definite Matrices}
+\section{Positive Definite Matrices}\label{sec:III.1}
 
 A symmetric matrix $P$, $P(n,n)$,\footnote{That is, $P$ has dimension $n$.}
 is \emph{positive definite} (PD) iff $x^{\mathrm T}Px > 0$ for all $n$ vectors
@@ -30,7 +30,7 @@ example of a quadratic form for $n = 3$ is
 Observe how one can write the quadratic form directly from the matrix
 representation of $P$.
 
-\section{Properties of PD Matrices}
+\section{Properties of PD Matrices}\label{sec:III.2}
 
 In this section we briefly summarize some of the properties of PD matrices
 that are useful for estimation analyses. When $P$ is a symmetric matrix the
@@ -213,7 +213,7 @@ in addition one must require that $\delta > 0$. Evidently requiring that the
 correlations be less than unity is not sufficient.
 \hfill$\blacksquare$
 
-\section{Matrix Square Roots and the Cholesky Decomposition Algorithm}
+\section{Matrix Square Roots and the Cholesky Decomposition Algorithm}\label{sec:III.3}
 
 If matrix $P$ can be written as
 \[
@@ -230,7 +230,7 @@ $P = SS^H$, where $S^H$ is the complex conjugate transposed matrix of $S$.
 Square root matrices, when they exist, are nonunique because if $S$ is one
 square root of $P$ and $T$ is orthogonal ($TT^{\mathrm T} = I$), then $ST$ is
 also a square root of $P$. (Orthogonal matrices will be discussed in more
-detail in Chapter IV.) We now set about showing that every PD matrix has a
+detail in \hyperref[chap:IV]{Chapter IV}.) We now set about showing that every PD matrix has a
 square root. Our proof, based on the elementary process of completing the
 square, is constructive. In the interest of making the construction in the
 general case more transparent, we first examine the case of $n = 3$:
@@ -370,7 +370,7 @@ reader to ``think sequentially'' and develop the habit of reusing name tags
 that retain their significance. The value of this technique is that unwieldy
 notation is avoided and at the same time the results are in a form that
 translates directly into a computer mechanization (cf. Appendices
-III.A--III.C).
+\hyperref[app:III.A]{III.A}--\hyperref[app:III.C]{III.C}).
 
 \emph{Proof:}\footnote{This proof, based on the geometric significance of the
 triangular factorization, is given as an exercise by Noble [2].} The proof
@@ -460,7 +460,7 @@ roots and they appear on the diagonals and divide the columns. This suggests
 factoring $L$ and writing $P = \bar L D\bar L^{\mathrm T}$ with $\bar L$ unit
 lower triangular and $D$ diagonal. Such a representation is free of square
 roots and has application in matrix inversion and parameter estimation (cf.
-Chapter V).
+\hyperref[chap:V]{Chapter V}).
 
 \noindent\textbf{Corollary (Square Root Free Cholesky Decomposition)}\quad If
 $P > 0$, then $P = \bar LD\bar L^{\mathrm T}$, where $\bar L$ is lower
@@ -482,7 +482,7 @@ $\bar L(i,j) = L(i,j)/L(j,j)$ and manipulating the result (3.13).
 
 Upper triangular factorization algorithms can be obtained by mimicking the
 developments of this section. The corresponding upper triangular Cholesky
-factorizations are given in Appendix III.A. Upper and lower triangular
+factorizations are given in \hyperref[app:III.A]{Appendix III.A}. Upper and lower triangular
 factorizations require the same amount of computation so that deciding which
 factorization to use depends on the demands of the application.
 
@@ -494,14 +494,14 @@ write $S$ in upper triangular form (because matrix inversion preserves
 triangularity). The reason that our developments in this section have favored
 the lower triangular factorization is that this representation is useful for
 certain types of estimation problems. Our preference for upper triangular
-factorizations will be expressed in the development of Section III.4 and in
-the representative FORTRAN mechanizations given in Appendices III.A and III.C.
+factorizations will be expressed in the development of \hyperref[sec:III.4]{Section III.4} and in
+the representative FORTRAN mechanizations given in Appendices \hyperref[app:III.A]{III.A} and \hyperref[app:III.C]{III.C}.
 
 \emph{Remark:} Numerical analysts have studied the computational stability and
 accuracy of PD matrix triangular factorizations. These factorizations are
 reasonably stable and accurate and are generally unaffected by pivot element
 strategies, which, if necessary, would complicate implementation (cf. Wilkinson
-[3], and also Wilkinson (1965a, pp. 231--233)). Despite this positive
+[3], and also \hyperref[bib:Wilkinson1965a]{Wilkinson (1965a, pp. 231--233)}). Despite this positive
 endorsement it happens that numerical difficulties are not uncommon. In most
 cases the problem can be traced to roundoff errors involved with the
 formation of a nearly singular PD matrix.
@@ -527,15 +527,15 @@ $(i,j) \rightleftarrows (j(j-1)/2 + i)$. Since matrix multiplication involves
 successive rows and columns, one can often arrange an efficient algorithm
 implementation so that the vector-subscripted indices are computed recursively
 [i.e., $(i,j+1) \rightleftarrows ((i,j) + j)$, column incrementing and
-$(i+1,j) \rightleftarrows ((i,j) + 1)$, row incrementing]. Appendices III.A
-and IV.B contain examples illustrating how vector subscripting can be
+$(i+1,j) \rightleftarrows ((i,j) + 1)$, row incrementing]. Appendices \hyperref[app:III.A]{III.A}
+and \hyperref[app:IV.B]{IV.B} contain examples illustrating how vector subscripting can be
 incorporated into FORTRAN mechanizations.
 
-\section{Rank One Modification of the Cholesky Factorization}
+\section{Rank One Modification of the Cholesky Factorization}\label{sec:III.4}
 
 Many of our intended filtering applications\footnote{This section is of a
 specialized nature and can be omitted in a first reading. This material is
-called upon in Section V.3 when triangular factorization of the Kalman data
+called upon in \hyperref[sec:V.3]{Section V.3} when triangular factorization of the Kalman data
 processing algorithm is discussed.} involve matrices of the form
 \begin{equation}
   \bar P = P + caa^{\mathrm T}
@@ -549,15 +549,15 @@ factorization methods that can be applied, and selecting an appropriate method
 depends on whether $P$ and/or $\bar P$ are PD, singular, or near singular. In
 this section we consider a method of computing the updated upper triangular
 Cholesky factors that is due to Agee and Turner [4].\footnote{The Agee--Turner
-result is actually a special case of a more general result due to Bennett
-(1965).} This method is numerically stable for $\bar P$ that are PD and not
+result is actually a special case of a more general result due to \hyperref[bib:Bennett1965]{Bennett
+(1965)}.} This method is numerically stable for $\bar P$ that are PD and not
 near singular (cf. Gill \textit{et al.} [5]). The Agee--Turner result will be
 derived as a simple extension of the reasoning used in our development of the
 Cholesky algorithm. We will only consider the problem where $P$ is given as
 $P = UDU^{\mathrm T}$, with $U$ unit upper triangular, and will devise an
 algorithm to update these factors. The decision to use an upper triangular
 factorization is prompted by the fact that it is more consistent with our use
-of upper triangular square root information matrices (cf. Chapter V).
+of upper triangular square root information matrices (cf. \hyperref[chap:V]{Chapter V}).
 
 \emph{Remark:} Formulae to update factorizations of the form
 $P = SS^{\mathrm T}$, with $S$ triangular, can be readily obtained from this
@@ -592,8 +592,8 @@ being redefined for use in Eq. (4.4).
 (2)\quad In Eq. (4.4) the $j$th column of $\bar U$ is being defined.
 
 (3)\quad In Eq. (4.5) $c_{j-1}$ is being defined for use in the next cycle of
-Eqs. (4.2) and (4.4), and $c_n = c$. FORTRAN implementation (cf. Appendix
-III.C) does not involve subscripting of $c$.
+Eqs. (4.2) and (4.4), and $c_n = c$. FORTRAN implementation (cf. \hyperref[app:III.C]{Appendix
+III.C}) does not involve subscripting of $c$.
 
 \emph{Proof:} The structure of the algorithm is revealed by considering the
 associated quadratic form $x^{\mathrm T}\bar Px$:
@@ -667,14 +667,14 @@ the computed $\bar P$ will not be PD). For such problems they derive more
 stable algorithms, ones that are based on the theory of orthogonal
 transformations. The point we wish to make is that when numeric accuracy is
 not in jeopardy (viz., when $c > 0$) the Agee--Turner result is quicker and
-often of sufficient accuracy. In Chapter V, where parameter estimation
+often of sufficient accuracy. In \hyperref[chap:V]{Chapter V}, where parameter estimation
 algorithms are discussed, we will derive a more stable form of the
 Agee--Turner result that applies specifically to the Kalman covariance update
 Eq. (II.6.13).
 
 We now turn attention to some applications of PD matrix factorization.
 
-\section{Whitening Observation Errors}
+\section{Whitening Observation Errors}\label{sec:III.5}
 
 Suppose that we have a set of observations
 \begin{equation}
@@ -800,7 +800,7 @@ where
 This second observation represents the new information not contained in the
 first observation.
 
-\section{Observation Errors That Are Pairwise Correlated}
+\section{Observation Errors That Are Pairwise Correlated}\label{sec:III.6}
 
 Suppose that the errors in a given observation process are pairwise
 correlated, and for simplicity let us suppose
@@ -852,7 +852,7 @@ definite for all values of $m$. In this case one can show that
 \]
 for all $j \ge 1$.
 
-\section{Construction of Random Samples Having a Given Covariance}
+\section{Construction of Random Samples Having a Given Covariance}\label{sec:III.7}
 
 Suppose we wish to construct a random sample $x$ having zero mean and
 covariance $P$. If we write
@@ -876,7 +876,7 @@ will be a Gaussian random process when $y$ is.
 \begingroup
 \setcounter{equation}{0}
 \renewcommand{\theequation}{A.\arabic{equation}}
-\appendixsection{Appendix III.A\quad Upper Triangular Matrix Factorization Algorithm}{III.A}{Upper Triangular Matrix Factorization Algorithm}
+\appendixsection{Appendix III.A\quad Upper Triangular Matrix Factorization Algorithm}{III.A}{Upper Triangular Matrix Factorization Algorithm}\label{app:III.A}
 
 The analogue of the lower triangular factorization (3.13) is given by
 
@@ -1037,7 +1037,7 @@ by incrementing, rather than by the more direct but time consuming double
 subscript--single subscript conversion formula. (Recall that the expressions
 to the right of the @ symbol are merely comments.)
 
-\appendixsection{Appendix III.B\quad FORTRAN Mechanization of the Lower Triangular Cholesky Factorization}{III.B}{FORTRAN Mechanization of the Lower Triangular Cholesky Factorization}
+\appendixsection{Appendix III.B\quad FORTRAN Mechanization of the Lower Triangular Cholesky Factorization}{III.B}{FORTRAN Mechanization of the Lower Triangular Cholesky Factorization}\label{app:III.B}
 
 \setcounter{equation}{0}
 For reference purposes a lower triangular Cholesky factorization mechanization
@@ -1060,11 +1060,11 @@ $P(N,N)$, $P = LL^{\mathrm T}$, $P > 0$, $L$ Lower triangular
 \emph{Comments:} $L$ can share the lower part of $P$ if desired. In any case,
 the lower part of $P$ is destroyed by the algorithm.
 
-\appendixsection{Appendix III.C\quad FORTRAN Mechanization of the $UDU^{\mathrm T}$ Update}{III.C}{FORTRAN Mechanization of the $UDU^{\mathrm T}$ Update}
+\appendixsection{Appendix III.C\quad FORTRAN Mechanization of the $UDU^{\mathrm T}$ Update}{III.C}{FORTRAN Mechanization of the $UDU^{\mathrm T}$ Update}\label{app:III.C}
 
 The equation $\bar U\bar D\bar U^{\mathrm T} = UDU^{\mathrm T} + caa^{\mathrm T}$
 is called an \emph{update} because it can be used to include process noise into
-the $U$--$D$ factored covariance matrix (cf. Chapter VI) or to update a
+the $U$--$D$ factored covariance matrix (cf. \hyperref[chap:VI]{Chapter VI}) or to update a
 $U$--$D$ factored information matrix when a scalar measurement is included (cf.
 Agee and Turner [4]).
 
@@ -1100,37 +1100,37 @@ vector form.
 \begin{chapterrefs}
   \item Fadeev, D. K., and Fadeeva, V. N., ``Computational Methods of Linear
         Algebra,'' Chapter 1. Freeman, San Francisco (1963).
-        \par\smallskip\noindent\hspace*{1.5em}Computational techniques have
+        \refcomment{Computational techniques have
         improved markedly since the appearance of this book. Nonetheless it is
-        still a quite useful supplemental reference.
+        still a quite useful supplemental reference.}
   \item Noble, B., ``Applied Linear Algebra.'' Prentice-Hall, Englewood
         Cliffs, New Jersey (1969).
-        \par\smallskip\noindent\hspace*{1.5em}This book contains an
+        \refcomment{This book contains an
         elementary exposition of various useful notions in numerical linear
         algebra. It is a handy reference that supplements the linear algebra
-        topics of this book.
+        topics of this book.}
   \item Wilkinson, J. H., Error analysis of direct methods of matrix
         inversion, \textit{J. Assoc. Comput. Mach.} 8, 281--330 (1961).
-        \par\smallskip\noindent\hspace*{1.5em}This early work sets the stage
+        \refcomment{This early work sets the stage
         for much of the computer roundoff and numeric stability analyses that
-        have appeared since.
+        have appeared since.}
   \item Agee, W. S., and Turner, R. H., Triangular decomposition of a
         positive definite matrix plus a symmetric dyad with application to
         Kalman filtering, White Sands Missile Range Tech. Rep. No. 38 (1972).
-        \par\smallskip\noindent\hspace*{1.5em}In this work the authors point
+        \refcomment{In this work the authors point
         out the value of using square root free triangularization
         factorizations for Kalman filtering. Their results are applicable to
         information matrix data processing and covariance matrix process noise
-        inclusion. However, modification of their results (cf. Section V.3) is
-        recommended for covariance data processing.
+        inclusion. However, modification of their results (cf. \hyperref[sec:V.3]{Section V.3}) is
+        recommended for covariance data processing.}
   \item Gill, P. E., Golub, G. H., Murray, W., and Saunders, M. A., Methods
         for modifying matrix factorizations, \textit{Math. Comp.} 28,
         505--535 (1974).
-        \par\smallskip\noindent\hspace*{1.5em}Various methods for updating PD
+        \refcomment{Various methods for updating PD
         matrices are surveyed. Using orthogonal transformations these authors
         derive algorithms that have better numeric characteristics than the
         Agee--Turner factorization. The price of this increased numerical
-        stability is an increased computational requirement.
+        stability is an increased computational requirement.}
 \end{chapterrefs}
 
 \end{document}

@@ -2,7 +2,7 @@
 \documentclass[./book_EN.tex]{subfiles}
 \begin{document}
 
-\section{Introduction}
+\section{Introduction}\label{sec:II.1}
 
 We begin our investigation of sequential least squares estimation with a
 review of the ``classical'' least squares problem, by which we mean the problem
@@ -21,12 +21,12 @@ estimation (popularized by Kalman), has come into wide use. We shall develop
 the Kalman recursions and will discuss a square root formulation of the Kalman
 algorithm, due to Potter [2], which is more accurate and stable. FORTRAN
 mechanizations that highlight the similarities of the two algorithms are given
-in Appendices II.D and II.E. In Chapter V other parameter estimation
+in Appendices \hyperref[app:II.D]{II.D} and \hyperref[app:II.E]{II.E}. In \hyperref[chap:V]{Chapter V} other parameter estimation
 algorithms will be developed and discussed. There we will compare the
 respective advantages, limitations, and numerical efficiencies of the various
 methods.
 
-\section{Linear Least Squares}
+\section{Linear Least Squares}\label{sec:II.2}
 
 Suppose that we are given the linear system
 \begin{equation}
@@ -89,14 +89,14 @@ $x$ satisfy the \emph{normal equations}
 \end{equation}
 
 \emph{Remark:} When $m > n$ and $A$ has rank $n$, then $A^{\mathrm T}A$ is
-(theoretically) nonsingular (see Appendix II.A) and the solution
+(theoretically) nonsingular (see \hyperref[app:II.A]{Appendix II.A}) and the solution
 $x_{\mathrm{ls}}$ is unique, i.e.,
 \begin{equation}
   x_{\mathrm{ls}} = (A^{\mathrm T}A)^{-1}A^{\mathrm T}z
 \end{equation}
 It will generally be assumed in what follows that $A$ has full rank.
 
-\section{Statistical Interpretation of the Least Squares Solution}
+\section{Statistical Interpretation of the Least Squares Solution}\label{sec:II.3}
 
 Suppose that the observation errors $v$ of Eq. (2.1) are random variables with
 known (measurement) covariance. We assume the equations have been
@@ -143,7 +143,7 @@ $A^{\mathrm T}A$. Notation for the information matrix will be $\Lambda_x$.
 \emph{Remark:} Equation (3.2) shows that $x_{\mathrm{ls}}$ is an unbiased
 estimate.
 
-\section{Inclusion of a Priori Statistics}
+\section{Inclusion of a Priori Statistics}\label{sec:II.4}
 
 Suppose that in addition to the linear system (2.1), we have an \textit{a
 priori} unbiased estimate of $x$, $\tilde x$ and an \textit{a priori}
@@ -207,7 +207,7 @@ $P_{\hat x_{\mathrm{ls}}}$ reduce to the previous results, (2.3) and (3.4),
 when $\tilde\Lambda = 0$, i.e., when there is no \textit{a priori}
 information.
 
-\section{Recursions for the Least Squares Information Processor}
+\section{Recursions for the Least Squares Information Processor}\label{sec:II.5}
 
 Let us suppose that the matrix $\tilde\Lambda$ is factored as
 \begin{equation}
@@ -229,7 +229,7 @@ arithmetic.
 Square root matrices are very important for statistical analysis. They are
 useful both in theory and for algorithm implementation. Indeed, the use of
 square root matrices in linear estimation is one of the principal topics of
-this book. In Chapters III and IV we shall discuss the construction of square
+this book. In Chapters \hyperref[chap:III]{III} and \hyperref[chap:IV]{IV} we shall discuss the construction of square
 root matrices. \hfill$\blacksquare$
 
 The purpose of the square root factorization of $\Lambda$ is that it allows us
@@ -272,17 +272,17 @@ and that enhance numerical accuracy.
 at each step. If only the final estimate is desired it is best not to process
 data sequentially using (4.3), but instead to accumulate $\sum A_j^{\mathrm T}A_j$
 and $\sum A_j^{\mathrm T}z_j$, and then to use the estimate and covariance
-formulae for the final step (see Appendix II.C).
+formulae for the final step (see \hyperref[app:II.C]{Appendix II.C}).
 
-\section{Kalman Filter Data Processing}
+\section{Kalman Filter Data Processing}\label{sec:II.6}
 
 The computational efficiency of Eqs. (4.3) and (4.6) diminishes when the
 dimension of the observation vector $m$ is less than $n$. The reason for this
 is that these equations imply the inversion of a matrix of dimension $n$, and
 it is possible to reformulate the result involving the inverse of an
-$m \times m$ matrix. Using the matrix inversion lemma of Appendix II.B and
+$m \times m$ matrix. Using the matrix inversion lemma of \hyperref[app:II.B]{Appendix II.B} and
 some matrix algebra, one can derive the Kalman data processing equations
-(Appendix II.D). We choose to derive these results using a somewhat more
+(\hyperref[app:II.D]{Appendix II.D}). We choose to derive these results using a somewhat more
 enlightening approach.
 
 The result, Eq. (4.3), shows that the least squares estimate\footnote{In this
@@ -405,7 +405,7 @@ and covariances only for output purposes.
 
 (3)\quad This algorithm is most efficiently and simply mechanized by
 processing vector measurements one component at a time. In this case the
-equations can be arranged (cf. Appendix II.D) to make maximal use of vector
+equations can be arranged (cf. \hyperref[app:II.D]{Appendix II.D}) to make maximal use of vector
 inner and outer products as well as to reduce computer storage requirements.
 
 (4)\quad By its construction the Kalman estimate is minimum variance,
@@ -415,7 +415,7 @@ unbiased, and linear.
 predicted residual $\tilde v = z - A\tilde x$. The matrix $D$ is the
 covariance of the predicted residual, i.e., $D = E(\tilde v\tilde v^{\mathrm T})$.
 
-\section{Potter's Mechanization of the Kalman Algorithm}
+\section{Potter's Mechanization of the Kalman Algorithm}\label{sec:II.7}
 
 Numerical experience with the Kalman algorithm, Eq. (6.13), indicates that it
 is sensitive to the effects of computer roundoff and is susceptible to an
@@ -424,7 +424,7 @@ example, suppose that two numbers that agree to four digits are differenced.
 If the original numbers were only known to, say, six-digit accuracy, then the
 difference will have only two-digit accuracy.} Potter [2] recognized that
 numerical accuracy degradation is often accompanied by a computed covariance
-matrix that loses its positive definiteness (cf. Chapter III). By
+matrix that loses its positive definiteness (cf. \hyperref[chap:III]{Chapter III}). By
 reformulating the Kalman algorithm in terms of a square root covariance matrix
 he thought to preserve nonnegativity of the computed covariance (which is only
 an implicit quantity in his algorithm). It turns out that introduction of the
@@ -438,11 +438,11 @@ solve the same problem using permuted lists of variables. A more reliable, but
 off-line, technique for determining whether in a given problem there is
 numeric accuracy deterioration due to computer roundoff is to solve the
 problem twice using single and double precision arithmetic. (These tests are
-suggested in Wampler (1970).) A subtlety to be aware of when making the single
+suggested in \hyperref[bib:Wampler1970]{Wampler (1970)}.) A subtlety to be aware of when making the single
 precision/double precision comparison is that one must be careful to use only
 single precision input values; otherwise we may only be exposing a numeric
 sensitivity of the problem and not of the algorithm. Examples illustrating
-algorithm numeric deterioration are discussed in Section V.5.
+algorithm numeric deterioration are discussed in \hyperref[sec:V.5]{Section V.5}.
 \hfill$\blacksquare$
 
 To obtain the Potter mechanization of the Kalman algorithm we set
@@ -487,7 +487,7 @@ vectors. He points out that
 \]
 Evidently taking $u = v$ and $\sigma = \alpha$ corresponds to (7.3) and
 (7.4). Householder mentions that these elementary matrices go back at least to
-Turnbull and Aitken (1930) and Wedderburn (1934). Our observation at this
+\hyperref[bib:TurnbullAitken1930]{Turnbull and Aitken (1930)} and \hyperref[bib:Wedderburn1934]{Wedderburn (1934)}. Our observation at this
 point should in no way detract from the credit due Potter because it is his
 application of the result that is important.
 
@@ -503,7 +503,7 @@ When (7.3) is substituted into (7.2) one obtains
 \end{equation}
 Equation (7.6) is the key ingredient for Potter's recursive data processing
 algorithm. The algorithm is obtained from Eqs. (6.4), (6.12), and (7.6); a
-mechanization and FORTRAN realization are given in Appendix II.E.
+mechanization and FORTRAN realization are given in \hyperref[app:II.E]{Appendix II.E}.
 
 Unlike the covariance matrix, $\hat S$ contains $n^2$ distinct elements. One
 could reduce computer storage requirements and transform $\hat S$ to a
@@ -516,46 +516,46 @@ when there are many measurements of a large-dimensional parameter vector.}
 result in a very expensive algorithm. On the other hand, Carlson [4] has
 constructed a triangular covariance square root algorithm and has shown that,
 except for extreme cases, its computational requirements are not excessive.
-Carlson's work will be discussed in Chapter V.
+Carlson's work will be discussed in \hyperref[chap:V]{Chapter V}.
 
 It is of interest to note that one can avoid involving any square roots if one
 uses a covariance factorization of the form $P = UDU^{\mathrm T}$, where $U$
-is triangular and $D$ diagonal. Agee and Turner (1972) seem to be the first to
+is triangular and $D$ diagonal. \hyperref[bib:AgeeTurner1972]{Agee and Turner (1972)} seem to be the first to
 have combined this factorization with the Kalman filtering problem. In
-Chapter V we will modify Carlson's development to accommodate this
+\hyperref[chap:V]{Chapter V} we will modify Carlson's development to accommodate this
 factorization and will derive $U$--$D$ recursions that are numerically stable
 and very nearly as efficient as the conventional, but numerically unstable,
 Kalman covariance update (6.13).
 
-\section{Computational Considerations Associated with Covariance Data Processing}
+\section{Computational Considerations Associated with Covariance Data Processing}\label{sec:II.8}
 
 If the Kalman algorithm is to be used [Eqs. (6.4), (6.12), and (6.13)], one
 should process the observations one at a time. This reduces computation
 because vector operations replace matrix operations and storage requirements
 can be reduced by having the \textit{a posteriori} estimate and covariance
 displace the \textit{a priori} estimate and covariance. This point is
-illustrated in the FORTRAN mechanizations appearing in Appendices II.D and
-II.E. We further note that Eq. (6.8) should be used to update the
+illustrated in the FORTRAN mechanizations appearing in Appendices \hyperref[app:II.D]{II.D} and
+\hyperref[app:II.E]{II.E}. We further note that Eq. (6.8) should be used to update the
 covariance\footnote{A more stable form of this result, which was determined
-empirically, is given in Appendix II.E.} instead of (6.13), because the latter
+empirically, is given in \hyperref[app:II.E]{Appendix II.E}.} instead of (6.13), because the latter
 is known to contribute numerical instabilities in various poorly conditioned
 systems (such as those occurring, for example, in orbit determination). When
 the Potter mechanization is used there seems to be no need for the
 introduction of numerical stabilization.
 
-Appendices II.C--II.E present the information data processing, Kalman data
+Appendices \hyperref[app:II.C]{II.C}--\hyperref[app:II.E]{II.E} present the information data processing, Kalman data
 processing, and Potter algorithms that were discussed in this chapter. It is
 interesting to note that although the Kalman algorithm and the Potter
 mechanization appear quite similar, the latter algorithm enjoys
 significantly greater numeric stability. This is somewhat surprising since
-both algorithms have essentially equal computational requirements (cf. Section
-V.4). Thus, of the two, the Potter method is the better data processing
+both algorithms have essentially equal computational requirements (cf. \hyperref[sec:V.4]{Section
+V.4}). Thus, of the two, the Potter method is the better data processing
 algorithm.
 
 \begingroup
 \setcounter{equation}{0}
 \renewcommand{\theequation}{A.\arabic{equation}}
-\appendixsection{Appendix II.A\quad Nonsingular Normal Matrix}{II.A}{Proof that an Overdetermined System with Full Rank Has a Nonsingular Normal Matrix}
+\appendixsection{Appendix II.A\quad Nonsingular Normal Matrix}{II.A}{Proof that an Overdetermined System with Full Rank Has a Nonsingular Normal Matrix}\label{app:II.A}
 
 A necessary condition for a minimum to the least squares problem
 \[
@@ -602,7 +602,7 @@ then
 and this implies $A_1x = 0$, and since $A_1$ is nonsingular, $x = 0$.
 
 \setcounter{equation}{0}
-\appendixsection{Appendix II.B\quad Matrix Inversion Lemma}{II.B}{A Matrix Inversion Lemma}
+\appendixsection{Appendix II.B\quad Matrix Inversion Lemma}{II.B}{A Matrix Inversion Lemma}\label{app:II.B}
 \textbf{Lemma}
 \[
   [\Lambda_1 - \Lambda_{12}\Lambda_2^{-1}\Lambda_{21}]^{-1}
@@ -648,7 +648,7 @@ Now operate on the right side and expand $P\Lambda = I$ to obtain
 Equations (a)--(c) together give the desired result.
 
 The general identity of this matrix lemma is useful in relating the least
-squares (normal equation) solution with the Kalman filter (cf. Ho (1963)).
+squares (normal equation) solution with the Kalman filter (cf. \hyperref[bib:Ho1963]{Ho (1963)}).
 
 Further, results (a) and (b) are useful in themselves. In the application of
 information filtering, one frequently is interested in the covariance of only
@@ -658,13 +658,13 @@ position and velocity components of a spacecraft, and $P_2$ could be the
 covariance of various other parameters which affect the spacecraft state.
 
 \emph{Remark:} Householder [3] attributes this matrix inversion identity to
-Woodbury (1950). It is Ho (1963), however, who introduced it to the estimation
+\hyperref[bib:Woodbury1950]{Woodbury (1950)}. It is \hyperref[bib:Ho1963]{Ho (1963)}, however, who introduced it to the estimation
 community. Because of its utility, this relation or some derivative of it is
 frequently rediscovered, and it is suspected that the result goes back even
 further than Woodbury.
 
 \setcounter{equation}{0}
-\appendixsection{Appendix II.C\quad Data Processing Using the Information Matrix}{II.C}{Data Processing Using the Information Matrix}
+\appendixsection{Appendix II.C\quad Data Processing Using the Information Matrix}{II.C}{Data Processing Using the Information Matrix}\label{app:II.C}
 
 In this appendix we indicate how, using the information matrix, one can
 recursively addend data, i.e., we show how the array $(\Lambda_j, d_j)$, with
@@ -699,10 +699,10 @@ essentially only $\Lambda$ (symmetric) and $d$ are required. It is ideally
 suited to problems that involve large numbers of observations and where
 estimates and/or covariances are needed relatively infrequently. Problems in
 which numeric accuracy is critical require more sophisticated algorithms (cf.
-Chapters IV and V and the references therein).
+Chapters \hyperref[chap:IV]{IV} and \hyperref[chap:V]{V} and the references therein).
 
 \setcounter{equation}{0}
-\appendixsection{Appendix II.D\quad Data Processing Using the Kalman Algorithm}{II.D}{Data Processing Using the Kalman Algorithm}
+\appendixsection{Appendix II.D\quad Data Processing Using the Kalman Algorithm}{II.D}{Data Processing Using the Kalman Algorithm}\label{app:II.D}
 
 The Kalman data processing algorithm is designed to modify an estimate
 covariance pair to include the effect of an additional scalar observation. The
@@ -801,7 +801,7 @@ will have no difficulty implementing our codes.
 than the usual Joseph stabilized formula.
 
 \setcounter{equation}{0}
-\appendixsection{Appendix II.E\quad Data Processing Using the Potter Algorithm}{II.E}{Data Processing Using the Potter Algorithm}
+\appendixsection{Appendix II.E\quad Data Processing Using the Potter Algorithm}{II.E}{Data Processing Using the Potter Algorithm}\label{app:II.E}
 
 In this appendix we order the equations that are necessary for implementation
 of Potter's data processing method. A FORTRAN mechanization is included for
@@ -814,7 +814,7 @@ the convenience of the reader interested in implementing this algorithm.
 \]
 \footnotetext{$P_0 = S_0S_0^{\mathrm T}$. If $P_0$ is diagonal, then one can
 take $S_0 = \operatorname{Diag}((P(1,1))^{1/2},\ldots,(P(n,n))^{1/2})$,
-otherwise one can use the Cholesky algorithm (cf. Appendix III.B) to compute
+otherwise one can use the Cholesky algorithm (cf. \hyperref[app:III.B]{Appendix III.B}) to compute
 $S_0$.}
 
 \textbf{Observation Processing}\footnote{Scalar observation processing.}
@@ -873,32 +873,32 @@ and $\delta = z - Ax$ have been computed.
 \begin{chapterrefs}
   \item Deutsch, R., ``Estimation Theory.'' Prentice-Hall, Englewood Cliffs,
         New Jersey (1965).
-        \par\smallskip\noindent\hspace*{1.5em}This text, one of the first
+        \refcomment{This text, one of the first
         books on this subject, contains excellent historical background.
-        Chapters 4, 5, and 8 contain supplementary material on least squares.
+        Chapters 4, 5, and 8 contain supplementary material on least squares.}
   \item Battin, R. H., ``Astronautical Guidance,'' pp. 338--339. McGraw-Hill,
         New York (1964).
   \item Householder, A. S., ``The Theory of Matrices in Numerical Analysis.''
         Ginn (Blaisdell), Waltham, Massachusetts (1964).
-        \par\smallskip\noindent\hspace*{1.5em}This classic text on numerical
+        \refcomment{This classic text on numerical
         linear algebra is tersely written but contains much to recommend it to
-        the computationally oriented estimation practitioner.
+        the computationally oriented estimation practitioner.}
   \item Carlson, N. A., Fast triangular factorization of the square root
         filter, \textit{AIAA J.} 11, No. 9, 1259--1265 (1973).
-        \par\smallskip\noindent\hspace*{1.5em}The triangular factorization
+        \refcomment{The triangular factorization
         reported here is clever and promising. Unfortunately the paper
         contains several exaggerated and unsubstantiated claims, and these
-        cast aspersions on the paper's overall credibility.
+        cast aspersions on the paper's overall credibility.}
   \item Gill, P. E., Golub, G. H., Murray, W., and Saunders, M. A., Methods
         for modifying matrix factorizations, \textit{Math. Comp.} 28, No.
         126, 505--535 (1974).
-        \par\smallskip\noindent\hspace*{1.5em}This paper surveys some of the
+        \refcomment{This paper surveys some of the
         lesser known methods of updating square root matrices. In particular
         it contains an elegant, practical method for updating Cholesky factors
         of $LDL^{\mathrm T} + aa^{\mathrm T}$, with $L$ unit lower
         triangular, $D$ diagonal, and $a$ a vector. It also gives a stable and
         efficient construction based on Householder orthogonal
-        transformations.
+        transformations.}
   \item Athans, M., and Schweppe, F. C., Gradient matrices and matrix
         calculations. MIT Lincoln Lab. Tech. Note 1965-53 (November 1965).
         Available from the Clearinghouse for Federal Scientific and Technical

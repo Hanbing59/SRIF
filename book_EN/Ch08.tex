@@ -2,7 +2,7 @@
 \documentclass[./book_EN.tex]{subfiles}
 \begin{document}
 
-\section{Introduction}
+\section{Introduction}\label{sec:VIII.1}
 
 In the previous chapter we indicated how, using triangular factorization,
 one might analyze the effects of unestimated parameters. In this chapter
@@ -11,10 +11,10 @@ that unestimated parameters have on filter accuracy but also the effects of
 applying a filter algorithm based on incorrect \textit{a priori} covariance
 statistics.
 
-The least squares algorithms described in Chapters II and V--VII employ
+The least squares algorithms described in Chapters \hyperref[chap:II]{II} and \hyperref[chap:V]{V}--\hyperref[chap:VII]{VII} employ
 weighting matrices that are designed to combine \textit{a priori} information
 and new data in, what is believed to be, a ``rational manner.'' It was pointed
-out in Chapter II that, when the weights are chosen to be \textit{a priori}
+out in \hyperref[chap:II]{Chapter II} that, when the weights are chosen to be \textit{a priori}
 covariance statistics, the least squares estimate is also a minimum variance
 estimate. Thus by ``rational manner'' we mean that least squares weighting
 matrices are chosen that correspond to reasonable or likely \textit{a priori}
@@ -31,7 +31,7 @@ results in \textit{filter divergence}, i.e., the estimate error \(x - \bar x\)
 increases or remains unacceptably large. It has been observed that divergence
 is often accompanied by overly optimistic filter covariances. An optimistic
 filter covariance is a matrix that is smaller\footnote{If matrices $P_1$ and
-$P_2$ are positive definite (cf.\ Chapter III), then $P_1 < P_2$ means that
+$P_2$ are positive definite (cf.\ \hyperref[chap:III]{Chapter III}), then $P_1 < P_2$ means that
 $P_2 - P_1$ is positive definite; and we say that ``$P_1$ is less than
 $P_2$.'' In like manner $P_1 > P_2$ is read ``$P_1$ is greater than $P_2$,''
 and it means that $P_1 - P_2$ is positive definite.} than the actual estimate
@@ -39,7 +39,7 @@ error covariance. When the filter covariance is too small, the filter tends to
 reject data or weight it too lightly, and we say that the filter has learned
 the estimated state too well. Various strategies have been proposed to prevent
 the filter covariance from becoming too optimistic. One of these strategies,
-\textit{consider filtering}, will be discussed in Section VIII.2.
+\textit{consider filtering}, will be discussed in \hyperref[sec:VIII.2]{Section VIII.2}.
 
 A consider filter involves partitioning the model states into two sets $X$
 and $y$; $X$ is to be estimated and $y$ is to be considered. It is assumed
@@ -115,17 +115,17 @@ either to aid in preliminary filter design or to aid in postflight data
 analysis.
 
 To illustrate the basic ideas involved in the analysis of the effects of
-incorrect \textit{a priori}, we review, in Section VIII.2, classical (constant
+incorrect \textit{a priori}, we review, in \hyperref[sec:VIII.2]{Section VIII.2}, classical (constant
 parameter) batch filter consider analyses. The key result of that section,
 Eqs.\ (2.8) and (2.9), is a generalized consider covariance that includes the
 effects of incorrect \textit{a priori} statistics and the effects of consider
 parameters.
 
-In Section VIII.3 the generalized consider covariance for the Kalman filter
+In \hyperref[sec:VIII.3]{Section VIII.3} the generalized consider covariance for the Kalman filter
 is developed. The analysis includes construction of sensitivity vectors for
 the consider bias parameters.
 
-The error analyses of Sections VIII.2 and VIII.3 do not include the effects of
+The error analyses of Sections \hyperref[sec:VIII.2]{VIII.2} and \hyperref[sec:VIII.3]{VIII.3} do not include the effects of
 mismodeling the transition or measurement matrices. In our navigation
 applications the need has not arisen for a general mismodeling evaluation
 capability, such as that described by Sage and Melsa [1].\footnote{The reader
@@ -136,7 +136,7 @@ the framework of our data equation approach to error analysis.} Our main
 concern with mismodeling occurs in relation to the selection of colored noise
 model time constants. Engineering judgement often dictates candidate time
 constants, and we rely on covariance performance analyses to detect model
-sensitivities due to these parameter choices. In Section VIII.4 we show that
+sensitivities due to these parameter choices. In \hyperref[sec:VIII.4]{Section VIII.4} we show that
 one can evaluate these effects by considering an augmented state problem with
 incorrect \textit{a priori} statistics. The pragmatic importance of our
 treatment of the colored noise mismodeling problem lies in (a) the fact that
@@ -147,7 +147,7 @@ he has no need of the full generality of the program he is operating).
 
 \begingroup
 \renewcommand{\sectionmark}[1]{}
-\section{Consider Analyses for the Batch (Constant Parameter) Filter}
+\section{Consider Analyses for the Batch (Constant Parameter) Filter}\label{sec:VIII.2}
 \markright{VIII.2 Consider Analyses for the Batch Filter}
 \endgroup
 
@@ -230,7 +230,7 @@ this section are summarized in the following equations:
 \end{equation}
 
 The overbar symbol represents either \textit{a priori} or \textit{a
-posteriori} values (i.e.\ $\sim$ or $\hat{\ }$, cf.\ Section VI.1), and
+posteriori} values (i.e.\ $\sim$ or $\hat{\ }$, cf.\ \hyperref[sec:VI.1]{Section VI.1}), and
 $\tilde X$ and $\hat X$ have computed covariances $\tilde P_X$ and $\hat P_X$,
 respectively. The latter covariance is assumed to come about as a result of
 applying an unbiased linear estimation algorithm to the \textit{a priori}
@@ -415,7 +415,7 @@ conclude that the sensitivity $\hat S$ is given by
 \begin{equation}
   \hat S = -\hat R_X^{-1}\hat R_{Xy} = -\hat P_X A_X^{\mathrm T} A_y
 \end{equation}
-This result appears again in Chapter IX.
+This result appears again in \hyperref[chap:IX]{Chapter IX}.
 
 \medskip
 \noindent\textbf{\textit{D. Curkendall's Generalized Consider Covariance}}\quad
@@ -437,7 +437,7 @@ The Schmidt type filter neglects the correlations between the estimated and
 consider parameters, but assumes that the filter uses correct \textit{a priori}
 statistics for the estimated parameter covariance, consider parameter
 covariance, and measurement covariance. The gain $K_X$ is chosen to minimize
-the \textit{a posteriori} covariance trace (minimum variance); see Chapter II.
+the \textit{a posteriori} covariance trace (minimum variance); see \hyperref[chap:II]{Chapter II}.
 The result, obtainable by setting the gradient of Eq.\ (2.8) to zero, is
 \begin{equation}
   K_{\mathrm{S.CON}} = (\tilde P_X^{-1}
@@ -479,7 +479,7 @@ avoided the filter divergence problem mentioned in the introduction.
 \begingroup
 \renewcommand{\sectionmark}[1]{}
 \section{Considering the Effects of Unestimated Parameters in the Kalman
-Filter}
+Filter}\label{sec:VIII.3}
 \markright{VIII.3 The Effects of Unestimated Parameters in the Kalman Filter}
 \endgroup
 
@@ -502,10 +502,10 @@ of
     bias and colored noise parameters.
 \end{enumerate}
 Our analysis here, for the first two items, extends the work introduced in
-Section VIII.2, because mapping effects were not included there.
+\hyperref[sec:VIII.2]{Section VIII.2}, because mapping effects were not included there.
 
-The model used to construct our filter estimate is the one described in Chapter
-VII, Eqs.\ (VII.1.1) and (VII.1.2), and we let
+The model used to construct our filter estimate is the one described in \hyperref[chap:VII]{Chapter
+VII}, Eqs.\ (VII.1.1) and (VII.1.2), and we let
 \[
   X = \left\{
   \begin{array}{ll}
@@ -518,7 +518,7 @@ VII, Eqs.\ (VII.1.1) and (VII.1.2), and we let
 \]
 For brevity we use $X$ wherever possible, and will omit explicit reference to
 $p$, $x$, and $y$ in this chapter. For example, we say that $X$ is to be
-estimated using the filter algorithm of Chapter VII.
+estimated using the filter algorithm of \hyperref[chap:VII]{Chapter VII}.
 
 \textit{Remark:} The $X$ model is adequate for a rather wide range of
 applications, especially since the assumption of a diagonal process noise
@@ -547,7 +547,7 @@ relations associated with $y_c$ and $p_c$ follow:
 \end{equation}
 i.e., $y_c$ and $p_c$ without an argument are vectors, while an integer
 argument represents a vector component. Both vectors are assumed to be zero
-mean, and the covariance of $p_c$ is in steady state (cf.\ Appendix VII.A).
+mean, and the covariance of $p_c$ is in steady state (cf.\ \hyperref[app:VII.A]{Appendix VII.A}).
 Associated with $p_c(j)$ is an exponential decay factor
 \[
   m_c(j) = \exp(-\Delta t/\tau_c(j))
@@ -666,8 +666,8 @@ Kalman estimator
   \tilde X_{j+1} = \Phi_X \hat X_j
 \end{equation}
 where $K_j$ is the filter gain. Various methods for selecting gains were
-suggested in Section VIII.2. In general these gains are generated by a filter
-covariance recursion (cf.\ Section VI.3). We do not concern ourselves here
+suggested in \hyperref[sec:VIII.2]{Section VIII.2}. In general these gains are generated by a filter
+covariance recursion (cf.\ \hyperref[sec:VI.3]{Section VI.3}). We do not concern ourselves here
 with this covariance, except to note that the use of incorrect \textit{a
 priori} or the presence of unestimated parameters is reflected in the gain
 sequence $\{K_j\}$.
@@ -874,7 +874,7 @@ i.e.,
   \label{eq:VIII319}
 \end{align}
 \textit{Remark:} The covariance relations (3.18) and (3.19) should be evaluated
-using the computationally efficient vector outer product (cf.\ Section V.2).
+using the computationally efficient vector outer product (cf.\ \hyperref[sec:V.2]{Section V.2}).
 \begin{equation}
   \begin{bmatrix}
     P_{p_c} & \tilde P_{p_c X}^P\\
@@ -913,8 +913,8 @@ Equations (3.18)--(3.19) and (3.21)--(3.22) are the measurement and time
 update recursions for $P_X^P$.
 
 \textit{Remark:} One could apply $U$--$D$ factorization to the covariance
-recursions (3.17) and (3.20). The resulting algorithms, discussed in Thornton
-(1976), are accurate and computationally efficient.
+recursions (3.17) and (3.20). The resulting algorithms, discussed in \hyperref[bib:Thornton1976]{Thornton
+(1976)}, are accurate and computationally efficient.
 
 Perusal of Eqs.\ (3.13) and (3.16) shows that $X^{yc}$ is a linear function
 of $y_c$, and we write
@@ -936,13 +936,13 @@ unestimated biases. The columns of $\operatorname{Sen}_x$ represent 1 sigma
 perturbations due to the presence of unestimated and uncorrelated $y_c$ bias
 parameters. Observe that the $\operatorname{Sen}_x$ computation is an almost
 trivial addendum to the filter algorithm. Comparing the covariance and SRIF
-sensitivity calculations (cf.\ Section VII.2), we conclude that both are
+sensitivity calculations (cf.\ \hyperref[sec:VII.2]{Section VII.2}), we conclude that both are
 addenda to the filter computation. The SRIF, however, has the feature of being
 able to decide \textit{a posteriori} to estimate the biases. In the case of
 the Kalman process, the decision to estimate the biases necessitates
 re-solving the entire problem.\footnote{One could salvage the \textit{a
 posteriori} bias estimation capability if the covariance algorithm were
-formulated using the $U$--$D$ factorization (cf.\ Chapters V--VII).}
+formulated using the $U$--$D$ factorization (cf.\ Chapters \hyperref[chap:V]{V}--\hyperref[chap:VII]{VII}).}
 
 To obtain the actual error covariance $\bar P_X = E[(\Delta \bar X)
 (\Delta \bar X)^{\mathrm T}]$, observe that the decomposition (3.8) has
@@ -960,7 +960,7 @@ E[(X - \bar X)(X - \bar X)^{\mathrm T}]$.}
     \overline{\operatorname{Sen}}_X^{\mathrm T}
 \end{equation}
 One could use the relations defined here for a SRIF evaluation. All that need
-be done is to construct the gain, $K$, referring to Section VIII.2. We do not
+be done is to construct the gain, $K$, referring to \hyperref[sec:VIII.2]{Section VIII.2}. We do not
 in general recommend such a procedure, because we believe that the augmented
 information array discussed in the next chapter is generally a more efficient
 method. When, however, actual covariances are needed with great frequency one
@@ -969,7 +969,7 @@ might consider using the covariance method just described.
 \begingroup
 \renewcommand{\sectionmark}[1]{}
 \section{State Variable Augmentation to Evaluate the Effects of Mismodeled
-Colored Noise}
+Colored Noise}\label{sec:VIII.4}
 \markright{VIII.4 State Variable Augmentation for Mismodeled Colored Noise}
 \endgroup
 
@@ -1091,7 +1091,7 @@ The $P$'s and $Q$'s are assumed filter statistics.
 The importance of Eqs.\ (4.5) and (4.6) is that they demonstrate that the
 problem of evaluating the effects of mismodeled colored noise dynamics can be
 viewed as a problem with incorrect \textit{a priori} statistics. Consequently
-the results of Section VIII.3 are applicable. To understand how our assertion
+the results of \hyperref[sec:VIII.3]{Section VIII.3} are applicable. To understand how our assertion
 (4.5) comes about one has only to consider the system (4.7) and (4.8):
 \begin{equation}
   \begin{bmatrix}
@@ -1165,8 +1165,8 @@ with $\tilde p_0 = 0$.
 \textit{Remark:} Observe that $\tilde p_j$ and $\hat p_j$ are zero and they
 too are an artifice to facilitate our manipulations.
 
-Forming error equations in the same fashion as described in Sections VIII.2
-and VIII.3 gives the desired results, which we express as
+Forming error equations in the same fashion as described in Sections \hyperref[sec:VIII.2]{VIII.2}
+and \hyperref[sec:VIII.3]{VIII.3} gives the desired results, which we express as
 \begin{equation}
   \hat\Delta_j = (I - K_{\mathrm{TOT}}A_{\mathrm{TOT}})\tilde\Delta_j
   - K_{\mathrm{TOT}}v_j
@@ -1234,27 +1234,27 @@ computational problems have been observed.
 
 \textit{Acknowledgment:} The idea of treating colored noise mismodeling as a
 problem with incorrect \textit{a priori} was first suggested to the author by
-Mr. Ken Rourke of the Jet Propulsion Laboratory (Bierman and Rourke (1972)).
+Mr. Ken Rourke of the Jet Propulsion Laboratory (\hyperref[bib:BiermanRourke1972]{Bierman and Rourke (1972)}).
 
 \clearpage
 \markright{References}
 \begin{chapterrefs}
   \item Sage, A. P., and Melsa, J. L., ``Estimation Theory with Applications
         to Communications and Control.'' McGraw-Hill, New York, 1971.
-        \par\smallskip\noindent\hspace*{1.5em}The authors present lengthy but
+        \refcomment{The authors present lengthy but
         very general error analysis algorithms. The derivations are easy to
         follow, but because of their generality the algorithms are unwieldy in
         some applications. Our sensitivity algorithms, which differ from those
-        presented in this text, are better suited for computation.
+        presented in this text, are better suited for computation.}
   \item Curkendall, D. W., Toward the design of more rational filters---a
         generalized consider option, JPL Tech. Memo. No. TM 391-70
         (February 1970).
-        \par\smallskip\noindent\hspace*{1.5em}Vivid motivation for consider
+        \refcomment{Vivid motivation for consider
         covariance analysis is given. The mathematical development is based
-        on the method of normal equations.
+        on the method of normal equations.}
   \item Jazwinski, A. H., ``Stochastic Processes and Filtering Theory,''
         p. 284. Academic Press, New York, 1970.
-        \par\smallskip\noindent\hspace*{1.5em}Jazwinski's development of the
+        \refcomment{Jazwinski's development of the
         Schmidt consider filter is especially easy to follow. However, two
         misleading statements appear in the discussion. One of these
         statements is that the consider filter that does not estimate $y$ is
@@ -1268,7 +1268,7 @@ Mr. Ken Rourke of the Jet Propulsion Laboratory (Bierman and Rourke (1972)).
         the current time, based on the current estimate (which in turn is
         determined by using nonoptimal prior estimates). A filter that uses
         different nonoptimal prior estimates might give a better result
-        (smaller covariance trace) for the current estimate.
+        (smaller covariance trace) for the current estimate.}
 \end{chapterrefs}
 
 \end{document}
